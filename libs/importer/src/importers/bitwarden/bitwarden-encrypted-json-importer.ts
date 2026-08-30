@@ -49,7 +49,7 @@ export class BitwardenEncryptedJsonImporter extends BitwardenJsonImporter implem
 
     if (isPasswordProtected(results)) {
       throw new Error(
-        "Data is password-protected. Use BitwardenPasswordProtectedImporter instead.",
+        "Data is password-protected. Use the password-protected import option instead.",
       );
     }
 

@@ -1,4 +1,4 @@
-import { inject, Signal } from "@angular/core";
+import { inject, Signal, signal } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import {
   catchError,
@@ -16,7 +16,11 @@ import { getOptionalUserId } from "@bitwarden/common/auth/services/account.servi
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
-import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
+import {
+  formatSearchQuery,
+  SearchField,
+  SearchTextDebounceInterval,
+} from "@bitwarden/common/vault/services/search.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
 /**
@@ -50,11 +54,13 @@ export type CipherSearchMatches = Set<string> | undefined;
  * @param ciphers - The unfiltered rows to search.
  * @param term - The live search term, undebounced — `bit-search` updates it per keystroke.
  * @param organizationId - Scopes the lunr index for admin-console callers; unset elsewhere.
+ * @param searchField - The optional field scope selected by the search-field filter.
  */
 export function cipherSearchMatches<C extends CipherViewLike>(
   ciphers: Signal<C[]>,
   term: Signal<string>,
   organizationId: Signal<OrganizationId | undefined>,
+  searchField: Signal<SearchField> = signal<SearchField>("all"),
 ): Signal<CipherSearchMatches> {
   const searchService = inject(SearchService);
   const accountService = inject(AccountService);
@@ -70,11 +76,12 @@ export function cipherSearchMatches<C extends CipherViewLike>(
     // Debounced on the term alone: a vault change has to re-search promptly, not re-debounce.
     toObservable(term).pipe(debounceTime(SearchTextDebounceInterval), distinctUntilChanged()),
     toObservable(organizationId),
+    toObservable(searchField).pipe(distinctUntilChanged()),
     userId$,
   ]).pipe(
     // `switchMap` so a newer keystroke abandons the search already in flight for the previous one.
-    switchMap(([rows, searchTerm, organization, userId]) =>
-      from(runSearch(searchService, userId, organization ?? null, searchTerm, rows)).pipe(
+    switchMap(([rows, searchTerm, organization, field, userId]) =>
+      from(runSearch(searchService, userId, organization ?? null, searchTerm, rows, field)).pipe(
         // Catch any errors so we don't break the toSignal below
         catchError((error: unknown) => {
           logService?.error(error);
@@ -93,10 +100,16 @@ async function runSearch<C extends CipherViewLike>(
   organizationId: OrganizationId | null,
   term: string,
   ciphers: C[],
+  field: SearchField,
 ): Promise<CipherSearchMatches> {
   if (!(await searchService.isSearchable(term))) {
     return undefined;
   }
-  const results = await searchService.searchCiphers(userId, organizationId, term, ciphers);
+  const results = await searchService.searchCiphers(
+    userId,
+    organizationId,
+    formatSearchQuery(field, term),
+    ciphers,
+  );
   return new Set(results.map((cipher) => String(cipher.id)));
 }

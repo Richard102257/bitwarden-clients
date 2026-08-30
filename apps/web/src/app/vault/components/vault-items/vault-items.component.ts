@@ -48,9 +48,10 @@ import {
 } from "./../../../admin-console/organizations/shared/components/access-selector/access-selector.models";
 import { VaultItemEvent } from "./vault-item-event";
 
-// Fixed manual row height required due to how cdk-virtual-scroll works
-export const RowHeight = 76.5;
-export const RowHeightClass = `tw-h-[76.5px]`;
+// Fixed manual row height required due to how cdk-virtual-scroll works. The asset cards need
+// enough vertical room for their header, dates, and optional expiry warning without clipping.
+export const RowHeight = 152;
+export const RowHeightClass = `tw-h-[152px]`;
 
 const MaxSelectionCount = 500;
 
@@ -140,6 +141,19 @@ export class VaultItemsComponent<C extends CipherViewLike> {
   set ciphers(value: C[] | undefined) {
     this._ciphers = value ?? [];
     this.refreshItems();
+  }
+
+  private _createdDateSortDirection: SortDirection = "desc";
+  /** The list's creation-date direction; newest items are shown first by default. */
+  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
+  // eslint-disable-next-line @angular-eslint/prefer-signals
+  @Input()
+  get createdDateSortDirection(): SortDirection {
+    return this._createdDateSortDirection;
+  }
+  set createdDateSortDirection(value: SortDirection | undefined) {
+    this._createdDateSortDirection = value === "asc" ? "asc" : "desc";
+    this.applyCreatedDateSort();
   }
 
   private _collections?: CollectionView[] = [];
@@ -279,6 +293,8 @@ export class VaultItemsComponent<C extends CipherViewLike> {
           this.clearSelection();
         });
     }
+
+    this.applyCreatedDateSort();
   }
 
   clearSelection() {
@@ -652,6 +668,54 @@ export class VaultItemsComponent<C extends CipherViewLike> {
     // Name comparison (direction-dependent, handled by directionModifier)
     return this.compareNames(a, b);
   };
+
+  /** Sorts ciphers by creation date while keeping collection rows before cipher rows. */
+  protected sortByCreatedDate = (
+    a: VaultItem<C>,
+    b: VaultItem<C>,
+    direction: SortDirection = this._createdDateSortDirection,
+  ) => {
+    const collectionCompare = this.prioritizeCollections(a, b);
+    if (collectionCompare !== 0) {
+      // TableDataSource applies the direction after this callback. Keep collections first in both
+      // directions by reversing this branch for descending sorts.
+      return direction === "desc" ? -collectionCompare : collectionCompare;
+    }
+
+    if (!a.cipher || !b.cipher) {
+      return 0;
+    }
+
+    const aTime = this.creationTime(a.cipher);
+    const bTime = this.creationTime(b.cipher);
+    const aValid = Number.isFinite(aTime);
+    const bValid = Number.isFinite(bTime);
+    if (aValid !== bValid) {
+      // Keep rows without a creation date at the end in either direction.
+      const validFirst = aValid ? -1 : 1;
+      return direction === "desc" ? -validFirst : validFirst;
+    }
+
+    return aTime === bTime ? 0 : aTime - bTime;
+  };
+
+  private applyCreatedDateSort(): void {
+    this.dataSource.sort = {
+      column: "createdDate",
+      direction: this._createdDateSortDirection,
+      fn: this.sortByCreatedDate,
+    };
+  }
+
+  private creationTime(cipher: C): number {
+    const value = cipher.creationDate;
+    if (value instanceof Date) {
+      return value.getTime();
+    }
+
+    const parsed = Date.parse(String(value ?? ""));
+    return Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY;
+  }
 
   /**
    * Sorts VaultItems based on group names

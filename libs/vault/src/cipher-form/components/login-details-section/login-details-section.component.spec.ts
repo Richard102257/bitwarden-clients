@@ -63,6 +63,8 @@ describe("LoginDetailsSectionComponent", () => {
       formStatusChange$: new BehaviorSubject<"enabled" | "disabled">("enabled"),
       website: "example.com",
     });
+    cipherFormContainer.getItemName.mockReturnValue("");
+    cipherFormContainer.setItemName.mockImplementation(() => undefined);
 
     generationService = mock<CipherFormGenerationService>();
     auditService = mock<AuditService>();
@@ -266,6 +268,109 @@ describe("LoginDetailsSectionComponent", () => {
 
       expect(usernameSpy).not.toHaveBeenCalled();
     }));
+  });
+
+  describe("generated item name", () => {
+    beforeEach(() => {
+      cipherFormContainer.config.mode = "add";
+      cipherFormContainer.config.initialValues = undefined;
+      getInitialCipherView.mockReturnValue(null);
+    });
+
+    it("generates an item name from the login email and creation date", async () => {
+      cipherFormContainer.getCreationDate.mockReturnValue(new Date(2024, 0, 2));
+      let itemName = "";
+      cipherFormContainer.getItemName.mockImplementation(() => itemName);
+      cipherFormContainer.setItemName.mockImplementation((name) => {
+        itemName = name;
+      });
+      await component.ngOnInit();
+
+      component.loginDetailsForm.controls.username.setValue("alice@example.com");
+
+      expect(cipherFormContainer.setItemName).toHaveBeenCalledWith(
+        "alice@example.com-2024年01月02日",
+      );
+    });
+
+    it("initializes a new login name before the email is entered", async () => {
+      cipherFormContainer.getCreationDate.mockReturnValue(new Date(2024, 0, 2));
+      await component.ngOnInit();
+
+      expect(cipherFormContainer.setItemName).toHaveBeenCalledWith("邮箱号-2024年01月02日");
+    });
+
+    it("does not overwrite a name that the user changed", async () => {
+      cipherFormContainer.getCreationDate.mockReturnValue(undefined);
+      let itemName = "";
+      cipherFormContainer.getItemName.mockImplementation(() => itemName);
+      cipherFormContainer.setItemName.mockImplementation((name) => {
+        itemName = name;
+      });
+
+      await component.ngOnInit();
+      component.loginDetailsForm.controls.username.setValue("alice@example.com");
+      expect(itemName).toBe(
+        "alice@example.com-" +
+          new Date().getFullYear() +
+          "年" +
+          String(new Date().getMonth() + 1).padStart(2, "0") +
+          "月" +
+          String(new Date().getDate()).padStart(2, "0") +
+          "日",
+      );
+
+      itemName = "我手动设置的名称";
+      component.loginDetailsForm.controls.username.setValue("alice2@example.com");
+
+      expect(cipherFormContainer.setItemName).toHaveBeenCalledTimes(2);
+      expect(itemName).toBe("我手动设置的名称");
+    });
+
+    it("does not generate a name when editing an existing login", async () => {
+      cipherFormContainer.config.mode = "edit";
+      getInitialCipherView.mockReturnValue({
+        name: "existing item",
+        login: new LoginView(),
+      } as CipherView);
+
+      await component.ngOnInit();
+      component.loginDetailsForm.controls.username.setValue("alice@example.com");
+
+      expect(cipherFormContainer.setItemName).not.toHaveBeenCalled();
+    });
+
+    it("preserves an initial login URI when the autofill section is hidden", async () => {
+      cipherFormContainer.config.initialValues = { loginUri: "https://example.com" };
+
+      await component.ngOnInit();
+
+      const patchCalls = cipherFormContainer.patchCipher.mock.calls;
+      const updatedCipher = patchCalls[patchCalls.length - 1][0](new CipherView());
+
+      expect(updatedCipher.login.uris).toEqual([
+        expect.objectContaining({
+          uri: "https://example.com",
+          match: null,
+        }),
+      ]);
+    });
+  });
+
+  describe("autofill options", () => {
+    it("hides autofill options when creating a new login", () => {
+      cipherFormContainer.config.mode = "add";
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector("vault-autofill-options")).toBeNull();
+    });
+
+    it("keeps autofill options available when editing a login", () => {
+      cipherFormContainer.config.mode = "edit";
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector("vault-autofill-options")).not.toBeNull();
+    });
   });
 
   describe("password", () => {

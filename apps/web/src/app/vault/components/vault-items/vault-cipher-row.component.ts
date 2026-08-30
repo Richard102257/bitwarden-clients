@@ -12,7 +12,7 @@ import {
   ViewChild,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { firstValueFrom, Observable } from "rxjs";
+import { firstValueFrom, map, Observable, timer } from "rxjs";
 
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
@@ -30,7 +30,13 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { MenuTriggerForDirective } from "@bitwarden/components";
-import { VaultCopyButtonsService, Vfo1TerminologyService } from "@bitwarden/vault";
+import {
+  getVaultItemListDetails,
+  VaultItemExpiryState,
+  VaultItemListServiceDetails,
+  VaultCopyButtonsService,
+  Vfo1TerminologyService,
+} from "@bitwarden/vault";
 
 import {
   CollectionPermission,
@@ -52,6 +58,11 @@ import { RowHeightClass } from "./vault-items.component";
 export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit {
   private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
   private readonly vaultCopyButtonsService = inject(VaultCopyButtonsService);
+
+  /** Refreshes visible countdowns once a minute while this row is rendered. */
+  private readonly currentTime = toSignal(timer(0, 1000).pipe(map(() => Date.now())), {
+    initialValue: Date.now(),
+  });
 
   private readonly quickCopyIconFeatureFlag = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.PM40435_QuickCopyIconSetting),
@@ -252,6 +263,89 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
 
   protected get subtitle() {
     return CipherViewLikeUtils.subtitle(this.cipher, this.i18nService);
+  }
+
+  /** Frequently needed, non-secret metadata rendered directly in the list row. */
+  protected get listDetails() {
+    return getVaultItemListDetails(this.cipher, Number.MAX_SAFE_INTEGER, this.currentTime());
+  }
+
+  protected assetStatusClass(details: VaultItemListServiceDetails): string {
+    switch (details.statusKey) {
+      case "accountStatusActive":
+        return "tw-bg-bg-success-soft tw-border-border-success-soft tw-text-fg-success-strong";
+      case "accountStatusBanned":
+      case "accountStatusPreActivationBanned":
+        return "tw-bg-bg-danger-soft tw-border-border-danger-soft tw-text-fg-danger-strong";
+      case "accountStatusRegistered":
+        return "tw-bg-bg-brand-softer tw-border-border-brand-soft tw-text-fg-brand-strong";
+      default:
+        return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+    }
+  }
+
+  protected ipStatusClass(statusKey: string): string {
+    switch (statusKey) {
+      case "ipStatusNormal":
+        return "tw-bg-bg-success-soft tw-border-border-success-soft tw-text-fg-success-strong";
+      case "ipStatusExpired":
+      case "ipStatusBanned":
+        return "tw-bg-bg-danger-soft tw-border-border-danger-soft tw-text-fg-danger-strong";
+      case "ipStatusVoid":
+        return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+      default:
+        return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+    }
+  }
+
+  protected expiryNeedsAttention(state: VaultItemExpiryState): boolean {
+    return state === "warning" || state === "expired";
+  }
+
+  protected expiryClass(state: VaultItemExpiryState): string {
+    switch (state) {
+      case "warning":
+        return "tw-text-fg-warning-strong";
+      case "expired":
+        return "tw-text-fg-danger-strong";
+      default:
+        return "tw-text-muted";
+    }
+  }
+
+  protected expiryCountdown(expiry: {
+    countdown?: { days: number; hours: number; minutes: number; seconds: number };
+  }): string {
+    const countdown = expiry.countdown;
+    if (!countdown) {
+      return "";
+    }
+
+    if (countdown.days > 0) {
+      return this.i18nService.t(
+        "accountAssetCountdownDaysHours",
+        countdown.days,
+        countdown.hours,
+        countdown.minutes,
+      );
+    }
+    if (countdown.hours > 0) {
+      return this.i18nService.t(
+        "accountAssetCountdownHoursMinutes",
+        countdown.hours,
+        countdown.minutes,
+        countdown.seconds,
+      );
+    }
+    return this.i18nService.t("accountAssetCountdownMinutes", countdown.minutes, countdown.seconds);
+  }
+
+  protected padCountdown(value: number): string {
+    return String(value).padStart(2, "0");
+  }
+
+  protected expiryLabel(state: VaultItemExpiryState): string {
+    return state === "expired" ? "accountAssetExpired" : "accountAssetExpiringSoon";
   }
 
   protected get isDeleted() {

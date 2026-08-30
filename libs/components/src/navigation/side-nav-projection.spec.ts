@@ -88,6 +88,9 @@ describe("side-nav v1 content projection", () => {
   it("renders the default nav version by default", () => {
     fixture.detectChanges();
     expect(sideNavService.version()).toBe("default");
+
+    const nav = fixture.nativeElement.querySelector("#bit-side-nav");
+    expect(nav?.getAttribute("data-nav-variant")).toBe("primary");
   });
 
   it("projects nav-group child items when side nav is open and group is open", () => {

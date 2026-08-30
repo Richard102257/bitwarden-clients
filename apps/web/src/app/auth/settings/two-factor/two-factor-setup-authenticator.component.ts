@@ -244,11 +244,14 @@ export class TwoFactorSetupAuthenticatorComponent
     new window.QRious({
       element: document.getElementById("qr"),
       value:
-        "otpauth://totp/Bitwarden:" +
+        "otpauth://totp/" +
+        Utils.encodeRFC3986URIComponent("锦匣") +
+        ":" +
         Utils.encodeRFC3986URIComponent(email) +
         "?secret=" +
         encodeURIComponent(this.key) +
-        "&issuer=Bitwarden",
+        "&issuer=" +
+        Utils.encodeRFC3986URIComponent("锦匣"),
       size: 160,
     });
   }

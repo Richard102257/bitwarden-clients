@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterModule } from "@angular/router";
 import { combineLatest, filter, map, Observable, switchMap, withLatestFrom } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
-import { AdminConsoleLogo } from "@bitwarden/assets/svg";
+import { JinVaultCompactLogo, JinVaultLogo, JinVaultMark } from "@bitwarden/assets/svg";
 import {
   canAccessAccessIntelligence,
   canAccessBillingTab,
@@ -67,7 +67,9 @@ export class OrganizationLayoutComponent {
   private readonly freeFamiliesPolicyService = inject(FreeFamiliesPolicyService);
   private readonly organizationWarningsService = inject(OrganizationWarningsService);
 
-  protected readonly logo = AdminConsoleLogo;
+  protected readonly logo = JinVaultLogo;
+  protected readonly compactLogo = JinVaultCompactLogo;
+  protected readonly logoMark = JinVaultMark;
 
   protected readonly orgFilter = (org: Organization) => canAccessOrgAdmin(org);
 

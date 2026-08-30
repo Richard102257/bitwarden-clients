@@ -793,6 +793,52 @@ export class OrganizationPlansComponent implements OnInit, OnDestroy {
     this.onCanceled.emit();
   }
 
+  /**
+   * Creates a free Vaultwarden organization without entering Bitwarden's self-hosted license
+   * flow. The browser still generates and wraps the organization keys before the request is sent,
+   * preserving the same end-to-end encryption model as the regular organization flow.
+   */
+  protected submitSelfHosted = async () => {
+    this.formGroup.markAllAsTouched();
+    if (this.formGroup.invalid || this.singleOrgPolicyBlock) {
+      return;
+    }
+
+    const createOrganization = async (): Promise<string> => {
+      const account = await firstValueFrom(this.accountService.activeAccount$);
+      assertNonNullish(account, "Active account is required to create an organization");
+
+      const encryptionData = await this.premiumOrgUpgradeService.generateOrganizationEncryptionData(
+        account.id,
+      );
+      const request = new OrganizationCreateRequest(
+        encryptionData.key,
+        new OrganizationKeysRequest(
+          encryptionData.orgKeys[0],
+          encryptionData.orgKeys[1].encryptedString as string,
+        ),
+        encryptionData.collectionCt,
+      );
+
+      request.name = this.formGroup.controls.name.value ?? "";
+      request.billingEmail = this.formGroup.controls.billingEmail.value ?? "";
+      request.planType = PlanType.Free;
+      request.initiationPath = InitiationPath.NewOrganizationCreationInProduct;
+      request.useSecretsManager = false;
+
+      return (await this.organizationApiService.create(request)).id;
+    };
+
+    try {
+      this.formPromise = createOrganization();
+      const organizationId = await this.formPromise;
+      await this.syncService.fullSync(true);
+      await this.onLicenseFileUploaded(organizationId);
+    } finally {
+      this.formPromise = null;
+    }
+  };
+
   submit = async () => {
     this.formGroup.markAllAsTouched();
     if (this.formGroup.invalid) {

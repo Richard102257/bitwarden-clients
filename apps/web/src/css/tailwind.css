@@ -9,6 +9,460 @@
 @import "./vault-filters.css";
 
 /*
+ * JinVault visual identity.
+ *
+ * The palette stays token-driven so legacy and current components share the same surface
+ * hierarchy. Gradients are limited to the application canvas and primary navigation; controls
+ * and data surfaces remain quiet and keep their existing contrast behavior.
+ */
+.theme_light {
+  --color-background: 244 247 251;
+  --color-background-alt: 236 242 248;
+  --color-background-alt2: 31 102 168;
+  --color-background-alt3: 27 66 121;
+  --color-background-alt4: 18 40 82;
+
+  --color-bg-primary: #f8fafc;
+  --color-bg-secondary: #eef3f8;
+  --color-bg-tertiary: #e9f0f7;
+  --color-bg-quaternary: #dce7f2;
+  --color-bg-inactive: #e7edf4;
+
+  --color-nav-bg-primary-strong: rgb(5 25 62 / 0.42);
+  --color-nav-bg-primary-hover: rgb(255 255 255 / 0.1);
+  --color-nav-bg-primary-hover-strong: rgb(7 25 61 / 0.55);
+  --color-nav-border-primary: rgb(191 219 254 / 0.28);
+
+  --rui-canvas-background:
+    radial-gradient(circle at 8% -12%, rgb(103 232 249 / 0.14), transparent 34rem),
+    radial-gradient(circle at 96% 4%, rgb(129 140 248 / 0.12), transparent 32rem),
+    linear-gradient(145deg, rgb(255 255 255 / 0.38), rgb(224 234 246 / 0.32));
+  --rui-nav-color: #173c73;
+  --rui-nav-background:
+    radial-gradient(circle at 15% 4%, rgb(103 232 249 / 0.14), transparent 16rem),
+    radial-gradient(circle at 105% 40%, rgb(129 140 248 / 0.22), transparent 22rem),
+    repeating-linear-gradient(
+      90deg,
+      rgb(219 234 254 / 0.035) 0,
+      rgb(219 234 254 / 0.035) 1px,
+      transparent 1px,
+      transparent 32px
+    ),
+    linear-gradient(160deg, #1b5b96 0%, #174981 47%, #202f64 100%);
+
+  --tw-ring-offset-color: #f4f7fb;
+}
+
+.theme_dark {
+  --color-background: 13 22 38;
+  --color-background-alt: 8 15 28;
+  --color-background-alt2: 17 33 55;
+  --color-background-alt3: 12 25 45;
+  --color-background-alt4: 6 13 26;
+
+  --color-secondary-100: 29 46 67;
+  --color-secondary-300: 60 82 108;
+  --color-secondary-500: 106 128 154;
+  --color-secondary-600: 132 153 178;
+  --color-secondary-700: 158 179 204;
+
+  --color-bg-primary: #0f1b2e;
+  --color-bg-secondary: #14243a;
+  --color-bg-tertiary: #08111f;
+  --color-bg-quaternary: #203654;
+  --color-bg-inactive: #0a1424;
+
+  --color-nav-bg-primary-strong: rgb(46 116 175 / 0.34);
+  --color-nav-bg-primary-hover: rgb(103 232 249 / 0.09);
+  --color-nav-bg-primary-hover-strong: rgb(99 102 241 / 0.34);
+  --color-nav-border-primary: rgb(125 211 252 / 0.2);
+
+  --rui-canvas-background:
+    radial-gradient(circle at 7% -10%, rgb(34 211 238 / 0.09), transparent 34rem),
+    radial-gradient(circle at 94% 4%, rgb(139 92 246 / 0.09), transparent 34rem),
+    repeating-linear-gradient(
+      0deg,
+      rgb(125 211 252 / 0.018) 0,
+      rgb(125 211 252 / 0.018) 1px,
+      transparent 1px,
+      transparent 48px
+    ),
+    linear-gradient(145deg, rgb(11 20 36 / 0.96), rgb(15 25 46 / 0.98));
+  --rui-nav-color: #071528;
+  --rui-nav-background:
+    radial-gradient(circle at 14% 6%, rgb(34 211 238 / 0.2), transparent 16rem),
+    radial-gradient(circle at 105% 42%, rgb(139 92 246 / 0.2), transparent 23rem),
+    repeating-linear-gradient(
+      90deg,
+      rgb(125 211 252 / 0.045) 0,
+      rgb(125 211 252 / 0.045) 1px,
+      transparent 1px,
+      transparent 28px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgb(129 140 248 / 0.035) 0,
+      rgb(129 140 248 / 0.035) 1px,
+      transparent 1px,
+      transparent 28px
+    ),
+    linear-gradient(160deg, #071426 0%, #091d35 52%, #171536 100%);
+
+  --tw-ring-offset-color: #0d1626;
+}
+
+.jin-vault-accent {
+  fill: #d59b18;
+}
+
+.jin-vault-accent-stroke {
+  stroke: #d59b18;
+}
+
+.theme_dark .jin-vault-accent,
+#bit-side-nav .jin-vault-accent {
+  fill: #f4c95d;
+}
+
+.theme_dark .jin-vault-accent-stroke,
+#bit-side-nav .jin-vault-accent-stroke {
+  stroke: #f4c95d;
+}
+
+.jin-vault-payment-card {
+  color: #f8fafc;
+  border-color: rgb(255 255 255 / 0.2);
+  min-height: 18rem;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 10% 4%, rgb(34 211 238 / 0.26), transparent 44%),
+    radial-gradient(circle at 100% 100%, rgb(244 201 93 / 0.18), transparent 48%),
+    linear-gradient(135deg, #123e69 0%, #185f91 48%, #25204f 100%);
+  box-shadow:
+    0 18px 42px rgb(8 15 28 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+.jin-vault-payment-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.08) 50%, transparent 65%),
+    repeating-linear-gradient(
+      120deg,
+      rgb(255 255 255 / 0.025) 0,
+      rgb(255 255 255 / 0.025) 1px,
+      transparent 1px,
+      transparent 18px
+    );
+}
+
+.jin-vault-card-chip {
+  background: linear-gradient(145deg, #fff0b8 0%, #e3b54b 48%, #b97818 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    0 5px 12px rgb(7 21 40 / 0.2);
+}
+
+.jin-vault-card-chip-line {
+  background: rgb(120 53 15 / 0.2);
+}
+
+.jin-vault-card-contactless {
+  color: rgb(255 255 255 / 0.75);
+}
+
+.jin-vault-claude-badge {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.jin-vault-payment-card bit-form-field > div {
+  gap: 0.25rem;
+}
+
+.jin-vault-payment-card bit-form-field label {
+  color: rgb(255 255 255 / 0.7);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1rem;
+  text-transform: uppercase;
+}
+
+.jin-vault-payment-card [bitFieldContainer] {
+  background: rgb(6 20 42 / 0.28);
+  border-color: rgb(255 255 255 / 0.32);
+  border-radius: 0.625rem;
+  min-height: 2.75rem;
+}
+
+.jin-vault-payment-card [bitFieldContainer]:hover {
+  background: rgb(6 20 42 / 0.4);
+}
+
+.jin-vault-payment-card [bitFieldContainer]:has(input:focus-visible) {
+  background: rgb(6 20 42 / 0.48);
+  border-color: #f4c95d;
+  box-shadow: 0 0 0 2px rgb(244 201 93 / 0.3);
+}
+
+.jin-vault-payment-card input[bitInput] {
+  color: #fff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.jin-vault-payment-card input[bitInput]::placeholder {
+  color: rgb(255 255 255 / 0.5);
+}
+
+.jin-vault-payment-card input[bitInput]:disabled {
+  background: transparent;
+  color: rgb(255 255 255 / 0.55);
+  -webkit-text-fill-color: rgb(255 255 255 / 0.55);
+}
+
+.jin-vault-payment-card .jin-vault-card-number-field input[bitInput] {
+  font-size: clamp(1rem, 3.4vw, 1.25rem);
+  letter-spacing: 0.09em;
+}
+
+.jin-vault-payment-card bit-error {
+  color: #fecaca;
+}
+
+.jin-vault-account-summary {
+  max-width: 100%;
+}
+
+.jin-vault-ip-card,
+.jin-vault-service-summary {
+  width: 100%;
+  max-width: 100%;
+}
+
+.jin-vault-account-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 7.25rem;
+  border: 1px solid var(--color-border-base);
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(135deg, rgb(var(--color-background) / 0.3), transparent 70%),
+    var(--color-bg-secondary);
+  padding: 0.625rem 0.75rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.jin-vault-account-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--jin-vault-account-accent, var(--color-border-brand)),
+    color-mix(in srgb, var(--jin-vault-account-accent, var(--color-border-brand)) 28%, transparent)
+  );
+  content: "";
+}
+
+.jin-vault-account-card-ip {
+  --jin-vault-account-accent: #22a699;
+}
+
+.jin-vault-account-card-gpt {
+  --jin-vault-account-accent: #4f7cff;
+}
+
+.jin-vault-account-card-claude {
+  --jin-vault-account-accent: #d97745;
+}
+
+.jin-vault-account-card:hover {
+  border-color: var(--color-border-brand);
+  box-shadow: 0 3px 10px rgb(15 23 42 / 0.1);
+}
+
+.jin-vault-account-empty {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  color: var(--color-fg-body-subtle);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.jin-vault-account-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.55rem;
+  height: 1.35rem;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--jin-vault-account-accent) 14%, var(--color-bg-primary));
+  color: color-mix(in srgb, var(--jin-vault-account-accent) 82%, var(--color-fg-heading));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.jin-vault-account-primary-value {
+  min-height: 1.25rem;
+  color: var(--color-fg-heading);
+}
+
+.jin-vault-account-dates {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.jin-vault-account-dates dt {
+  flex: none;
+  color: var(--color-fg-body-subtle);
+  font-weight: 600;
+}
+
+.jin-vault-account-dates dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.jin-vault-account-alert {
+  min-height: 1rem;
+}
+
+.jin-vault-account-service-header {
+  line-height: 1.25;
+}
+
+.jin-vault-account-service-header > span:first-child {
+  color: var(--color-fg-heading);
+  letter-spacing: 0.01em;
+}
+
+.jin-vault-ip-status {
+  min-width: 3.25rem;
+}
+
+.jin-vault-expiry-meta {
+  line-height: 1.25;
+}
+
+.jin-vault-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: 1.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, currentColor 8%, var(--color-bg-primary));
+  padding: 0.125rem 0.25rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.jin-vault-countdown-part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.125rem;
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, currentColor 14%, var(--color-bg-primary));
+  padding: 0.08rem 0.18rem;
+  line-height: 1;
+}
+
+.jin-vault-countdown-part strong {
+  min-width: 1.1rem;
+  color: currentColor;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.jin-vault-countdown-part small {
+  color: color-mix(in srgb, currentColor 78%, transparent);
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+
+.jin-vault-countdown-separator {
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.jin-vault-countdown-seconds strong {
+  animation: jin-vault-countdown-tick 1s ease-in-out infinite;
+}
+
+@keyframes jin-vault-countdown-tick {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: translateY(0) scale(0.98);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jin-vault-account-card {
+    transition: none;
+  }
+
+  .jin-vault-countdown-seconds strong {
+    animation: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .jin-vault-account-card {
+    min-height: 6.75rem;
+    padding-inline: 0.625rem;
+  }
+
+  .jin-vault-countdown {
+    max-width: 100%;
+  }
+}
+
+html.theme_light body,
+html.theme_dark body,
+html.theme_light bit-layout main#main-content,
+html.theme_dark bit-layout main#main-content {
+  background-color: rgb(var(--color-background));
+  background-image: var(--rui-canvas-background);
+}
+
+html.theme_light #bit-side-nav[data-nav-variant="primary"],
+html.theme_dark #bit-side-nav[data-nav-variant="primary"] {
+  --color-nav-bg-brand: transparent;
+  --color-nav-bg-primary: transparent;
+
+  background-color: var(--rui-nav-color);
+  background-image: var(--rui-nav-background);
+  background-position: center;
+  background-size: auto;
+}
+
+/*
  * Web specific global styling.
  *
  * Be mindful of what is added here. Generally use Tailwind classes directly in Angular components.

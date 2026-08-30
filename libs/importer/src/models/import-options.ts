@@ -68,25 +68,27 @@ const chromeImportHelp = "https://bitwarden.com/help/import-from-chrome/";
  *  and CLI use) is derived from its entries. */
 export const importOptionsById = deepFreeze({
   bitwardenjson: {
-    name: "Bitwarden (json)",
+    // Keep the importer id and parser compatible with upstream exports; this is only the
+    // user-facing label.
+    name: "金手指 (json)",
     featuredImporter: true,
     isBrowser: false,
     acceptedFileTypes: ["json"],
     pasteFormats: ["json"],
     hasDirectImporter: false,
     loaders: [Loader.file],
-    sourceName: "Bitwarden",
+    sourceName: "金手指",
     instructionLink: bitwardenExportHelp,
   },
   bitwardencsv: {
-    name: "Bitwarden (csv)",
+    name: "金手指 (csv)",
     featuredImporter: true,
     isBrowser: false,
     acceptedFileTypes: ["csv"],
     pasteFormats: ["csv"],
     hasDirectImporter: false,
     loaders: [Loader.file],
-    sourceName: "Bitwarden",
+    sourceName: "金手指",
     instructionLink: bitwardenExportHelp,
   },
   // `loaders` here is `[Loader.file]` for chromecsv and every other Chromium-family entry

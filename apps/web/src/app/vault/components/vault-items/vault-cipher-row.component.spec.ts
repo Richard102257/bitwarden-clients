@@ -169,6 +169,60 @@ describe("VaultCipherRowComponent", () => {
     });
   });
 
+  describe("account asset cards", () => {
+    it("renders the IP, ChatGPT, and Claude assets as three cards", () => {
+      const assetCipher = new CipherView();
+      assetCipher.id = "asset-cipher-1";
+      assetCipher.name = "Asset Login";
+      assetCipher.type = CipherType.Login;
+      assetCipher.login = new LoginView();
+      assetCipher.organizationId = undefined;
+      assetCipher.deletedDate = null;
+      assetCipher.archivedDate = null;
+      assetCipher.fields = [
+        {
+          name: "ip",
+          type: 0,
+          value: JSON.stringify({
+            address: "203.0.113.10",
+            status: "normal",
+            purchasedAt: "2026-08-30",
+            expiresAt: "2099-08-30",
+          }),
+        },
+        {
+          name: "gpt",
+          type: 0,
+          value: JSON.stringify({
+            status: "active",
+            registeredAt: "2026-08-30",
+            expiresAt: "2099-08-30",
+          }),
+        },
+      ] as any;
+
+      component.cipher = assetCipher;
+      component.disabled = false;
+      component.organizations = [];
+      component.collections = [];
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelectorAll(".jin-vault-ip-card")).toHaveLength(1);
+      expect(
+        fixture.nativeElement.querySelectorAll(
+          ".jin-vault-service-summary > .jin-vault-account-card",
+        ),
+      ).toHaveLength(2);
+
+      const text = fixture.nativeElement.textContent as string;
+      expect(text).toContain("203.0.113.10");
+      expect(text).toContain("accountStatusActive");
+      expect(text).toContain("accountStatusUnregistered");
+      expect(text).toContain("accountAssetNoRegistrationInfo");
+    });
+  });
+
   describe("hasBankAccountOptions", () => {
     let bankAccountCipher: CipherView;
 

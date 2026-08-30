@@ -9,7 +9,15 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, NavigationExtras, Params, Router } from "@angular/router";
-import { combineLatest, firstValueFrom, lastValueFrom, Observable, of, Subject } from "rxjs";
+import {
+  BehaviorSubject,
+  combineLatest,
+  firstValueFrom,
+  lastValueFrom,
+  Observable,
+  of,
+  Subject,
+} from "rxjs";
 import {
   concatMap,
   debounceTime,
@@ -80,13 +88,17 @@ import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { ServiceUtils } from "@bitwarden/common/vault/service-utils";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
-import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
+import {
+  formatSearchQuery,
+  SearchField,
+  SearchTextDebounceInterval,
+} from "@bitwarden/common/vault/services/search.service";
 import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
-import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
+import { DialogRef, DialogService, SearchModule, ToastService } from "@bitwarden/components";
 import { CipherListView } from "@bitwarden/sdk-internal";
 import {
   AddEditFolderDialogComponent,
@@ -175,6 +187,7 @@ type EmptyStateMap = Record<EmptyStateType, EmptyStateItem>;
     VaultFilterModule,
     VaultItemsModule,
     SharedModule,
+    SearchModule,
     VaultBatchActionComponent,
   ],
   providers: [
@@ -211,6 +224,8 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   protected allCollections: CollectionView[] = [];
   protected allOrganizations: Organization[] = [];
   protected ciphers: C[] = [];
+  /** Number of ciphers in the active vault scope before the text search is applied. */
+  protected totalCiphersCount = 0;
   protected collections: CollectionView[] = [];
   protected isEmpty: boolean = false;
   protected selectedCollection: TreeNode<CollectionView> | undefined;
@@ -219,12 +234,84 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     map((queryParams) => queryParams.search),
   );
   private searchText$ = new Subject<string>();
+  private searchField$ = new BehaviorSubject<SearchField>("all");
   private refresh$ = new Subject<void>();
   private destroy$ = new Subject<void>();
 
   private vaultItemDialogRef?: DialogRef<VaultItemDialogResult> | undefined;
 
   protected showAddCipherBtn: boolean = false;
+  protected searchField: SearchField = "all";
+  /** Creation-date sort for the legacy list; newest items are shown first by default. */
+  protected createdDateSortDirection: "asc" | "desc" = "desc";
+  protected readonly searchFieldOptions: { value: SearchField; label: string }[] = [
+    { value: "all", label: "all" },
+    { value: "name", label: "name" },
+    { value: "username", label: "username" },
+    { value: "url", label: "uri" },
+    { value: "notes", label: "notes" },
+    { value: "custom", label: "customFields" },
+    { value: "attachment", label: "attachments" },
+    { value: "id", label: "ID" },
+  ];
+
+  protected get searchPlaceholder() {
+    if (this.activeFilter.isFavorites) {
+      return "searchFavorites";
+    }
+    if (this.activeFilter.isDeleted) {
+      return "searchTrash";
+    }
+    if (this.activeFilter.isArchived) {
+      return "searchArchive";
+    }
+    if (this.activeFilter.cipherType === CipherType.Login) {
+      return "searchLogin";
+    }
+    if (this.activeFilter.cipherType === CipherType.Card) {
+      return "searchCard";
+    }
+    if (this.activeFilter.cipherType === CipherType.Identity) {
+      return "searchIdentity";
+    }
+    if (this.activeFilter.cipherType === CipherType.SecureNote) {
+      return "searchSecureNote";
+    }
+    if (this.activeFilter.cipherType === CipherType.SshKey) {
+      return "searchSshKey";
+    }
+    if (this.activeFilter.cipherType === CipherType.BankAccount) {
+      return "searchBankAccount";
+    }
+    if (this.activeFilter.cipherType === CipherType.Passport) {
+      return "searchPassport";
+    }
+    if (this.activeFilter.cipherType === CipherType.DriversLicense) {
+      return "searchDriversLicense";
+    }
+    if (this.activeFilter.selectedFolderNode?.node) {
+      return this.vfo1TerminologyService.enabled() ? "searchMyFolder" : "searchFolder";
+    }
+    if (this.activeFilter.selectedCollectionNode?.node) {
+      return this.vfo1TerminologyService.enabled() ? "searchSharedFolder" : "searchCollection";
+    }
+    if (this.activeFilter.organizationId === "MyVault") {
+      return "searchMyVault";
+    }
+    if (this.activeFilter.organizationId) {
+      return "searchOrganization";
+    }
+
+    return "searchVault";
+  }
+
+  protected get createdDateSortIcon(): "bwi-down-solid" | "bwi-up-solid" {
+    return this.createdDateSortDirection === "desc" ? "bwi-down-solid" : "bwi-up-solid";
+  }
+
+  protected toggleCreatedDateSort(): void {
+    this.createdDateSortDirection = this.createdDateSortDirection === "desc" ? "asc" : "desc";
+  }
 
   protected readonly vaultBatchBarFeatureFlag = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.PM37785_VaultBatchBar),
@@ -454,26 +541,39 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       ),
     );
 
-    const ciphers$ = combineLatest([allowedCiphers$, filter$, this.currentSearchText$]).pipe(
+    /** Ciphers in the current vault/folder/type scope, before applying the search text. */
+    const scopedCiphers$ = combineLatest([allowedCiphers$, filter$]).pipe(
       filter(([ciphers, filter]) => ciphers != undefined && filter != undefined),
-      concatMap(async ([ciphers, filter, searchText]) => {
+      concatMap(async ([ciphers, filter]) => {
         const failedCiphers =
           (await firstValueFrom(this.cipherService.failedToDecryptCiphers$(activeUserId))) ?? [];
         const filterFunction = createFilterFunction(filter);
         // Append any failed to decrypt ciphers to the top of the cipher list
         const allCiphers = [...failedCiphers, ...ciphers];
 
+        return allCiphers.filter(filterFunction) as C[];
+      }),
+      shareReplay({ refCount: true, bufferSize: 1 }),
+    );
+
+    const ciphers$ = combineLatest([
+      scopedCiphers$,
+      this.currentSearchText$,
+      this.searchField$,
+    ]).pipe(
+      concatMap(async ([allCiphers, searchText, searchField]) => {
+        const searchQuery = formatSearchQuery(searchField, searchText);
         if (await this.searchService.isSearchable(searchText)) {
           const results = await this.searchService.searchCiphers<C>(
             activeUserId,
             null,
-            searchText,
-            allCiphers as C[],
+            searchQuery,
+            allCiphers,
           );
-          return results.filter(filterFunction);
+          return results;
         }
 
-        return allCiphers.filter(filterFunction) as C[];
+        return allCiphers;
       }),
       shareReplay({ refCount: true, bufferSize: 1 }),
     );
@@ -611,6 +711,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
             allCollections$,
             this.organizations$,
             ciphers$,
+            scopedCiphers$,
             collections$,
             selectedCollection$,
           ]),
@@ -624,6 +725,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
           allCollections,
           allOrganizations,
           ciphers,
+          scopedCiphers,
           collections,
           selectedCollection,
         ]) => {
@@ -632,6 +734,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
           this.allCollections = allCollections;
           this.allOrganizations = allOrganizations;
           this.ciphers = ciphers;
+          this.totalCiphersCount = scopedCiphers.length;
           this.collections = collections;
           this.selectedCollection = selectedCollection;
 
@@ -904,6 +1007,11 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
 
   filterSearchText(searchText: string) {
     this.searchText$.next(searchText);
+  }
+
+  filterSearchField(searchField: SearchField) {
+    this.searchField = searchField;
+    this.searchField$.next(searchField);
   }
 
   /**

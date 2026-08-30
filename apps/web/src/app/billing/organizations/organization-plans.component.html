@@ -14,12 +14,44 @@
     <span class="tw-sr-only">{{ "loading" | i18n }}</span>
   </ng-container>
 }
-@if (createOrganization() && selfHosted) {
-  <ng-container>
-    <organization-self-hosting-license-uploader
-      (onLicenseFileUploaded)="onLicenseFileUploaded($event)"
-    />
-  </ng-container>
+@if (!isLoading && createOrganization() && selfHosted) {
+  <form [formGroup]="formGroup" [bitSubmit]="submitSelfHosted" class="tw-max-w-4xl tw-pt-6">
+    <bit-callout type="info" [title]="'vaultwardenFreeOrganizationTitle' | i18n">
+      {{ "vaultwardenFreeOrganizationDesc" | i18n }}
+    </bit-callout>
+
+    <bit-section>
+      <app-org-info
+        [formGroup]="formGroup"
+        [createOrganization]="true"
+        [isProvider]="false"
+        [acceptingSponsorship]="false"
+      >
+      </app-org-info>
+    </bit-section>
+
+    @if (singleOrgPolicyBlock) {
+      <bit-section>
+        <bit-callout type="danger" [title]="'error' | i18n">
+          {{ "singleOrgBlockCreateMessage" | i18n }}
+        </bit-callout>
+      </bit-section>
+    }
+
+    <bit-section>
+      <button
+        type="submit"
+        buttonType="primary"
+        bitButton
+        bitFormButton
+        [disabled]="!formGroup.valid || singleOrgPolicyBlock"
+        [loading]="formPromise != null"
+      >
+        {{ "createFreeOrganization" | i18n }}
+      </button>
+      <bit-error-summary [formGroup]="formGroup"></bit-error-summary>
+    </bit-section>
+  </form>
 }
 @if (!isLoading && !selfHosted && passwordManagerPlans && secretsManagerPlans) {
   <form [formGroup]="formGroup" [bitSubmit]="submit" class="tw-pt-6">

@@ -32,7 +32,7 @@ export class BitwardenJsonImporter extends BaseImporter implements Importer {
     }
 
     if (!isUnencrypted(results)) {
-      throw new Error("Data is encrypted. Use BitwardenEncryptedJsonImporter instead.");
+      throw new Error("Data is encrypted. Use the encrypted JSON import option instead.");
     }
     return await this.parseDecrypted(results);
   }

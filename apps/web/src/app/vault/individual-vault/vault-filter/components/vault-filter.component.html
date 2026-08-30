@@ -1,48 +1,181 @@
-<div class="tw-border tw-border-solid tw-border-secondary-300 tw-rounded" data-testid="filters">
+<nav
+  class="tw-min-h-12 tw-rounded-xl tw-border tw-border-solid tw-border-secondary-300 tw-bg-background-alt tw-p-2.5 sm:tw-p-3"
+  data-testid="filters"
+  [attr.aria-label]="i18nService.t('filters')"
+>
   @if (!isLoaded) {
-    <div class="tw-text-center tw-p-5">
-      <i class="bwi bwi-spinner bwi-spin" aria-hidden="true"></i>
+    <div class="tw-flex tw-min-h-8 tw-w-full tw-items-center tw-justify-center">
+      <bit-icon name="bwi-spinner" class="bwi-spin" [ariaLabel]="'loading' | i18n" />
     </div>
   } @else {
-    <div>
-      <div
-        class="tw-bg-background-alt tw-border-0 tw-border-b tw-border-solid tw-border-secondary-100 tw-rounded-t tw-px-5 tw-py-2.5 tw-font-medium tw-uppercase"
-        data-testid="filters-header"
-      >
-        {{ "filters" | i18n }}
-        <a
-          bitLink
-          class="tw-float-right"
-          href="https://bitwarden.com/help/searching-vault/"
-          target="_blank"
-          rel="noreferrer"
-          appA11yTitle="{{ 'learnMoreAboutSearchingYourVault' | i18n }}"
-          startIcon="bwi-question-circle"
+    <div class="tw-grid tw-w-full tw-gap-x-3 tw-gap-y-1.5" data-testid="filters-body">
+      @if (filters?.organizationFilter?.data$ | async; as organizationRoot) {
+        <div
+          class="tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-1 sm:tw-grid-cols-[4rem_minmax(0,1fr)] sm:tw-items-start"
+          role="group"
+          aria-labelledby="vault-filter-group-label"
+          data-testid="vault-filter-group"
         >
-        </a>
-      </div>
-      <div class="tw-p-5" data-testid="filters-body">
-        <div class="tw-mb-4">
-          <bit-search
-            id="search"
-            placeholder="{{ searchPlaceholder | i18n }}"
-            [(ngModel)]="searchText"
-            (ngModelChange)="onSearchTextChanged($event)"
-            autocomplete="off"
-            appAutofocus
-          />
-        </div>
-        @for (f of filtersList; track f) {
-          <div class="filter">
-            <app-filter-section
-              [activeFilter]="activeFilter"
-              [section]="f"
-              [isCollectionFilter]="f === filters?.collectionFilter"
-            >
-            </app-filter-section>
+          <span
+            id="vault-filter-group-label"
+            class="tw-flex tw-h-8 tw-items-center tw-text-[0.6875rem] tw-font-semibold tw-uppercase tw-tracking-wide tw-text-muted"
+          >
+            {{ "vault" | i18n }}
+          </span>
+          <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-1">
+            @for (node of filterNodes(organizationRoot, true); track node) {
+              <button
+                type="button"
+                bitButton
+                size="small"
+                [buttonType]="isNodeSelected(node) ? 'primary' : 'secondary'"
+                [startIcon]="node.node.icon ?? 'bwi-vault'"
+                [endIcon]="isNodeSelected(node) ? 'bwi-check' : undefined"
+                [attr.aria-pressed]="isNodeSelected(node)"
+                (click)="selectFilter(filters?.organizationFilter, node)"
+              >
+                {{ nodeLabel(node) | i18n }}
+              </button>
+            }
+            @if (filters?.organizationFilter?.add?.route) {
+              <a
+                bitButton
+                size="small"
+                buttonType="primaryOutline"
+                startIcon="bwi-plus"
+                [routerLink]="filters?.organizationFilter?.add?.route"
+              >
+                {{ filters?.organizationFilter?.add?.text | i18n }}
+              </a>
+            }
           </div>
-        }
+        </div>
+      }
+
+      @if (filters?.typeFilter?.data$ | async; as typeRoot) {
+        <div
+          class="tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-1 sm:tw-grid-cols-[4rem_minmax(0,1fr)] sm:tw-items-start"
+          role="group"
+          aria-labelledby="type-filter-group-label"
+          data-testid="type-filter-group"
+        >
+          <span
+            id="type-filter-group-label"
+            class="tw-flex tw-h-8 tw-items-center tw-text-[0.6875rem] tw-font-semibold tw-uppercase tw-tracking-wide tw-text-muted"
+          >
+            {{ "types" | i18n }}
+          </span>
+          <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-1">
+            @for (node of filterNodes(typeRoot, true); track node) {
+              <button
+                type="button"
+                bitButton
+                size="small"
+                [buttonType]="isNodeSelected(node) ? 'primary' : 'secondary'"
+                [startIcon]="node.node.icon ?? 'bwi-filter'"
+                [endIcon]="isNodeSelected(node) ? 'bwi-check' : undefined"
+                [attr.aria-pressed]="isNodeSelected(node)"
+                (click)="selectFilter(filters?.typeFilter, node)"
+              >
+                {{ nodeLabel(node) | i18n }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      @if (filters?.folderFilter?.data$ | async; as folderRoot) {
+        <div
+          class="tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-1 sm:tw-grid-cols-[4rem_minmax(0,1fr)] sm:tw-items-start"
+          role="group"
+          aria-labelledby="folder-filter-group-label"
+          data-testid="folder-filter-group"
+        >
+          <span
+            id="folder-filter-group-label"
+            class="tw-flex tw-h-8 tw-items-center tw-text-[0.6875rem] tw-font-semibold tw-uppercase tw-tracking-wide tw-text-muted"
+          >
+            {{ "folders" | i18n }}
+          </span>
+          <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-1">
+            <button
+              type="button"
+              bitButton
+              size="small"
+              [buttonType]="!activeFilter.selectedFolderNode ? 'primary' : 'secondary'"
+              startIcon="bwi-folder"
+              [endIcon]="!activeFilter.selectedFolderNode ? 'bwi-check' : undefined"
+              [attr.aria-pressed]="!activeFilter.selectedFolderNode"
+              (click)="clearFolderFilter()"
+            >
+              {{ nodeLabel(folderRoot) | i18n }}
+            </button>
+            @for (node of filterNodes(folderRoot); track node) {
+              <button
+                type="button"
+                bitButton
+                size="small"
+                [buttonType]="isNodeSelected(node) ? 'primary' : 'secondary'"
+                startIcon="bwi-folder"
+                [endIcon]="isNodeSelected(node) ? 'bwi-check' : undefined"
+                [attr.aria-pressed]="isNodeSelected(node)"
+                (click)="selectFilter(filters?.folderFilter, node)"
+              >
+                {{ nodeLabel(node) }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <div
+        class="tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-1 sm:tw-grid-cols-[4rem_minmax(0,1fr)] sm:tw-items-start"
+        role="group"
+        aria-labelledby="status-filter-group-label"
+        data-testid="status-filter-group"
+      >
+        <span
+          id="status-filter-group-label"
+          class="tw-flex tw-h-8 tw-items-center tw-text-[0.6875rem] tw-font-semibold tw-uppercase tw-tracking-wide tw-text-muted"
+        >
+          {{ "status" | i18n }}
+        </span>
+        <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-1">
+          @if (filters?.archiveFilter?.data$ | async; as archiveRoot) {
+            @if (archiveRoot.children[0]; as archiveNode) {
+              <button
+                type="button"
+                bitButton
+                size="small"
+                [buttonType]="activeFilter.isArchived ? 'primary' : 'secondary'"
+                startIcon="bwi-archive"
+                [endIcon]="activeFilter.isArchived ? 'bwi-check' : undefined"
+                [attr.aria-pressed]="activeFilter.isArchived"
+                (click)="selectFilter(filters?.archiveFilter, archiveNode)"
+              >
+                {{ archiveNode.node.name | i18n }}
+              </button>
+            }
+          }
+
+          @if (filters?.trashFilter?.data$ | async; as trashRoot) {
+            @if (trashRoot.children[0]; as trashNode) {
+              <button
+                type="button"
+                bitButton
+                size="small"
+                [buttonType]="activeFilter.isDeleted ? 'primary' : 'secondary'"
+                startIcon="bwi-trash"
+                [endIcon]="activeFilter.isDeleted ? 'bwi-check' : undefined"
+                [attr.aria-pressed]="activeFilter.isDeleted"
+                (click)="selectFilter(filters?.trashFilter, trashNode)"
+              >
+                {{ trashNode.node.name | i18n }}
+              </button>
+            }
+          }
+        </div>
       </div>
     </div>
   }
-</div>
+</nav>

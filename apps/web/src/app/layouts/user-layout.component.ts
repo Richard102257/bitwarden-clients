@@ -6,7 +6,7 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
 import { map, Observable, switchMap } from "rxjs";
 
-import { PasswordManagerLogo } from "@bitwarden/assets/svg";
+import { JinVaultCompactLogo, JinVaultLogo, JinVaultMark } from "@bitwarden/assets/svg";
 import {
   canAccessEmergencyAccess,
   singleOrganizationPolicyApplies$,
@@ -47,7 +47,9 @@ import { WebLayoutModule } from "./web-layout.module";
   ],
 })
 export class UserLayoutComponent implements OnInit {
-  protected readonly logo = PasswordManagerLogo;
+  protected readonly logo = JinVaultLogo;
+  protected readonly compactLogo = JinVaultCompactLogo;
+  protected readonly logoMark = JinVaultMark;
   protected readonly showEmergencyAccess: Signal<boolean>;
   protected readonly sendEnabled$: Observable<boolean> = this.sendPolicyService.disableSend$.pipe(
     map((disableSend) => !disableSend),

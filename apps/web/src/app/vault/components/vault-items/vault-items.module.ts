@@ -9,6 +9,7 @@ import {
   TableModule,
   TooltipDirective,
   IconModule,
+  BadgeComponent,
 } from "@bitwarden/components";
 import {
   CopyCipherFieldDirective,
@@ -44,6 +45,7 @@ import { VaultItemsComponent } from "./vault-items.component";
     ScrollLayoutDirective,
     PremiumBadgeComponent,
     IconModule,
+    BadgeComponent,
     Vfo1I18nPipe,
     Vfo1IconPipe,
   ],

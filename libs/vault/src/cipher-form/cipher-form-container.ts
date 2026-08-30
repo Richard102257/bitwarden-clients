@@ -6,6 +6,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
 import { CipherFormConfig } from "..";
 
+import { AccountAssetsSectionComponent } from "./components/account-assets/account-assets-section.component";
 import { AdditionalOptionsSectionComponent } from "./components/additional-options/additional-options-section.component";
 import { AutofillOptionsComponent } from "./components/autofill-options/autofill-options.component";
 import { BankAccountSectionComponent } from "./components/bank-account-section/bank-account-section.component";
@@ -24,6 +25,7 @@ import { SshKeySectionComponent } from "./components/sshkey-section/sshkey-secti
 export type CipherForm = {
   itemDetails?: ItemDetailsSectionComponent["itemDetailsForm"];
   additionalOptions?: AdditionalOptionsSectionComponent["additionalOptionsForm"];
+  accountAssets?: AccountAssetsSectionComponent["accountAssetsForm"];
   loginDetails?: LoginDetailsSectionComponent["loginDetailsForm"];
   autoFillOptions?: AutofillOptionsComponent["autofillOptionsForm"];
   cardDetails?: CardDetailsSectionComponent["cardDetailsForm"];
@@ -71,6 +73,26 @@ export abstract class CipherFormContainer {
    * @param updateFn - A function that takes the current cipherView and returns the updated cipherView
    */
   abstract patchCipher(updateFn: (current: CipherView) => CipherView): void;
+
+  /**
+   * Gets the current item name from the item-details child form.
+   *
+   * This allows sibling child forms to coordinate derived values without passing form groups through the template.
+   */
+  abstract getItemName(): string | null;
+
+  /**
+   * Updates the item name without emitting a form change event.
+   *
+   * The parent form is responsible for synchronizing the value to the current cipher view.
+   */
+  abstract setItemName(name: string): void;
+
+  /**
+   * Returns the creation date of the cipher currently being edited or created.
+   * New ciphers have a creation date as soon as the form is initialized.
+   */
+  abstract getCreationDate(): Date | null;
 
   /**
    * Returns initial values for the CipherView, either from the config or the cached cipher

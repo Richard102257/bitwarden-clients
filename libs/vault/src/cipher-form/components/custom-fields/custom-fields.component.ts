@@ -42,6 +42,7 @@ import {
 } from "@bitwarden/components";
 
 import { CipherFormContainer } from "../../cipher-form-container";
+import { isAccountAssetField } from "../account-assets/account-asset-fields";
 
 import {
   AddEditCustomFieldDialogComponent,
@@ -181,30 +182,32 @@ export class CustomFieldsComponent implements OnInit, AfterViewInit {
     const prefillCipher = this.cipherFormContainer.getInitialCipherView();
 
     // When available, populate the form with the existing fields
-    prefillCipher?.fields?.forEach((field) => {
-      let value: string | boolean = field.value;
+    prefillCipher?.fields
+      ?.filter((field) => !isAccountAssetField(field.name, field.value))
+      .forEach((field) => {
+        let value: string | boolean = field.value;
 
-      if (field.type === FieldType.Boolean) {
-        value = field.value === "true" ? true : false;
-      }
+        if (field.type === FieldType.Boolean) {
+          value = field.value === "true" ? true : false;
+        }
 
-      const customField = this.formBuilder.group<CustomField>({
-        type: field.type,
-        name: field.name,
-        value: value,
-        linkedId: field.linkedId,
-        newField: false,
+        const customField = this.formBuilder.group<CustomField>({
+          type: field.type,
+          name: field.name,
+          value: value,
+          linkedId: field.linkedId,
+          newField: false,
+        });
+
+        if (
+          field.type === FieldType.Hidden &&
+          !this.cipherFormContainer.originalCipherView?.viewPassword
+        ) {
+          customField.controls.value.disable();
+        }
+
+        this.fields.push(customField);
       });
-
-      if (
-        field.type === FieldType.Hidden &&
-        !this.cipherFormContainer.originalCipherView?.viewPassword
-      ) {
-        customField.controls.value.disable();
-      }
-
-      this.fields.push(customField);
-    });
 
     // Disable the form if in partial-edit mode
     // Must happen after the initial fields are populated
@@ -406,7 +409,13 @@ export class CustomFieldsComponent implements OnInit, AfterViewInit {
     this.numberOfFieldsChange.emit(newFields.length);
 
     this.cipherFormContainer.patchCipher((cipher) => {
-      cipher.fields = newFields;
+      // Account-assets fields are edited by their dedicated section. Keep them in the cipher
+      // when a user changes an ordinary custom field, otherwise a value entered in the same form
+      // could be overwritten by this component's valueChanges handler.
+      const accountAssetFields = (cipher.fields ?? []).filter((field) =>
+        isAccountAssetField(field.name, field.value),
+      );
+      cipher.fields = [...accountAssetFields, ...newFields];
       return cipher;
     });
   }

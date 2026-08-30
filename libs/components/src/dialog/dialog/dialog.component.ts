@@ -32,18 +32,20 @@ import { DialogTitleContainerDirective } from "../directives/dialog-title-contai
 import { DrawerService } from "../drawer.service";
 import { DialogFooterDirective } from "../simple-dialog/simple-dialog.component";
 
-type DialogSize = "small" | "default" | "large";
+type DialogSize = "small" | "default" | "large" | "extra-large";
 
 const dialogSizeToWidth = {
   small: "md:tw-max-w-sm",
   default: "md:tw-max-w-xl",
   large: "md:tw-max-w-3xl",
+  "extra-large": "md:tw-max-w-7xl",
 } as const;
 
 const drawerSizeToWidth = {
   small: "md:tw-max-w-sm",
   default: "md:tw-max-w-lg",
   large: "md:tw-max-w-2xl",
+  "extra-large": "md:tw-max-w-4xl",
 } as const;
 
 /** Width in rem for each drawer size, used to declare push-mode column widths. */
@@ -51,6 +53,7 @@ export const drawerSizeToWidthRem: Record<string, number> = {
   small: 24,
   default: 32,
   large: 42,
+  "extra-large": 56,
 };
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -152,6 +155,7 @@ export class DialogComponent implements AfterViewInit {
 
   protected readonly classes = computed(() => {
     const isDrawer = this.dialogRef?.isDrawer;
+    const size = this.dialogSize();
     // Drawers use tw-w-full (100% of column) so the element fills its grid track
     // without overflowing — the column itself is capped by the grid template.
     // Regular dialogs use tw-w-screen for full-width mobile presentation.
@@ -161,10 +165,10 @@ export class DialogComponent implements AfterViewInit {
       ? ["tw-h-full"]
       : [
           "md:tw-p-4",
-          "tw-max-h-[90vh]", // needed to prevent dialogs from overlapping the desktop header
+          // Keep large forms below the desktop header while giving the item editor a little more room.
+          size === "extra-large" ? "tw-max-h-[96vh]" : "tw-max-h-[90vh]",
         ];
 
-    const size = this.dialogSize();
     const animationClasses =
       this.disableAnimations() || this.animationCompleted() || this.dialogRef?.isDrawer
         ? []

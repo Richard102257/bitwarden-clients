@@ -6,79 +6,81 @@
   </bit-section-header>
 
   <bit-card>
-    <bit-form-field>
-      <bit-label>{{ "username" | i18n }}</bit-label>
-      <input bitInput formControlName="username" />
-      @if (loginDetailsForm.controls.username.enabled) {
-        <button
-          type="button"
-          bitIconButton="bwi-generate"
-          bitSuffix
-          data-testid="generate-username-button"
-          [label]="'generateUsername' | i18n"
-          [bitAction]="generateUsername"
-        ></button>
-      }
-    </bit-form-field>
+    <div class="tw-grid tw-gap-x-4 md:tw-grid-cols-2">
+      <bit-form-field>
+        <bit-label>{{ "username" | i18n }}</bit-label>
+        <input bitInput formControlName="username" />
+        @if (loginDetailsForm.controls.username.enabled) {
+          <button
+            type="button"
+            bitIconButton="bwi-generate"
+            bitSuffix
+            data-testid="generate-username-button"
+            [label]="'generateUsername' | i18n"
+            [bitAction]="generateUsername"
+          ></button>
+        }
+      </bit-form-field>
 
-    <bit-form-field>
-      <bit-label>{{ "password" | i18n }}</bit-label>
-      <input bitInput formControlName="password" type="password" class="tw-font-mono" />
-      @if (loginDetailsForm.controls.password.enabled) {
-        <bit-hint>
-          @if (newPasswordGenerated) {
-            <ng-container>
-              {{ "securePasswordGenerated" | i18n }}
-            </ng-container>
-          } @else {
-            <ng-container>
-              <span class="tw-sr-only">
-                {{ "useGeneratorHelpTextPartOne" | i18n }}
-                {{ "useGeneratorHelpTextPartTwo" | i18n }}
-              </span>
-              <span aria-hidden="true">
-                {{ "useGeneratorHelpTextPartOne" | i18n }}
-                <i class="bwi bwi-generate" aria-hidden="true"></i>
-                {{ "useGeneratorHelpTextPartTwo" | i18n }}
-              </span>
-            </ng-container>
-          }
-        </bit-hint>
-      }
-      @if (
-        loginDetailsForm.controls.password.enabled &&
-        loginDetailsForm.controls.password.value?.length > 0
-      ) {
-        <button
-          type="button"
-          bitIconButton="bwi-check-circle"
-          bitSuffix
-          data-testid="check-password-button"
-          [label]="'checkPassword' | i18n"
-          [bitAction]="checkPassword"
-        ></button>
-      }
-      @if (viewHiddenFields) {
-        <button
-          type="button"
-          bitIconButton
-          bitSuffix
-          data-testid="toggle-password-visibility"
-          bitPasswordInputToggle
-          (toggledChange)="logVisibleEvent($event, EventType.Cipher_ClientToggledPasswordVisible)"
-        ></button>
-      }
-      @if (loginDetailsForm.controls.password.enabled) {
-        <button
-          type="button"
-          bitIconButton="bwi-generate"
-          bitSuffix
-          data-testid="generate-password-button"
-          [label]="'generatePassword' | i18n"
-          [bitAction]="generatePassword"
-        ></button>
-      }
-    </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "password" | i18n }}</bit-label>
+        <input bitInput formControlName="password" type="password" class="tw-font-mono" />
+        @if (loginDetailsForm.controls.password.enabled) {
+          <bit-hint>
+            @if (newPasswordGenerated) {
+              <ng-container>
+                {{ "securePasswordGenerated" | i18n }}
+              </ng-container>
+            } @else {
+              <ng-container>
+                <span class="tw-sr-only">
+                  {{ "useGeneratorHelpTextPartOne" | i18n }}
+                  {{ "useGeneratorHelpTextPartTwo" | i18n }}
+                </span>
+                <span aria-hidden="true">
+                  {{ "useGeneratorHelpTextPartOne" | i18n }}
+                  <i class="bwi bwi-generate" aria-hidden="true"></i>
+                  {{ "useGeneratorHelpTextPartTwo" | i18n }}
+                </span>
+              </ng-container>
+            }
+          </bit-hint>
+        }
+        @if (
+          loginDetailsForm.controls.password.enabled &&
+          loginDetailsForm.controls.password.value?.length > 0
+        ) {
+          <button
+            type="button"
+            bitIconButton="bwi-check-circle"
+            bitSuffix
+            data-testid="check-password-button"
+            [label]="'checkPassword' | i18n"
+            [bitAction]="checkPassword"
+          ></button>
+        }
+        @if (viewHiddenFields) {
+          <button
+            type="button"
+            bitIconButton
+            bitSuffix
+            data-testid="toggle-password-visibility"
+            bitPasswordInputToggle
+            (toggledChange)="logVisibleEvent($event, EventType.Cipher_ClientToggledPasswordVisible)"
+          ></button>
+        }
+        @if (loginDetailsForm.controls.password.enabled) {
+          <button
+            type="button"
+            bitIconButton="bwi-generate"
+            bitSuffix
+            data-testid="generate-password-button"
+            [label]="'generatePassword' | i18n"
+            [bitAction]="generatePassword"
+          ></button>
+        }
+      </bit-form-field>
+    </div>
 
     @if (hasPasskey) {
       <bit-form-field>
@@ -145,4 +147,6 @@
   </bit-card>
 </section>
 
-<vault-autofill-options></vault-autofill-options>
+@if (showAutofillOptions) {
+  <vault-autofill-options></vault-autofill-options>
+}

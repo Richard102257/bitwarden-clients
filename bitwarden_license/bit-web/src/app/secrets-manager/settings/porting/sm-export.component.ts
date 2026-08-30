@@ -38,7 +38,7 @@ export class SecretsManagerExportComponent implements OnInit, OnDestroy {
 
   protected orgName: string;
   protected orgId: string;
-  protected exportFormats: ExportFormat[] = [{ name: "Bitwarden (json)", fileExtension: "json" }];
+  protected exportFormats: ExportFormat[] = [{ name: "金手指 (json)", fileExtension: "json" }];
 
   protected formGroup = new FormGroup({
     format: new FormControl(0, [Validators.required]),

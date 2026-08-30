@@ -15,52 +15,316 @@
   <app-vault-icon [cipher]="cipher"></app-vault-icon>
 </td>
 <td bitCell [ngClass]="RowHeightClass" class="tw-truncate tw-pr-7 lg:tw-pr-0">
-  <div class="tw-inline-flex tw-w-full">
-    <!-- Opt out of router focus manager via [state] input, since the dialog will handle focus -->
-    <button
-      bitLink
-      class="tw-overflow-hidden tw-text-ellipsis tw-text-start tw-leading-snug"
-      [disabled]="disabled"
-      [routerLink]="[]"
-      [queryParams]="{ itemId: cipher.id, action: clickAction }"
-      queryParamsHandling="merge"
-      [replaceUrl]="true"
-      title="{{ 'editItemWithName' | i18n: cipher.name }}"
-      type="button"
-      appStopProp
-      aria-haspopup="dialog"
-      id="cipher-btn-{{ cipher.id }}"
-      [state]="{
-        focusAfterNav: false,
-      }"
-    >
-      {{ cipher.name }}
-    </button>
-    @if (hasAttachments) {
-      <ng-container>
-        <i
-          class="bwi bwi-paperclip tw-ml-2 tw-leading-normal tw-hidden lg:tw-table-cell"
-          appStopProp
-          title="{{ 'attachments' | i18n }}"
-          aria-hidden="true"
-        ></i>
-        <span class="tw-sr-only">{{ "attachments" | i18n }}</span>
-        @if (showFixOldAttachments) {
-          <ng-container>
-            <i
-              class="bwi bwi-exclamation-triangle tw-ml-2 tw-leading-normal tw-text-warning"
-              appStopProp
-              title="{{ 'attachmentsNeedFix' | i18n }}"
-              aria-hidden="true"
-            ></i>
-            <span class="tw-sr-only">{{ "attachmentsNeedFix" | i18n }}</span>
-          </ng-container>
+  @let details = listDetails;
+  <div class="tw-flex tw-w-full tw-min-w-0 tw-flex-col tw-gap-1.5">
+    <div class="tw-inline-flex tw-w-full tw-min-w-0 tw-items-center">
+      <!-- Opt out of router focus manager via [state] input, since the dialog will handle focus -->
+      <button
+        bitLink
+        class="tw-min-w-0 tw-overflow-hidden tw-text-ellipsis tw-text-start tw-font-medium tw-leading-snug"
+        [disabled]="disabled"
+        [routerLink]="[]"
+        [queryParams]="{ itemId: cipher.id, action: clickAction }"
+        queryParamsHandling="merge"
+        [replaceUrl]="true"
+        title="{{ 'editItemWithName' | i18n: cipher.name }}"
+        type="button"
+        appStopProp
+        aria-haspopup="dialog"
+        id="cipher-btn-{{ cipher.id }}"
+        [state]="{
+          focusAfterNav: false,
+        }"
+      >
+        {{ cipher.name }}
+      </button>
+      @if (hasAttachments) {
+        <ng-container>
+          <i
+            class="bwi bwi-paperclip tw-ml-2 tw-leading-normal tw-hidden lg:tw-table-cell"
+            appStopProp
+            title="{{ 'attachments' | i18n }}"
+            aria-hidden="true"
+          ></i>
+          <span class="tw-sr-only">{{ "attachments" | i18n }}</span>
+          @if (showFixOldAttachments) {
+            <ng-container>
+              <i
+                class="bwi bwi-exclamation-triangle tw-ml-2 tw-leading-normal tw-text-warning"
+                appStopProp
+                title="{{ 'attachmentsNeedFix' | i18n }}"
+                aria-hidden="true"
+              ></i>
+              <span class="tw-sr-only">{{ "attachmentsNeedFix" | i18n }}</span>
+            </ng-container>
+          }
+        </ng-container>
+      }
+    </div>
+
+    @if (details.username || details.uri) {
+      <div
+        class="tw-flex tw-min-w-0 tw-items-center tw-gap-x-4 tw-overflow-hidden tw-text-sm tw-text-muted"
+        appStopProp
+      >
+        @if (details.username) {
+          <span
+            class="tw-inline-flex tw-min-w-0 tw-items-center tw-gap-1.5"
+            [title]="('username' | i18n) + ': ' + details.username"
+          >
+            <i class="bwi bwi-user tw-shrink-0" aria-hidden="true"></i>
+            <span class="tw-truncate">{{ details.username }}</span>
+          </span>
         }
-      </ng-container>
+        @if (details.uri) {
+          <span
+            class="tw-hidden tw-min-w-0 tw-items-center tw-gap-1.5 md:tw-inline-flex"
+            [title]="('uri' | i18n) + ': ' + details.uri"
+          >
+            <i class="bwi bwi-globe tw-shrink-0" aria-hidden="true"></i>
+            <span class="tw-truncate tw-font-mono tw-text-xs">{{ details.uri }}</span>
+          </span>
+        }
+      </div>
+    } @else if (subtitle) {
+      <span class="tw-truncate tw-text-sm tw-text-muted" appStopProp [title]="subtitle">
+        {{ subtitle }}
+      </span>
+    }
+
+    @if (details.customFields.length > 0) {
+      <div
+        class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5 tw-overflow-hidden"
+        appStopProp
+        [attr.aria-label]="'customFields' | i18n"
+      >
+        @for (field of details.customFields; track field.name + ":" + field.value) {
+          <span
+            class="tw-inline-flex tw-min-w-0 tw-max-w-48 tw-shrink tw-items-center tw-gap-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-secondary-100 tw-px-2 tw-py-0.5 tw-text-xs"
+            [title]="field.name + ': ' + field.value"
+          >
+            <span class="tw-shrink-0 tw-font-medium">{{ field.name }}:</span>
+            <span class="tw-truncate tw-font-mono">{{ field.value }}</span>
+          </span>
+        }
+        @if (details.additionalCustomFieldCount > 0) {
+          <span
+            class="tw-shrink-0 tw-text-xs tw-font-medium tw-text-muted"
+            [title]="'customFields' | i18n"
+          >
+            +{{ details.additionalCustomFieldCount }}
+          </span>
+        }
+      </div>
     }
   </div>
-  <br />
-  <span class="tw-text-sm tw-text-muted" appStopProp>{{ subtitle }}</span>
+</td>
+@let assets = listDetails.accountAssets;
+<td bitCell [ngClass]="RowHeightClass" class="tw-hidden tw-min-w-[250px] lg:tw-table-cell">
+  @let ipAsset = assets.ip;
+  <div class="jin-vault-account-card jin-vault-account-card-ip jin-vault-ip-card tw-min-w-0">
+    <div
+      class="jin-vault-account-service-header tw-flex tw-min-w-0 tw-items-center tw-justify-between tw-gap-2"
+    >
+      <span
+        class="tw-inline-flex tw-min-w-0 tw-items-center tw-gap-1.5 tw-text-xs tw-font-semibold"
+      >
+        <span class="jin-vault-account-mark" aria-hidden="true">IP</span>
+        {{ "ipAddress" | i18n }}
+      </span>
+      @if (ipAsset.statusKey) {
+        <span
+          class="jin-vault-ip-status tw-inline-flex tw-shrink-0 tw-items-center tw-justify-center tw-rounded-full tw-border tw-border-solid tw-px-2 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
+          [ngClass]="ipStatusClass(ipAsset.statusKey)"
+        >
+          {{ ipAsset.statusKey | i18n }}
+        </span>
+      }
+    </div>
+
+    <div
+      class="jin-vault-account-primary-value tw-mt-2 tw-min-w-0 tw-truncate tw-font-mono tw-text-sm tw-font-semibold"
+      [title]="ipAsset.address || ''"
+    >
+      {{ ipAsset.address || "—" }}
+    </div>
+
+    <dl class="jin-vault-account-dates tw-m-0 tw-mt-2 tw-grid tw-gap-1">
+      <div class="tw-flex tw-min-w-0 tw-items-center tw-justify-between tw-gap-2">
+        <dt>{{ "assetPurchasedAtShort" | i18n }}</dt>
+        <dd
+          class="tw-m-0 tw-min-w-0 tw-truncate tw-tabular-nums tw-text-fg-body"
+          [title]="ipAsset.purchasedAt || ''"
+        >
+          {{ ipAsset.purchasedAt || "—" }}
+        </dd>
+      </div>
+      <div class="tw-flex tw-min-w-0 tw-items-center tw-justify-between tw-gap-2">
+        <dt>{{ "assetExpiresAtShort" | i18n }}</dt>
+        <dd
+          class="tw-m-0 tw-min-w-0 tw-truncate tw-tabular-nums"
+          [ngClass]="expiryClass(ipAsset.expiry.state)"
+          [title]="ipAsset.expiry.date || ''"
+        >
+          {{ ipAsset.expiry.date || "—" }}
+        </dd>
+      </div>
+    </dl>
+
+    @if (expiryNeedsAttention(ipAsset.expiry.state)) {
+      <div
+        role="status"
+        class="jin-vault-account-alert tw-mt-2 tw-flex tw-items-center tw-gap-1 tw-text-xs tw-font-semibold"
+        [ngClass]="expiryClass(ipAsset.expiry.state)"
+      >
+        <bit-icon name="bwi-warning" aria-hidden="true" class="tw-shrink-0" />
+        {{ expiryLabel(ipAsset.expiry.state) | i18n }}
+      </div>
+    }
+    @if (ipAsset.expiry.state === "warning" && ipAsset.expiry.countdown) {
+      <span
+        role="timer"
+        class="jin-vault-countdown tw-mt-1.5"
+        [ngClass]="expiryClass(ipAsset.expiry.state)"
+        [attr.aria-label]="expiryCountdown(ipAsset.expiry)"
+        aria-live="off"
+      >
+        <span class="jin-vault-countdown-part">
+          <strong>{{ padCountdown(ipAsset.expiry.countdown.days) }}</strong>
+          <small>{{ "countdownDaysShort" | i18n }}</small>
+        </span>
+        <span class="jin-vault-countdown-separator" aria-hidden="true">:</span>
+        <span class="jin-vault-countdown-part">
+          <strong>{{ padCountdown(ipAsset.expiry.countdown.hours) }}</strong>
+          <small>{{ "countdownHoursShort" | i18n }}</small>
+        </span>
+        <span class="jin-vault-countdown-separator" aria-hidden="true">:</span>
+        <span class="jin-vault-countdown-part">
+          <strong>{{ padCountdown(ipAsset.expiry.countdown.minutes) }}</strong>
+          <small>{{ "countdownMinutesShort" | i18n }}</small>
+        </span>
+        <span class="jin-vault-countdown-separator" aria-hidden="true">:</span>
+        <span class="jin-vault-countdown-part jin-vault-countdown-seconds">
+          <strong>{{ padCountdown(ipAsset.expiry.countdown.seconds) }}</strong>
+          <small>{{ "countdownSecondsShort" | i18n }}</small>
+        </span>
+      </span>
+    }
+  </div>
+</td>
+<td bitCell [ngClass]="RowHeightClass" class="tw-hidden tw-min-w-[440px] lg:tw-table-cell">
+  <div
+    class="jin-vault-account-summary jin-vault-service-summary tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-2 xl:tw-grid-cols-2"
+  >
+    @for (
+      service of [
+        {
+          name: "ChatGPT",
+          mark: "GPT",
+          cardClass: "jin-vault-account-card-gpt",
+          asset: assets.gpt,
+        },
+        {
+          name: "Claude",
+          mark: "C",
+          cardClass: "jin-vault-account-card-claude",
+          asset: assets.claude,
+        },
+      ];
+      track service.name
+    ) {
+      <div class="jin-vault-account-card tw-h-full tw-min-w-0" [ngClass]="service.cardClass">
+        <div
+          class="jin-vault-account-service-header tw-flex tw-min-w-0 tw-items-center tw-justify-between tw-gap-2"
+        >
+          <span
+            class="tw-inline-flex tw-min-w-0 tw-items-center tw-gap-1.5 tw-truncate tw-text-xs tw-font-semibold tw-text-fg-heading"
+          >
+            <span class="jin-vault-account-mark" aria-hidden="true">{{ service.mark }}</span>
+            {{ service.name }}
+          </span>
+          <span
+            class="tw-inline-flex tw-shrink-0 tw-items-center tw-rounded-full tw-border tw-border-solid tw-px-2 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
+            [ngClass]="assetStatusClass(service.asset)"
+          >
+            {{ service.asset.statusKey | i18n }}
+          </span>
+        </div>
+
+        @if (
+          service.asset.statusKey === "accountStatusUnregistered" &&
+          !service.asset.registeredAt &&
+          service.asset.expiry.state === "none"
+        ) {
+          <p class="jin-vault-account-empty tw-mb-0 tw-mt-2">
+            {{ "accountAssetNoRegistrationInfo" | i18n }}
+          </p>
+        } @else {
+          <dl class="jin-vault-account-dates tw-m-0 tw-mt-2 tw-grid tw-gap-1">
+            <div class="tw-flex tw-min-w-0 tw-items-center tw-justify-between tw-gap-2">
+              <dt>{{ "assetRegisteredAtShort" | i18n }}</dt>
+              <dd
+                class="tw-m-0 tw-min-w-0 tw-truncate tw-tabular-nums tw-text-fg-body"
+                [title]="service.asset.registeredAt || ''"
+              >
+                {{ service.asset.registeredAt || "—" }}
+              </dd>
+            </div>
+            <div class="tw-flex tw-min-w-0 tw-items-center tw-justify-between tw-gap-2">
+              <dt>{{ "assetExpiresAtShort" | i18n }}</dt>
+              <dd
+                class="tw-m-0 tw-min-w-0 tw-truncate tw-tabular-nums"
+                [ngClass]="expiryClass(service.asset.expiry.state)"
+                [title]="service.asset.expiry.date || ''"
+              >
+                {{ service.asset.expiry.date || "—" }}
+              </dd>
+            </div>
+          </dl>
+
+          @if (expiryNeedsAttention(service.asset.expiry.state)) {
+            <div
+              role="status"
+              class="jin-vault-account-alert tw-mt-2 tw-flex tw-items-center tw-gap-1 tw-text-xs tw-font-semibold"
+              [ngClass]="expiryClass(service.asset.expiry.state)"
+            >
+              <bit-icon name="bwi-warning" aria-hidden="true" class="tw-shrink-0" />
+              {{ expiryLabel(service.asset.expiry.state) | i18n }}
+            </div>
+          }
+          @if (service.asset.expiry.state === "warning" && service.asset.expiry.countdown) {
+            <span
+              role="timer"
+              class="jin-vault-countdown tw-mt-1.5"
+              [ngClass]="expiryClass(service.asset.expiry.state)"
+              [attr.aria-label]="expiryCountdown(service.asset.expiry)"
+              aria-live="off"
+            >
+              <span class="jin-vault-countdown-part">
+                <strong>{{ padCountdown(service.asset.expiry.countdown.days) }}</strong>
+                <small>{{ "countdownDaysShort" | i18n }}</small>
+              </span>
+              <span class="jin-vault-countdown-separator" aria-hidden="true">:</span>
+              <span class="jin-vault-countdown-part">
+                <strong>{{ padCountdown(service.asset.expiry.countdown.hours) }}</strong>
+                <small>{{ "countdownHoursShort" | i18n }}</small>
+              </span>
+              <span class="jin-vault-countdown-separator" aria-hidden="true">:</span>
+              <span class="jin-vault-countdown-part">
+                <strong>{{ padCountdown(service.asset.expiry.countdown.minutes) }}</strong>
+                <small>{{ "countdownMinutesShort" | i18n }}</small>
+              </span>
+              <span class="jin-vault-countdown-separator" aria-hidden="true">:</span>
+              <span class="jin-vault-countdown-part jin-vault-countdown-seconds">
+                <strong>{{ padCountdown(service.asset.expiry.countdown.seconds) }}</strong>
+                <small>{{ "countdownSecondsShort" | i18n }}</small>
+              </span>
+            </span>
+          }
+        }
+      </div>
+    }
+  </div>
 </td>
 @if (showOwner) {
   <td bitCell [ngClass]="RowHeightClass" class="tw-hidden lg:tw-table-cell">

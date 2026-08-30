@@ -40,6 +40,7 @@ import { CipherFormService } from "../abstractions/cipher-form.service";
 import { CipherForm, CipherFormContainer } from "../cipher-form-container";
 import { CipherFormCacheService } from "../services/default-cipher-form-cache.service";
 
+import { AccountAssetsSectionComponent } from "./account-assets/account-assets-section.component";
 import { AdditionalOptionsSectionComponent } from "./additional-options/additional-options-section.component";
 import { BankAccountSectionComponent } from "./bank-account-section/bank-account-section.component";
 import { CardDetailsSectionComponent } from "./card-details-section/card-details-section.component";
@@ -80,6 +81,7 @@ import { SshKeySectionComponent } from "./sshkey-section/sshkey-section.componen
     DriversLicenseSectionComponent,
     PassportSectionComponent,
     AdditionalOptionsSectionComponent,
+    AccountAssetsSectionComponent,
     LoginDetailsSectionComponent,
     NewItemNudgeComponent,
   ],
@@ -220,6 +222,27 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
     this.updatedCipherView = updateFn(this.updatedCipherView);
     // Cache the updated cipher
     this.cipherFormCacheService.cacheCipherView(this.updatedCipherView);
+  }
+
+  getItemName(): string | null {
+    return this.cipherForm.controls.itemDetails?.controls.name?.value ?? null;
+  }
+
+  setItemName(name: string): void {
+    const itemDetailsForm = this.cipherForm.controls.itemDetails;
+    if (!itemDetailsForm) {
+      return;
+    }
+
+    itemDetailsForm.controls.name.patchValue(name, { emitEvent: false });
+    this.patchCipher((cipher) => {
+      cipher.name = name;
+      return cipher;
+    });
+  }
+
+  getCreationDate(): Date | null {
+    return this.updatedCipherView?.creationDate ?? null;
   }
 
   /**

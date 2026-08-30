@@ -11,6 +11,7 @@ import { AuditService } from "@bitwarden/common/abstractions/audit.service";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
+import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import {
   AsyncActionsModule,
@@ -68,6 +69,13 @@ export class LoginDetailsSectionComponent implements OnInit {
   newPasswordGenerated: boolean;
 
   /**
+   * Tracks the generated project name so that a name manually entered by the user is never overwritten.
+   */
+  private generatedItemName: string | null = null;
+  private generateItemName = false;
+  private itemCreationDate: Date | null = null;
+
+  /**
    * Whether the TOTP field can be captured from the current tab. Only available in the browser extension and
    * when not in a popout window.
    */
@@ -113,6 +121,14 @@ export class LoginDetailsSectionComponent implements OnInit {
     return this.cipherFormContainer.config.initialValues;
   }
 
+  /**
+   * Autofill settings are not needed when creating a new login. They remain available while editing or cloning
+   * an existing login so those items keep their URI configuration intact.
+   */
+  protected get showAutofillOptions(): boolean {
+    return this.cipherFormContainer.config.mode !== "add";
+  }
+
   constructor(
     private cipherFormContainer: CipherFormContainer,
     private formBuilder: FormBuilder,
@@ -142,11 +158,22 @@ export class LoginDetailsSectionComponent implements OnInit {
 
           return cipher;
         });
+
+        this.updateGeneratedItemName(value.username);
       });
   }
 
   ngOnInit() {
     const prefillCipher = this.cipherFormContainer.getInitialCipherView();
+    this.itemCreationDate =
+      prefillCipher?.creationDate ?? this.cipherFormContainer.getCreationDate() ?? new Date();
+
+    // Only a completely new login gets a generated name. Cached forms and cloned/edited items must keep their
+    // existing names and should never be changed as the username changes.
+    this.generateItemName =
+      this.cipherFormContainer.config.mode === "add" &&
+      prefillCipher == null &&
+      this.cipherFormContainer.config.initialValues?.name === undefined;
 
     if (prefillCipher) {
       this.initFromExistingCipher(prefillCipher.login);
@@ -194,6 +221,47 @@ export class LoginDetailsSectionComponent implements OnInit {
       username: this.initialValues?.username || "",
       password: this.initialValues?.password || "",
     });
+
+    // The autofill section is hidden for new logins, but preserve a URI supplied by the browser overlay.
+    if (!this.showAutofillOptions && this.initialValues?.loginUri) {
+      this.cipherFormContainer.patchCipher((cipher) => {
+        cipher.login.uris = [
+          Object.assign(new LoginUriView(), {
+            uri: this.initialValues.loginUri,
+            match: null,
+          } as LoginUriView),
+        ];
+        return cipher;
+      });
+    }
+  }
+
+  private updateGeneratedItemName(username: string | null | undefined) {
+    if (!this.generateItemName) {
+      return;
+    }
+
+    const currentItemName = this.cipherFormContainer.getItemName()?.trim() ?? "";
+
+    // Once the name differs from the value we generated, treat it as a user choice and stop auto-updating it.
+    if (
+      (this.generatedItemName !== null && currentItemName !== this.generatedItemName) ||
+      (this.generatedItemName === null && currentItemName !== "")
+    ) {
+      this.generateItemName = false;
+      return;
+    }
+
+    const creationDate = this.itemCreationDate ?? new Date();
+    const date = `${creationDate.getFullYear()}年${String(creationDate.getMonth() + 1).padStart(
+      2,
+      "0",
+    )}月${String(creationDate.getDate()).padStart(2, "0")}日`;
+    const email = username?.trim();
+    const generatedName = `${email || "邮箱号"}-${date}`;
+
+    this.cipherFormContainer.setItemName(generatedName);
+    this.generatedItemName = generatedName;
   }
 
   /** Logs the giving event when in edit mode */

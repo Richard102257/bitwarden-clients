@@ -1,3 +1,4 @@
+import { CommonModule } from "@angular/common";
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -9,6 +10,8 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { map, timer } from "rxjs";
 
 import { IconComponent as VaultIconComponent } from "@bitwarden/angular/vault/components/icon.component";
 import { NoResults } from "@bitwarden/assets/svg";
@@ -18,6 +21,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
+import { SearchField } from "@bitwarden/common/vault/services/search.service";
 import { DIALOG_CIPHER_MENU_ITEMS } from "@bitwarden/common/vault/types/cipher-menu-items";
 import {
   CipherViewLike,
@@ -41,12 +45,19 @@ import {
   SelectionConfig,
   SkeletonTextComponent,
   SortFn,
+  SortState,
   StatusLockupComponent,
   SvgComponent,
   TooltipDirective,
+  BitTablePaginatorComponent,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import {
+  getVaultItemListDetails,
+  VaultItemExpiryState,
+  VaultItemListServiceDetails,
+} from "./vault-item-list-details";
 import { VaultItemsTableActionsColumnComponent } from "./vault-items-table-actions-column.component";
 import {
   VaultItemsTableChip,
@@ -83,6 +94,7 @@ export const VAULT_FILTER_KEYS = Object.freeze({
   sharedFolder: "sharedFolder",
   folder: "folder",
   search: "search",
+  searchField: "searchField",
 } as const);
 
 /**
@@ -92,6 +104,8 @@ export const VAULT_FILTER_KEYS = Object.freeze({
  */
 export const VAULT_COLUMNS = Object.freeze([
   "name",
+  "ip",
+  "account",
   "vault",
   "sharedFolders",
   "myFolders",
@@ -99,7 +113,7 @@ export const VAULT_COLUMNS = Object.freeze([
 ] as const);
 
 /** Passed as `defineTable`'s second type parameter. */
-export type VaultItemsTableColumn = (typeof VAULT_COLUMNS)[number];
+export type VaultItemsTableColumn = (typeof VAULT_COLUMNS)[number] | "createdAt";
 
 /**
  * The `filterValues` key `bit-table-v2` reserves for a projected `bit-search` (its module-private
@@ -124,6 +138,8 @@ export type VaultItemsTableFilters = {
   sharedFolder?: string[];
   /** Folder ids, or {@link NO_FOLDER}. Multi-select: a cipher matches any selected value. */
   folder?: string[];
+  /** The field scope applied to the toolbar search. */
+  searchField?: SearchField;
 };
 
 /**
@@ -165,8 +181,8 @@ const CIPHER_TYPE_LABELS = new Map<CipherType, string>(
  * Everything else follows from the rows: which filter chips and columns apply, which cipher types
  * the Type chip offers, and every faceted count. A host narrows `ciphers` and the table adjusts.
  *
- * `ciphers` needs no ordering — the table sorts by name itself and keeps that as the tiebreak
- * behind every other column. See {@link sortedCiphers}.
+ * `ciphers` needs no ordering — the table sorts by creation date by default and keeps name as the
+ * stable tiebreak behind every other column. See {@link sortedCiphers}.
  *
  * The toolbar's search goes through `SearchService`, so it matches on everything a client's own
  * vault search does — name, subtitle, login URIs, notes, and item id, diacritic-insensitively —
@@ -198,6 +214,7 @@ const CIPHER_TYPE_LABELS = new Map<CipherType, string>(
     class: "tw-flex tw-flex-col tw-flex-1 tw-min-h-0",
   },
   imports: [
+    CommonModule,
     BitCellComponent,
     BitCellDefDirective,
     BitCellLoadingDirective,
@@ -218,10 +235,16 @@ const CIPHER_TYPE_LABELS = new Map<CipherType, string>(
     VaultIconComponent,
     VaultItemsTableActionsColumnComponent,
     VaultItemsTableChipsCellComponent,
+    BitTablePaginatorComponent,
   ],
 })
 export class VaultItemsTableComponent<C extends CipherViewLike> {
   private readonly i18nService = inject(I18nService);
+
+  /** Refreshes visible countdowns without requiring a page reload. */
+  private readonly currentTime = toSignal(timer(0, 1000).pipe(map(() => Date.now())), {
+    initialValue: Date.now(),
+  });
 
   protected readonly filterNamespace = VAULT_FILTER_NAMESPACE;
   protected readonly filterKeys = VAULT_FILTER_KEYS;
@@ -287,6 +310,12 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
   /** Reads {@link sortedCiphers} as its data signal, so that has to be declared before this. */
   protected readonly table = defineTable<C, VaultItemsTableColumn>(this.sortedCiphers);
 
+  /** The list opens with the newest items first; the footer button flips this direction. */
+  protected readonly sort = signal<SortState<VaultItemsTableColumn>>({
+    column: "createdAt",
+    direction: "desc",
+  });
+
   /**
    * Must stay a stable reference — `bit-table-v2` rebuilds its selection model whenever this
    * changes, so an inline object literal in the template would reset the selection constantly.
@@ -303,6 +332,10 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
    */
   protected readonly visibleColumns = computed<VaultItemsTableColumn[]>(() => {
     const hidden = new Set<VaultItemsTableColumn>();
+    if (!this.hasAccountAssets()) {
+      hidden.add("ip");
+      hidden.add("account");
+    }
     if (!this.multipleVaults()) {
       hidden.add("vault");
     }
@@ -331,6 +364,11 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
   );
 
   protected readonly noResultsIcon = NoResults;
+
+  /** Account-asset columns are shown only when the current vault scope contains asset fields. */
+  protected readonly hasAccountAssets = computed(() =>
+    this.ciphers().some((cipher) => this.listDetails(cipher).hasAccountAssets),
+  );
 
   protected readonly cipherTypeLabel = (type: CipherType) => CIPHER_TYPE_LABELS.get(type) ?? "";
 
@@ -517,6 +555,84 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     return CipherViewLikeUtils.subtitle(cipher, this.i18nService);
   }
 
+  protected listDetails(cipher: C) {
+    return getVaultItemListDetails(cipher, Number.MAX_SAFE_INTEGER, this.currentTime());
+  }
+
+  protected assetExpiryClass(state: VaultItemExpiryState): string {
+    switch (state) {
+      case "warning":
+        return "tw-text-fg-warning-strong";
+      case "expired":
+        return "tw-text-fg-danger-strong";
+      default:
+        return "tw-text-fg-body-subtle";
+    }
+  }
+
+  protected expiryAttentionClass(state: VaultItemExpiryState): string {
+    return state === "warning" ? "tw-text-fg-warning-strong" : "tw-text-fg-danger-strong";
+  }
+
+  protected expiryCountdown(expiry: {
+    countdown?: { days: number; hours: number; minutes: number; seconds: number };
+  }): string {
+    const countdown = expiry.countdown;
+    if (!countdown) {
+      return "";
+    }
+
+    if (countdown.days > 0) {
+      return this.i18nService.t(
+        "accountAssetCountdownDaysHours",
+        countdown.days,
+        countdown.hours,
+        countdown.minutes,
+      );
+    }
+    if (countdown.hours > 0) {
+      return this.i18nService.t(
+        "accountAssetCountdownHoursMinutes",
+        countdown.hours,
+        countdown.minutes,
+        countdown.seconds,
+      );
+    }
+    return this.i18nService.t("accountAssetCountdownMinutes", countdown.minutes, countdown.seconds);
+  }
+
+  protected padCountdown(value: number): string {
+    return String(value).padStart(2, "0");
+  }
+
+  protected serviceStatusClass(details: VaultItemListServiceDetails): string {
+    switch (details.statusKey) {
+      case "accountStatusActive":
+        return "tw-bg-bg-success-soft tw-border-border-success-soft tw-text-fg-success-strong";
+      case "accountStatusBanned":
+      case "accountStatusPreActivationBanned":
+        return "tw-bg-bg-danger-soft tw-border-border-danger-soft tw-text-fg-danger-strong";
+      case "accountStatusRegistered":
+        return "tw-bg-bg-brand-softer tw-border-border-brand-soft tw-text-fg-brand-strong";
+      default:
+        return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+    }
+  }
+
+  protected ipStatusClass(statusKey: string): string {
+    switch (statusKey) {
+      case "ipStatusNormal":
+        return "tw-bg-bg-success-soft tw-border-border-success-soft tw-text-fg-success-strong";
+      case "ipStatusExpired":
+      case "ipStatusBanned":
+        return "tw-bg-bg-danger-soft tw-border-border-danger-soft tw-text-fg-danger-strong";
+      case "ipStatusVoid":
+        return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+      default:
+        return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+    }
+  }
+
   /**
    * Sort comparators for the synthetic columns. The table's default comparator reads
    * `row[columnName]`, which is undefined for a column with no matching field — so without
@@ -525,11 +641,59 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
   protected readonly sortByVault: SortFn = (a: C, b: C) =>
     this.vaultName(a).localeCompare(this.vaultName(b));
 
+  /** Orders items by their creation date, keeping missing dates after valid dates. */
+  protected readonly sortByCreatedAt: SortFn = (a: C, b: C, direction = "asc") => {
+    const aTime = this.creationTime(a);
+    const bTime = this.creationTime(b);
+
+    const aValid = Number.isFinite(aTime);
+    const bValid = Number.isFinite(bTime);
+    if (aValid !== bValid) {
+      // `sortRows` applies the direction after this callback. Flip this one branch so invalid
+      // dates stay at the end in both ascending and descending modes.
+      const validFirst = aValid ? -1 : 1;
+      return direction === "desc" ? -validFirst : validFirst;
+    }
+
+    if (aTime === bTime) {
+      return 0;
+    }
+
+    return aTime - bTime;
+  };
+
   protected readonly sortBySharedFolders: SortFn = (a: C, b: C) =>
     this.compareChips(this.sharedFolderChips(a), this.sharedFolderChips(b));
 
   protected readonly sortByFolders: SortFn = (a: C, b: C) =>
     this.compareChips(this.folderChips(a), this.folderChips(b));
+
+  /** The direction shown by the footer's creation-date sort control. */
+  protected readonly createdSortDirection = computed(() =>
+    this.sort().column === "createdAt" ? this.sort().direction : "desc",
+  );
+
+  protected readonly createdSortIcon = computed(() =>
+    this.createdSortDirection() === "desc" ? "bwi-arrow-down" : "bwi-arrow-up",
+  );
+
+  protected toggleCreatedSort(): void {
+    this.sort.update((current) => ({
+      column: "createdAt",
+      direction: current.column === "createdAt" && current.direction === "desc" ? "asc" : "desc",
+    }));
+  }
+
+  /** Reads either the web model's Date or the SDK list view's DateTime value. */
+  private creationTime(cipher: C): number {
+    const value = cipher.creationDate;
+    if (value instanceof Date) {
+      return value.getTime();
+    }
+
+    const parsed = Date.parse(String(value ?? ""));
+    return Number.isFinite(parsed) ? parsed : Number.NEGATIVE_INFINITY;
+  }
 
   /**
    * Orders by first name, sorting rows with no memberships after named ones — so they land last
@@ -559,6 +723,12 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
    */
   private readonly tableComponent = viewChild(BitTableV2Component);
 
+  /** Number of rows matching the current search and facet filters. */
+  protected readonly filteredCount = computed(() => this.tableComponent()?.filteredCount() ?? 0);
+
+  /** Number of rows supplied by the current vault scope before filtering. */
+  protected readonly totalCount = computed(() => this.ciphers().length);
+
   /**
    * The live search term. Cast because a view query erases the table's generics, so its
    * `filterValues()` comes back as an untyped record.
@@ -568,11 +738,19 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
       (this.tableComponent()?.filterValues() as VaultItemsTableFilters | undefined)?.search ?? "",
   );
 
+  /** The field scope selected in the toolbar; defaults to searching every searchable field. */
+  private readonly searchField = computed<SearchField>(
+    () =>
+      (this.tableComponent()?.filterValues() as VaultItemsTableFilters | undefined)?.searchField ??
+      "all",
+  );
+
   /** Reads the signals above, so all of them have to be declared before this. */
   private readonly searchMatches = cipherSearchMatches(
     this.ciphers,
     this.searchTerm,
     this.organizationId,
+    this.searchField,
   );
 
   /**

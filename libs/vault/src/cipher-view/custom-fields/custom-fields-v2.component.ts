@@ -22,6 +22,7 @@ import {
   ColorPasswordModule,
 } from "@bitwarden/components";
 
+import { isAccountAssetField } from "../../cipher-form/components/account-assets/account-asset-fields";
 import { VaultAutosizeReadOnlyTextArea } from "../../directives/readonly-textarea.directive";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -84,11 +85,21 @@ export class CustomFieldV2Component implements OnInit, OnChanges {
     return this.cipher.viewPassword;
   }
 
+  get hasVisibleFields(): boolean {
+    return (
+      this.cipher.fields?.some((field) => !isAccountAssetField(field.name, field.value)) ?? false
+    );
+  }
+
   emptyFieldAriaLabel(field: FieldView): string | null {
     if (field.value) {
       return null;
     }
     return `${field.name}, ${this.i18nService.t("noValueEntered")}`;
+  }
+
+  isAccountAssetField(field: FieldView): boolean {
+    return isAccountAssetField(field.name, field.value);
   }
 
   toggleCharacterCount(index: number) {

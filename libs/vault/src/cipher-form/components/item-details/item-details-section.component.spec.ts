@@ -163,6 +163,17 @@ describe("ItemDetailsSectionComponent", () => {
       expect(updatedCipher.favorite).toBe(false);
     }));
 
+    it("preserves a name set by another form section during async initialization", fakeAsync(async () => {
+      component.config.organizationDataOwnershipDisabled = true;
+      component.config.organizations = [{ id: "org1" } as Organization];
+      component.itemDetailsForm.controls.name.setValue("邮箱号-2026年08月28日");
+
+      await component.ngOnInit();
+      tick();
+
+      expect(component.itemDetailsForm.controls.name.value).toBe("邮箱号-2026年08月28日");
+    }));
+
     it("should initialize form with values from originalCipher if provided", fakeAsync(async () => {
       component.config.organizationDataOwnershipDisabled = true;
       component.config.organizations = [{ id: "org1" } as Organization];

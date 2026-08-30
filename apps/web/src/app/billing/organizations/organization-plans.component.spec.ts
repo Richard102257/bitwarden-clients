@@ -1162,13 +1162,43 @@ describe("OrganizationPlansComponent", () => {
       mockPlatformUtilsService.isSelfHost.mockReturnValue(true);
     });
 
-    it("should render organization self-hosted license and not load plans", async () => {
+    it("should use the local organization flow without loading cloud plans", async () => {
       mockPlatformUtilsService.isSelfHost.mockReturnValue(true);
       const selfHostedFixture = TestBed.createComponent(OrganizationPlansComponent);
       const selfHostedComponent = selfHostedFixture.componentInstance;
 
       expect(selfHostedComponent["selfHosted"]).toBe(true);
       expect(mockApiService.getPlans).not.toHaveBeenCalled();
+    });
+
+    it("should create a free organization with browser-generated encryption keys", async () => {
+      const selfHostedFixture = TestBed.createComponent(OrganizationPlansComponent);
+      const selfHostedComponent = selfHostedFixture.componentInstance;
+      mockOrganizationApiService.create.mockResolvedValue({ id: "local-org-id" } as any);
+
+      await selfHostedComponent.ngOnInit();
+      selfHostedComponent["formGroup"].patchValue({
+        name: "锦匣账号资产",
+        billingEmail: "owner@example.com",
+      });
+
+      await selfHostedComponent["submitSelfHosted"]();
+
+      expect(mockPremiumOrgUpgradeService.generateOrganizationEncryptionData).toHaveBeenCalledWith(
+        "user-id",
+      );
+      expect(mockOrganizationApiService.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "锦匣账号资产",
+          billingEmail: "owner@example.com",
+          planType: PlanType.Free,
+          useSecretsManager: false,
+          key: "mock-key",
+          collectionName: "mock-collection",
+        }),
+      );
+      expect(mockSyncService.fullSync).toHaveBeenCalledWith(true);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/organizations/local-org-id"]);
     });
 
     it("should handle license file upload success", async () => {

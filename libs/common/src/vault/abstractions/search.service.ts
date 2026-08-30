@@ -17,8 +17,11 @@ export abstract class SearchService {
    * If searching via the admin-console, the organization-id must also be provided.
    * The cipher-service may internally cache the search index for advanced lunr queries.
    *
-   * Search will by default match the query to be a substring of the cipher's fields. If
-   * the query starts with ">", then lunr search syntax will be used. The first time
+   * Search will by default match the query to be a substring of the cipher's searchable fields
+   * (including custom field names and text values). Field-scoped queries use prefixes such as
+   * `username:alice`, `url:example.com`, `notes:recovery`, and
+   * `custom:ip_address=192.168.0.47`. If the query starts with ">", then lunr search syntax will be
+   * used. The first time
    * a lunr query is run for any given set of ciphers, the search service will build
    * a lunr index which may take a few hundred milliseconds for large vaults. Subsequent
    * lunr queries will reuse the same index as long as the ciphers have not changed.

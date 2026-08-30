@@ -239,6 +239,33 @@ describe("VaultItemsTableComponent", () => {
     expect(text).toContain("Apple ID");
   });
 
+  it("renders IP and service accounts as separate card groups", () => {
+    const cipher = cipherView({
+      fields: [
+        {
+          name: "ip",
+          value: JSON.stringify({ address: "192.168.0.47", status: "normal" }),
+        } as any,
+        { name: "gpt", value: JSON.stringify({ status: 3 }) } as any,
+        { name: "claude", value: JSON.stringify({ status: 0 }) } as any,
+      ],
+    });
+    fixture.componentRef.setInput("ciphers", [cipher]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll(".jin-vault-ip-card")).toHaveLength(1);
+    expect(
+      fixture.nativeElement.querySelectorAll(
+        ".jin-vault-service-summary > .jin-vault-account-card",
+      ),
+    ).toHaveLength(2);
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain("192.168.0.47");
+    expect(text).toContain("ChatGPT");
+    expect(text).toContain("Claude");
+  });
+
   describe("projected toolbar content", () => {
     /** The projected action, as it lands inside the rendered toolbar. */
     const toolbarAction = (host: ComponentFixture<unknown>) =>
@@ -458,6 +485,27 @@ describe("VaultItemsTableComponent", () => {
       search("ops team");
 
       expect(filteredNames()).toEqual(["Amazon"]);
+    }));
+
+    it("matches on custom field names and values", fakeAsync(() => {
+      const server = cipherView({ id: "a", name: "Server" });
+      server.fields = [{ name: "ip_address", value: "192.168.0.47" } as any];
+      withCiphers([server, cipherView({ id: "b", name: "Database" })]);
+
+      search("192.168.0.47");
+
+      expect(filteredNames()).toEqual(["Server"]);
+    }));
+
+    it("applies the selected search field condition", fakeAsync(() => {
+      const server = cipherView({ id: "a", name: "Server" });
+      server.fields = [{ name: "ip_address", value: "192.168.0.47" } as any];
+      withCiphers([server, cipherView({ id: "b", name: "192.168.0.47" })]);
+
+      filterControl("searchField").setValue("custom");
+      search("192.168.0.47");
+
+      expect(filteredNames()).toEqual(["Server"]);
     }));
 
     it("matches diacritic-insensitively", fakeAsync(() => {
@@ -756,11 +804,27 @@ describe("VaultItemsTableComponent", () => {
 
       it("keeps every configured column when the rows span vaults", () => {
         fixture.componentRef.setInput("ciphers", [
-          cipherView({ id: "a", organizationId: undefined }),
-          cipherView({ id: "b", organizationId: "org-1" as never }),
+          cipherView({
+            id: "a",
+            organizationId: undefined,
+            fields: [{ name: "ip", value: "192.168.0.47" } as any],
+          }),
+          cipherView({
+            id: "b",
+            organizationId: "org-1" as never,
+            fields: [{ name: "gpt", value: JSON.stringify({ status: 3 }) } as any],
+          }),
         ]);
 
         expect(component["visibleColumns"]()).toEqual(component["displayedColumns"]());
+        expect(component["visibleColumns"]()).toContain("ip");
+      });
+
+      it("hides both asset columns when no row contains account assets", () => {
+        fixture.componentRef.setInput("ciphers", [cipherView({ organizationId: undefined })]);
+
+        expect(component["visibleColumns"]()).not.toContain("ip");
+        expect(component["visibleColumns"]()).not.toContain("account");
       });
 
       it("leaves the configured column set untouched", () => {
@@ -1188,6 +1252,22 @@ describe("VaultItemsTableComponent", () => {
       fixture.detectChanges();
 
       expect(filteredNames()).toEqual(["Amazon", "Netflix", "Zoom"]);
+    });
+
+    it("orders rows by newest creation date by default and toggles to oldest first", () => {
+      fixture.componentRef.setInput("ciphers", [
+        cipherView({ id: "old", name: "Old", creationDate: new Date("2024-01-01") }),
+        cipherView({ id: "new", name: "New", creationDate: new Date("2026-01-01") }),
+        cipherView({ id: "middle", name: "Middle", creationDate: new Date("2025-01-01") }),
+      ]);
+      fixture.detectChanges();
+
+      expect(sortedNames()).toEqual(["New", "Middle", "Old"]);
+
+      component["toggleCreatedSort"]();
+      fixture.detectChanges();
+
+      expect(sortedNames()).toEqual(["Old", "Middle", "New"]);
     });
 
     /** Two rows in the same folder plus one unfiled — enough to see both the tie and the sentinel. */

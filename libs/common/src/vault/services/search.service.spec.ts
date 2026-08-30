@@ -3,12 +3,13 @@ import { BehaviorSubject } from "rxjs";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
 import { UserId } from "../../types/guid";
-import { CipherType } from "../enums";
+import { CipherType, FieldType } from "../enums";
 import { CipherView } from "../models/view/cipher.view";
+import { FieldView } from "../models/view/field.view";
 import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
 
-import { SearchService } from "./search.service";
+import { formatSearchQuery, SearchService } from "./search.service";
 
 function createCipherView(id: string, name: string): CipherView {
   const cipher = new CipherView();
@@ -127,6 +128,106 @@ describe("SearchService", () => {
 
       expect(result).toEqual([cipherWithNotes]);
     });
+
+    it("matches custom field names and text values", async () => {
+      const cipherWithIp = createCipherView("cipher-1", "Server account");
+      cipherWithIp.fields = [
+        Object.assign(new FieldView(), { name: "ip_address", value: "192.168.0.47" }),
+      ];
+      const cipherWithoutIp = createCipherView("cipher-2", "Other account");
+
+      expect(
+        await service.searchCiphers(userId, null, "192.168.0.47", [cipherWithIp, cipherWithoutIp]),
+      ).toEqual([cipherWithIp]);
+      expect(
+        await service.searchCiphers(userId, null, "ip_address", [cipherWithIp, cipherWithoutIp]),
+      ).toEqual([cipherWithIp]);
+    });
+
+    it("supports field-scoped queries", async () => {
+      const cipher = createCipherView("cipher-1", "Server account");
+      cipher.type = CipherType.Login;
+      cipher.login = new LoginView();
+      cipher.login.username = "alice@example.com";
+      cipher.login.uris = [
+        Object.assign(new LoginUriView(), { uri: "https://server.example.com/admin" }),
+      ];
+      cipher.notes = "production credentials";
+      cipher.fields = [
+        Object.assign(new FieldView(), { name: "ip_address", value: "192.168.0.47" }),
+      ];
+
+      expect(await service.searchCiphers(userId, null, "username:alice", [cipher])).toEqual([
+        cipher,
+      ]);
+      expect(await service.searchCiphers(userId, null, "url:server.example", [cipher])).toEqual([
+        cipher,
+      ]);
+      expect(await service.searchCiphers(userId, null, "notes:production", [cipher])).toEqual([
+        cipher,
+      ]);
+      expect(
+        await service.searchCiphers(userId, null, "custom:ip_address=192.168.0.47", [cipher]),
+      ).toEqual([cipher]);
+      expect(
+        await service.searchCiphers(userId, null, "custom:missing=192.168.0.47", [cipher]),
+      ).toEqual([]);
+    });
+
+    it("does not search URI query parameters", async () => {
+      const cipher = createLoginCipherView("cipher-1", "Server account", [
+        "https://server.example.com/admin?token=secret-value",
+      ]);
+
+      expect(await service.searchCiphers(userId, null, "secret-value", [cipher])).toEqual([]);
+      expect(await service.searchCiphers(userId, null, "url:server.example.com", [cipher])).toEqual(
+        [cipher],
+      );
+    });
+
+    it("accepts a full URL in a URL-scoped query", async () => {
+      const cipher = createLoginCipherView("cipher-1", "Server account", [
+        "https://server.example.com/admin",
+      ]);
+
+      expect(
+        await service.searchCiphers(userId, null, "url:https://server.example.com/admin", [cipher]),
+      ).toEqual([cipher]);
+    });
+
+    it("does not match short ID fragments", () => {
+      const cipher = createCipherView("12345678-1234-1234-1234-123456789abc", "Server account");
+
+      expect(service.searchCiphersBasic([cipher], "12")).toEqual([]);
+      expect(service.searchCiphersBasic([cipher], "12345678")).toEqual([cipher]);
+      expect(service.searchCiphersBasic([cipher], "id:12345678")).toEqual([cipher]);
+    });
+
+    it("does not search hidden custom field values", () => {
+      const cipher = createCipherView("cipher-1", "Server account");
+      cipher.fields = [
+        Object.assign(new FieldView(), {
+          name: "secret",
+          value: "hidden-value",
+          type: FieldType.Hidden,
+        }),
+      ];
+
+      expect(service.searchCiphersBasic([cipher], "secret")).toEqual([cipher]);
+      expect(service.searchCiphersBasic([cipher], "hidden-value")).toEqual([]);
+    });
+
+    it("scopes each unquoted token and preserves quoted phrases", () => {
+      expect(formatSearchQuery("notes", "production credentials")).toBe(
+        "notes:production notes:credentials",
+      );
+      expect(formatSearchQuery("custom", '"ip address"')).toBe('custom:"ip address"');
+    });
+
+    it("handles an empty search query before the user types", () => {
+      expect(formatSearchQuery("name", undefined)).toBe("");
+      expect(formatSearchQuery("name", null)).toBe("");
+    });
   });
 
   describe("searchCiphersBasic", () => {
@@ -191,6 +292,33 @@ describe("SearchService", () => {
 
         expect(service.searchCiphersBasic(ciphers, "secret-path")).toHaveLength(0);
         expect(service.searchCiphersBasic(ciphers, "secretvalue")).toHaveLength(0);
+      });
+    });
+
+    describe("custom field matching", () => {
+      it("matches a custom field name and text value", () => {
+        const cipher = createCipherView("cipher-1", "Server");
+        cipher.fields = [
+          Object.assign(new FieldView(), { name: "ip_address", value: "192.168.0.47" }),
+        ];
+
+        expect(service.searchCiphersBasic([cipher], "ip_address")).toEqual([cipher]);
+        expect(service.searchCiphersBasic([cipher], "192.168.0.47")).toEqual([cipher]);
+      });
+
+      it("supports a custom field name and value condition", () => {
+        const matching = createCipherView("cipher-1", "Matching");
+        matching.fields = [
+          Object.assign(new FieldView(), { name: "ip_address", value: "192.168.0.47" }),
+        ];
+        const differentValue = createCipherView("cipher-2", "Different value");
+        differentValue.fields = [
+          Object.assign(new FieldView(), { name: "ip_address", value: "192.168.0.48" }),
+        ];
+
+        expect(
+          service.searchCiphersBasic([matching, differentValue], "custom:ip_address=192.168.0.47"),
+        ).toEqual([matching]);
       });
     });
   });

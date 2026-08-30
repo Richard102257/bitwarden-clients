@@ -1,5 +1,6 @@
 {
-  "name": "Bitwarden Vault",
+  "name": "锦匣账号资产库",
+  "short_name": "锦匣",
   "icons": [
     {
       "src": "images/icons/android-chrome-192x192.png",

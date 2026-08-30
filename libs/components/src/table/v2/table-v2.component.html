@@ -254,5 +254,6 @@
     below the `role="table"` element (so it isn't treated as a row). It owns the
     page state and reads the filtered count back from the table.
   -->
+  <ng-content select="[slot=footer]"></ng-content>
   <ng-content select="bit-table-paginator"></ng-content>
 </div>

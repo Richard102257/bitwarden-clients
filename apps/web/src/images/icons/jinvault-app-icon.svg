@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <title>锦匣 JinVault</title>
+  <defs>
+    <linearGradient id="jin-vault-bg" x1="66" y1="42" x2="452" y2="470" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1C5F9E" />
+      <stop offset="0.52" stop-color="#173F70" />
+      <stop offset="1" stop-color="#25204F" />
+    </linearGradient>
+    <radialGradient id="jin-vault-glow" cx="0" cy="0" r="1" gradientTransform="translate(128 72) rotate(52) scale(348)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67E8F9" stop-opacity=".24" />
+      <stop offset="1" stop-color="#67E8F9" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#jin-vault-bg)" />
+  <rect x="36" y="36" width="440" height="440" rx="100" fill="url(#jin-vault-glow)" />
+  <rect x="36" y="36" width="440" height="440" rx="100" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="4" />
+  <g transform="translate(76 72) scale(7.5)" stroke="#F7FAFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 2.5v4M12.5 5.8l3 3.2M35.5 5.8l-3 3.2" stroke="#F3C86A" stroke-width="2.2" />
+    <path d="m8.5 18.5 6.4-10.8h18.2l6.4 10.8H8.5Z" stroke-width="2.2" />
+    <path d="M7 19.5h34v18.2a5.3 5.3 0 0 1-5.3 5.3H12.3A5.3 5.3 0 0 1 7 37.7V19.5Z" stroke-width="2.2" />
+    <path d="M7.5 25h33" stroke-width="1.7" opacity=".58" />
+    <circle cx="24" cy="30.7" r="2.6" fill="#F3C86A" stroke="none" />
+    <path d="m21.7 38 1.15-5.5h2.3L26.3 38Z" fill="#F3C86A" stroke="none" />
+  </g>
+</svg>

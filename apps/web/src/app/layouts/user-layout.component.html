@@ -1,6 +1,12 @@
 <app-layout>
   <app-side-nav>
-    <bit-nav-logo [openIcon]="logo" route="." [label]="'passwordManager' | i18n"></bit-nav-logo>
+    <bit-nav-logo
+      [openIcon]="logo"
+      [v2OpenIcon]="compactLogo"
+      [closedIcon]="logoMark"
+      route="."
+      label="锦匣账号资产库"
+    ></bit-nav-logo>
 
     @if (vfo1Enabled()) {
       <vault-nav-section />

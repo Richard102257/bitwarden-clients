@@ -17,93 +17,140 @@
 
 <app-vault-onboarding [ciphers]="ciphers"></app-vault-onboarding>
 
-<div class="tw-flex tw-flex-row -tw-mx-2.5">
-  <div class="tw-basis-1/4 tw-max-w-1/4 tw-px-2.5">
-    <app-vault-filter
-      #vaultFilter
-      [activeFilter]="activeFilter"
-      [searchText]="currentSearchText$ | async"
-      (searchTextChanged)="filterSearchText($event)"
-      (onEditFolder)="editFolder($event)"
-    ></app-vault-filter>
-  </div>
-  <div class="tw-basis-3/4 tw-max-w-3/4 tw-px-2.5">
-    @if (activeFilter.isDeleted) {
-      <bit-callout type="warning">
-        {{ trashCleanupWarning }}
-      </bit-callout>
-    }
+<app-vault-filter
+  #vaultFilter
+  class="tw-mb-3 tw-block"
+  [activeFilter]="activeFilter"
+  (onEditFolder)="editFolder($event)"
+></app-vault-filter>
 
-    @if (showSubscriptionEndedMessaging$ | async) {
-      <bit-callout type="subtle" [title]="'premiumSubscriptionEnded' | i18n">
-        <ng-container>
-          <div>
-            {{ "premiumSubscriptionEndedDesc" | i18n }}
-          </div>
-          <a bitLink href="#" appStopClick (click)="navigateToGetPremium()">
-            {{ "restartPremium" | i18n }}
-          </a>
-        </ng-container>
-      </bit-callout>
-    }
-
-    <app-vault-items
-      #vaultItems
-      [ciphers]="ciphers"
-      [collections]="collections"
-      [allCollections]="allCollections"
-      [allOrganizations]="allOrganizations"
-      [disabled]="refreshing"
-      [showOwner]="true"
-      [showCollections]="false"
-      [showGroups]="false"
-      [showPremiumFeatures]="canAccessPremium"
-      [showBulkMove]="showBulkMove"
-      [showBulkTrashOptions]="filter.type === 'trash'"
-      [useEvents]="false"
-      [showAdminActions]="false"
-      [showBulkAddToCollections]="true"
-      [userCanArchive]="userCanArchive$ | async"
-      [enforceOrgDataOwnershipPolicy]="enforceOrgDataOwnershipPolicy$ | async"
-      (onEvent)="onVaultItemsEvent($event)"
-    >
-    </app-vault-items>
-    @if (performingInitialLoad) {
-      <div class="tw-mt-6 tw-flex tw-h-full tw-flex-col tw-items-center tw-justify-start">
-        <i
-          class="bwi bwi-spinner bwi-spin tw-text-muted"
-          title="{{ 'loading' | i18n }}"
-          aria-hidden="true"
-        ></i>
-        <span class="tw-sr-only">{{ "loading" | i18n }}</span>
-      </div>
-    }
-    @if (isEmpty && !performingInitialLoad) {
-      <div class="tw-mt-6 tw-flex tw-h-full tw-flex-col tw-items-center tw-justify-start tw-flex-1">
-        <bit-status-lockup>
-          <bit-svg slot="graphic" [content]="(emptyState$ | async)?.icon"></bit-svg>
-          <div slot="title">
-            {{ (emptyState$ | async)?.title | i18n }}
-          </div>
-          <div slot="description" class="tw-max-w-md">
-            {{ (emptyState$ | async)?.description | i18n }}
-          </div>
-          @if (showAddCipherBtn) {
-            <button
-              type="button"
-              [buttonType]="btnTextAddCreateFeatureFlag() ? 'secondary' : 'primary'"
-              bitButton
-              (click)="addCipher()"
-              slot="button"
-              [startIcon]="btnTextAddCreateFeatureFlag() ? null : 'bwi-plus'"
-            >
-              {{ (btnTextAddCreateFeatureFlag() ? "addItem" : "newItem") | i18n }}
-            </button>
-          }
-        </bit-status-lockup>
-      </div>
-    }
+<div class="tw-min-w-0">
+  <div class="tw-mb-3 tw-flex tw-flex-col tw-gap-2 sm:tw-flex-row sm:tw-items-center" role="search">
+    <bit-search
+      class="tw-min-w-0 tw-flex-1"
+      id="search"
+      placeholder="{{ searchPlaceholder | i18n }}"
+      [ngModel]="currentSearchText$ | async"
+      (ngModelChange)="filterSearchText($event)"
+      autocomplete="off"
+      appAutofocus
+    />
+    <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+      <select
+        class="tw-h-9 tw-min-w-36 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        [attr.aria-label]="'search' | i18n"
+        [(ngModel)]="searchField"
+        (ngModelChange)="filterSearchField($event)"
+      >
+        @for (option of searchFieldOptions; track option.value) {
+          <option [ngValue]="option.value">{{ option.label | i18n }}</option>
+        }
+      </select>
+      <button
+        type="button"
+        bitButton
+        buttonType="secondary"
+        size="small"
+        class="tw-shrink-0"
+        [startIcon]="createdDateSortIcon"
+        [attr.aria-label]="'sortByCreatedDate' | i18n"
+        [title]="'sortByCreatedDate' | i18n"
+        (click)="toggleCreatedDateSort()"
+      >
+        {{
+          (createdDateSortDirection === "desc" ? "createdDateNewest" : "createdDateOldest") | i18n
+        }}
+      </button>
+      <a
+        bitLink
+        class="tw-shrink-0"
+        href="https://bitwarden.com/help/searching-vault/"
+        target="_blank"
+        rel="noreferrer"
+        appA11yTitle="{{ 'learnMoreAboutSearchingYourVault' | i18n }}"
+        startIcon="bwi-question-circle"
+      >
+      </a>
+    </div>
   </div>
+
+  @if (!performingInitialLoad) {
+    <div class="tw-mb-3 tw-flex tw-justify-end tw-text-sm tw-tabular-nums tw-text-fg-body-subtle">
+      {{ "searchResultsSummary" | i18n: ciphers.length : totalCiphersCount }}
+    </div>
+  }
+
+  @if (activeFilter.isDeleted) {
+    <bit-callout type="warning">
+      {{ trashCleanupWarning }}
+    </bit-callout>
+  }
+
+  @if (showSubscriptionEndedMessaging$ | async) {
+    <bit-callout type="subtle" [title]="'premiumSubscriptionEnded' | i18n">
+      <ng-container>
+        <div>
+          {{ "premiumSubscriptionEndedDesc" | i18n }}
+        </div>
+        <a bitLink href="#" appStopClick (click)="navigateToGetPremium()">
+          {{ "restartPremium" | i18n }}
+        </a>
+      </ng-container>
+    </bit-callout>
+  }
+
+  <app-vault-items
+    #vaultItems
+    [ciphers]="ciphers"
+    [collections]="collections"
+    [allCollections]="allCollections"
+    [allOrganizations]="allOrganizations"
+    [disabled]="refreshing"
+    [showOwner]="false"
+    [showCollections]="false"
+    [showGroups]="false"
+    [createdDateSortDirection]="createdDateSortDirection"
+    [showPremiumFeatures]="canAccessPremium"
+    [showBulkMove]="showBulkMove"
+    [showBulkTrashOptions]="filter.type === 'trash'"
+    [useEvents]="false"
+    [showAdminActions]="false"
+    [showBulkAddToCollections]="true"
+    [userCanArchive]="userCanArchive$ | async"
+    [enforceOrgDataOwnershipPolicy]="enforceOrgDataOwnershipPolicy$ | async"
+    (onEvent)="onVaultItemsEvent($event)"
+  >
+  </app-vault-items>
+  @if (performingInitialLoad) {
+    <div class="tw-mt-6 tw-flex tw-h-full tw-flex-col tw-items-center tw-justify-start">
+      <bit-icon name="bwi-spinner" class="bwi-spin tw-text-muted" [ariaLabel]="'loading' | i18n" />
+    </div>
+  }
+  @if (isEmpty && !performingInitialLoad) {
+    <div class="tw-mt-6 tw-flex tw-h-full tw-flex-col tw-items-center tw-justify-start tw-flex-1">
+      <bit-status-lockup>
+        <bit-svg slot="graphic" [content]="(emptyState$ | async)?.icon"></bit-svg>
+        <div slot="title">
+          {{ (emptyState$ | async)?.title | i18n }}
+        </div>
+        <div slot="description" class="tw-max-w-md">
+          {{ (emptyState$ | async)?.description | i18n }}
+        </div>
+        @if (showAddCipherBtn) {
+          <button
+            type="button"
+            [buttonType]="btnTextAddCreateFeatureFlag() ? 'secondary' : 'primary'"
+            bitButton
+            (click)="addCipher()"
+            slot="button"
+            [startIcon]="btnTextAddCreateFeatureFlag() ? null : 'bwi-plus'"
+          >
+            {{ (btnTextAddCreateFeatureFlag() ? "addItem" : "newItem") | i18n }}
+          </button>
+        }
+      </bit-status-lockup>
+    </div>
+  }
 </div>
 
 @if (vaultBatchBarFeatureFlag()) {

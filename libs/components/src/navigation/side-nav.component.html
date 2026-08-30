@@ -20,6 +20,7 @@
     <div
       id="bit-side-nav"
       [attr.data-nav-version]="version"
+      [attr.data-nav-variant]="variant()"
       class="tw-sticky tw-inset-y-0 tw-left-0 tw-z-30 tw-flex tw-h-full tw-flex-col tw-overflow-hidden tw-bg-bg-nav tw-text-fg-nav tw-outline-none"
       [style.width.rem]="open ? (sideNavService.width$ | async) : sideNavService.CLOSED_WIDTH"
       [style]="
@@ -116,6 +117,7 @@
     <nav
       id="bit-side-nav"
       [attr.data-nav-version]="version"
+      [attr.data-nav-variant]="variant()"
       class="tw-sticky tw-inset-y-0 tw-left-0 tw-z-30 tw-flex tw-h-full tw-flex-col tw-overflow-hidden tw-bg-bg-nav tw-text-fg-nav tw-outline-none"
       [style.width.rem]="open ? (sideNavService.width$ | async) : undefined"
       [style]="

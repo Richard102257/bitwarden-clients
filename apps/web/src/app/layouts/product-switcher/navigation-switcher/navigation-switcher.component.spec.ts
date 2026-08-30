@@ -103,7 +103,7 @@ describe("NavigationProductSwitcherComponent", () => {
   });
 
   describe("other products", () => {
-    it("links to `marketingRoute`", () => {
+    it("does not render promotional products in the default side navigation", () => {
       mockProducts$.next({
         bento: [],
         other: [
@@ -121,92 +121,8 @@ describe("NavigationProductSwitcherComponent", () => {
 
       fixture.detectChanges();
 
-      const link = fixture.nativeElement.querySelector("a");
-
-      expect(link.getAttribute("href")).toBe("https://www.example.com/");
-    });
-
-    it("uses `otherProductOverrides` when available", () => {
-      mockProducts$.next({
-        bento: [],
-        other: [
-          {
-            isActive: false,
-            name: "Other Product",
-            icon: "bwi-lock",
-            marketingRoute: {
-              route: "https://www.example.com/",
-              external: true,
-            },
-            otherProductOverrides: { name: "Alternate name" },
-          },
-        ],
-      });
-
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector("a").textContent.trim()).toBe("Alternate name");
-
-      mockProducts$.next({
-        bento: [],
-        other: [
-          {
-            isActive: false,
-            name: "Other Product",
-            icon: "bwi-lock",
-            marketingRoute: {
-              route: "https://www.example.com/",
-              external: true,
-            },
-            otherProductOverrides: { name: "Alternate name", supportingText: "Supporting Text" },
-          },
-        ],
-      });
-
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector("a").textContent.trim().replace(/\s+/g, " ")).toBe(
-        "Alternate name Supporting Text",
-      );
-    });
-
-    it("shows Organizations first in the other products list", () => {
-      mockProducts$.next({
-        bento: [],
-        other: [
-          {
-            name: "AA Product",
-            icon: "bwi-lock",
-            marketingRoute: {
-              route: "https://www.example.com/",
-              external: true,
-            },
-          },
-          {
-            name: "Test Product",
-            icon: "bwi-lock",
-            marketingRoute: {
-              route: "https://www.example.com/",
-              external: true,
-            },
-          },
-          {
-            name: "Organizations",
-            icon: "bwi-lock",
-            marketingRoute: { route: "https://www.example.com/", external: true },
-          },
-        ],
-      });
-
-      fixture.detectChanges();
-
-      const links = fixture.nativeElement.querySelectorAll("a");
-
-      expect(links.length).toBe(3);
-
-      expect(links[0].textContent).toContain("Organizations");
-      expect(links[1].textContent).toContain("AA Product");
-      expect(links[2].textContent).toContain("Test Product");
+      expect(fixture.nativeElement.querySelector("a")).toBeNull();
+      expect(fixture.nativeElement.textContent).not.toContain("Other Product");
     });
 
     it('shows the nav item as active when "isActive" is true', () => {

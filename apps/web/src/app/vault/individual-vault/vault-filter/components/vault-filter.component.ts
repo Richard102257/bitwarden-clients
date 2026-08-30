@@ -25,7 +25,6 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { CipherType } from "@bitwarden/common/vault/enums";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
@@ -63,72 +62,12 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onEditFolder = new EventEmitter<FolderFilter>();
 
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input() searchText = "";
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
-  @Output() searchTextChanged = new EventEmitter<string>();
-
   isLoaded = false;
 
   protected destroy$: Subject<void> = new Subject<void>();
-  get filtersList() {
-    return this.filters ? Object.values(this.filters) : [];
-  }
 
   protected organizationWarningsService = inject(OrganizationWarningsService);
   private vfo1TerminologyService = inject(Vfo1TerminologyService);
-
-  get searchPlaceholder() {
-    if (this.activeFilter.isFavorites) {
-      return "searchFavorites";
-    }
-    if (this.activeFilter.isDeleted) {
-      return "searchTrash";
-    }
-    if (this.activeFilter.isArchived) {
-      return "searchArchive";
-    }
-    if (this.activeFilter.cipherType === CipherType.Login) {
-      return "searchLogin";
-    }
-    if (this.activeFilter.cipherType === CipherType.Card) {
-      return "searchCard";
-    }
-    if (this.activeFilter.cipherType === CipherType.Identity) {
-      return "searchIdentity";
-    }
-    if (this.activeFilter.cipherType === CipherType.SecureNote) {
-      return "searchSecureNote";
-    }
-    if (this.activeFilter.cipherType === CipherType.SshKey) {
-      return "searchSshKey";
-    }
-    if (this.activeFilter.cipherType === CipherType.BankAccount) {
-      return "searchBankAccount";
-    }
-    if (this.activeFilter.cipherType === CipherType.Passport) {
-      return "searchPassport";
-    }
-    if (this.activeFilter.cipherType === CipherType.DriversLicense) {
-      return "searchDriversLicense";
-    }
-    if (this.activeFilter.selectedFolderNode?.node) {
-      return this.vfo1TerminologyService.enabled() ? "searchMyFolder" : "searchFolder";
-    }
-    if (this.activeFilter.selectedCollectionNode?.node) {
-      return this.vfo1TerminologyService.enabled() ? "searchSharedFolder" : "searchCollection";
-    }
-    if (this.activeFilter.organizationId === "MyVault") {
-      return "searchMyVault";
-    }
-    if (this.activeFilter.organizationId) {
-      return "searchOrganization";
-    }
-
-    return "searchVault";
-  }
 
   protected activeUserId$ = this.accountService.activeAccount$.pipe(getUserId);
 
@@ -190,9 +129,65 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  onSearchTextChanged(t: string) {
-    this.searchText = t;
-    this.searchTextChanged.emit(t);
+  protected filterNodes(
+    root: TreeNode<VaultFilterType>,
+    includeRoot = false,
+  ): TreeNode<VaultFilterType>[] {
+    const descendants = root.children.flatMap((node) => [node, ...this.filterNodes(node)]);
+    return includeRoot ? [root, ...descendants] : descendants;
+  }
+
+  protected nodeLabel(node: TreeNode<VaultFilterType>): string {
+    if ("fullName" in node.node && node.node.fullName) {
+      return node.node.fullName;
+    }
+
+    return node.node.name ?? "";
+  }
+
+  protected isNodeSelected(filterNode: TreeNode<VaultFilterType>): boolean {
+    const { organizationId, cipherTypeId, folderId, collectionId, isCollectionSelected } =
+      this.activeFilter;
+
+    if (filterNode.node.id === "AllVaults") {
+      return !this.activeFilter.selectedOrganizationNode;
+    }
+
+    if (filterNode.node.id === "AllItems") {
+      return !this.activeFilter.selectedCipherTypeNode || cipherTypeId === "AllItems";
+    }
+
+    const collectionStatus =
+      filterNode.node.id === "AllCollections" &&
+      (isCollectionSelected || collectionId === "AllCollections");
+
+    return (
+      organizationId === filterNode.node.id ||
+      cipherTypeId === filterNode.node.id ||
+      folderId === filterNode.node.id ||
+      collectionStatus
+    );
+  }
+
+  protected async selectFilter(
+    section: VaultFilterSection | undefined,
+    node: TreeNode<VaultFilterType>,
+  ): Promise<void> {
+    if (section?.premiumOptions?.blockFilterAction) {
+      await section.premiumOptions.blockFilterAction();
+      return;
+    }
+
+    await section?.action(node);
+  }
+
+  protected async clearFolderFilter(): Promise<void> {
+    const typeSection = this.filters?.typeFilter;
+    if (!typeSection) {
+      return;
+    }
+
+    await typeSection.action(await firstValueFrom(typeSection.data$));
   }
 
   applyOrganizationFilter = async (orgNode: TreeNode<OrganizationFilter>): Promise<void> => {

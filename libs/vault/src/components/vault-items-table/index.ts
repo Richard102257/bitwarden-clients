@@ -9,6 +9,14 @@ export {
 } from "./vault-items-table-copy-presentation";
 export { type VaultItemsTableRowAction } from "./vault-items-table-row-action";
 export {
+  getVaultItemListDetails,
+  type VaultItemListCustomField,
+  type VaultItemListDetails,
+  type VaultItemExpiryState,
+  type VaultItemExpiry,
+  type VaultItemListServiceDetails,
+} from "./vault-item-list-details";
+export {
   MY_VAULT,
   NO_FOLDER,
   VAULT_COLUMNS,

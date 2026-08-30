@@ -242,8 +242,12 @@ export class ItemDetailsSectionComponent implements OnInit {
       await this.initFromExistingCipher(prefillCipher);
     } else {
       const orgId = this.initialValues?.organizationId;
+      // A sibling section (for example the login section) can derive a name while this
+      // section is waiting for the active account. Preserve that value instead of
+      // resetting the name control to an empty string when initialization resumes.
+      const currentName = this.itemDetailsForm.controls.name.value;
       this.itemDetailsForm.setValue({
-        name: this.initialValues?.name || "",
+        name: this.initialValues?.name || currentName || "",
         organizationId: orgId || this.defaultOwner,
         folderId: this.initialValues?.folderId || null,
         collectionIds: [],

@@ -8,7 +8,9 @@
     routerLinkActive
     ariaCurrentWhenActive="page"
   >
-    <bit-svg [content]="sideNavService.open() ? sideNavLogo : closedIcon()"></bit-svg>
+    <bit-svg
+      [content]="sideNavService.open() ? (v2OpenIcon() ?? sideNavLogo) : closedIcon()"
+    ></bit-svg>
   </a>
 } @else {
   <div

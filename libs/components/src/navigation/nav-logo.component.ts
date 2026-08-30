@@ -36,6 +36,12 @@ export class NavLogoComponent {
   readonly openIcon = input.required<BitSvg>();
 
   /**
+   * Optional compact logo for the v2 side navigation. The Bitwarden wordmark
+   * remains the default so existing consumers keep their current appearance.
+   */
+  readonly v2OpenIcon = input<BitSvg>();
+
+  /**
    * Route to be passed to internal `routerLink`
    */
   readonly route = input.required<string | any[]>();

@@ -20,6 +20,7 @@ export * from "./extension-mock-login";
 export * from "./favorites.icon";
 export * from "./gear";
 export * from "./generator";
+export * from "./jin-vault-logo";
 export * from "./info-filled.icon";
 export * from "./item-types";
 export * from "./lock.icon";

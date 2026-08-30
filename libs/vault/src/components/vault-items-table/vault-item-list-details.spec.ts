@@ -1,0 +1,186 @@
+import { FieldType } from "@bitwarden/common/vault/enums";
+import { CipherType } from "@bitwarden/common/vault/enums/cipher-type";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
+import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
+import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
+
+import { getVaultItemListDetails } from "./vault-item-list-details";
+
+function loginCipher(): CipherView {
+  const cipher = new CipherView();
+  cipher.type = CipherType.Login;
+  cipher.login = new LoginView();
+  return cipher;
+}
+
+describe("getVaultItemListDetails", () => {
+  it("returns a username, URI host and port, and all safe custom fields", () => {
+    const cipher = loginCipher();
+    cipher.login.username = "  alice  ";
+    cipher.login.uris = [
+      Object.assign(new LoginUriView(), {
+        uri: "https://server.example.test:8443/admin?token=secret#details",
+      }),
+    ];
+    cipher.fields = [
+      Object.assign(new FieldView(), { name: "IP地址", value: "192.168.0.47" }),
+      Object.assign(new FieldView(), { name: "环境", value: "staging" }),
+      Object.assign(new FieldView(), { name: "负责人", value: "李雷" }),
+      Object.assign(new FieldView(), { name: "端口", value: "5432" }),
+    ];
+
+    expect(getVaultItemListDetails(cipher)).toMatchObject({
+      username: "alice",
+      uri: "server.example.test:8443",
+      customFields: [
+        { name: "IP地址", value: "192.168.0.47" },
+        { name: "环境", value: "staging" },
+        { name: "负责人", value: "李雷" },
+        { name: "端口", value: "5432" },
+      ],
+      additionalCustomFieldCount: 0,
+      hasAccountAssets: false,
+    });
+  });
+
+  it("parses account asset fields and marks dates that are expiring or expired", () => {
+    jest.useFakeTimers().setSystemTime(new Date("2026-08-29T12:00:00"));
+    try {
+      const cipher = loginCipher();
+      cipher.fields = [
+        Object.assign(new FieldView(), {
+          name: "ip",
+          value: JSON.stringify({
+            address: "192.168.0.47",
+            purchasedAt: "2026-08-20T09:30:00",
+            expiresAt: "2026-09-01T12:00:00",
+          }),
+        }),
+        Object.assign(new FieldView(), {
+          name: "gpt",
+          value: JSON.stringify({
+            status: 3,
+            registeredAt: "2026-08-21T10:15:00",
+            expiresAt: "2026-08-30T12:00:00",
+          }),
+        }),
+        Object.assign(new FieldView(), {
+          name: "claude",
+          value: JSON.stringify({ status: 0, expiresAt: "2026-08-20T12:00:00" }),
+        }),
+      ];
+
+      const details = getVaultItemListDetails(cipher);
+
+      expect(details.hasAccountAssets).toBe(true);
+      expect(details.accountAssets).toEqual({
+        ip: {
+          address: "192.168.0.47",
+          statusKey: "ipStatusNormal",
+          purchasedAt: "2026-08-20 09:30",
+          expiry: {
+            date: "2026-09-01 12:00",
+            state: "warning",
+            countdown: { days: 3, hours: 0, minutes: 0, seconds: 0 },
+          },
+        },
+        gpt: {
+          statusKey: "accountStatusActive",
+          registeredAt: "2026-08-21 10:15",
+          expiry: {
+            date: "2026-08-30 12:00",
+            state: "warning",
+            countdown: { days: 1, hours: 0, minutes: 0, seconds: 0 },
+          },
+        },
+        claude: {
+          statusKey: "accountStatusUnregistered",
+          expiry: { date: "2026-08-20 12:00", state: "expired" },
+        },
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("shows the persisted IP status and defaults structured IP records to normal", () => {
+    const cipher = loginCipher();
+    cipher.fields = [
+      Object.assign(new FieldView(), {
+        name: "ip",
+        value: JSON.stringify({ address: "192.168.0.48", status: "banned" }),
+      }),
+    ];
+
+    expect(getVaultItemListDetails(cipher).accountAssets.ip).toMatchObject({
+      address: "192.168.0.48",
+      statusKey: "ipStatusBanned",
+    });
+    expect(getVaultItemListDetails(cipher).accountAssets.gpt.statusKey).toBe(
+      "accountStatusUnregistered",
+    );
+
+    const withoutStatus = loginCipher();
+    withoutStatus.fields = [
+      Object.assign(new FieldView(), {
+        name: "ip",
+        value: JSON.stringify({ address: "192.168.0.49" }),
+      }),
+    ];
+    expect(getVaultItemListDetails(withoutStatus).accountAssets.ip.statusKey).toBe(
+      "ipStatusNormal",
+    );
+  });
+
+  it("keeps legacy plain-text IP values in ordinary custom fields", () => {
+    const cipher = loginCipher();
+    cipher.fields = [Object.assign(new FieldView(), { name: "ip", value: "192.168.0.47" })];
+
+    expect(getVaultItemListDetails(cipher).hasAccountAssets).toBe(false);
+    expect(getVaultItemListDetails(cipher).customFields).toEqual([
+      { name: "ip", value: "192.168.0.47" },
+    ]);
+    expect(getVaultItemListDetails(cipher).accountAssets.ip).toEqual({
+      expiry: { state: "none" },
+    });
+  });
+
+  it("does not show asset columns for auxiliary account fields alone", () => {
+    const cipher = loginCipher();
+    cipher.fields = [
+      Object.assign(new FieldView(), { name: "info", value: "owned by ops" }),
+      Object.assign(new FieldView(), {
+        name: "secondary_email_info",
+        value: "backup@example.test",
+      }),
+    ];
+
+    expect(getVaultItemListDetails(cipher).hasAccountAssets).toBe(false);
+  });
+
+  it("never exposes hidden or linked custom-field values", () => {
+    const cipher = loginCipher();
+    cipher.fields = [
+      Object.assign(new FieldView(), {
+        name: "API 密钥",
+        value: "must-not-render",
+        type: FieldType.Hidden,
+      }),
+      Object.assign(new FieldView(), {
+        name: "链接密码",
+        value: "must-not-render-either",
+        type: FieldType.Linked,
+      }),
+      Object.assign(new FieldView(), {
+        name: "启用监控",
+        value: "true",
+        type: FieldType.Boolean,
+      }),
+    ];
+
+    expect(getVaultItemListDetails(cipher).customFields).toEqual([
+      { name: "启用监控", value: "true" },
+    ]);
+  });
+});

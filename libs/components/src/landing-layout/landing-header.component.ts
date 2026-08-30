@@ -1,17 +1,16 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
-import { BitwardenLogo } from "@bitwarden/assets/svg";
-import { I18nPipe } from "@bitwarden/ui-common";
+import { JinVaultAuthLogo } from "@bitwarden/assets/svg";
 
 import { SvgModule } from "../svg";
 
 /**
- * Header component for landing pages with optional Bitwarden logo and header actions slot.
+ * Header component for landing pages with an optional application logo and header actions slot.
  *
  * @remarks
  * This component provides:
- * - Optional Bitwarden logo with link to home page (left-aligned)
+ * - Optional application logo with link to home page (left-aligned)
  * - Default content projection slot for header actions (right-aligned, auto-margin left)
  * - Consistent header styling across landing pages
  * - Responsive layout that adapts logo size
@@ -34,9 +33,9 @@ import { SvgModule } from "../svg";
   selector: "bit-landing-header",
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./landing-header.component.html",
-  imports: [I18nPipe, RouterModule, SvgModule],
+  imports: [RouterModule, SvgModule],
 })
 export class LandingHeaderComponent {
   readonly hideLogo = input<boolean>(false);
-  protected readonly logo = BitwardenLogo;
+  protected readonly logo = JinVaultAuthLogo;
 }

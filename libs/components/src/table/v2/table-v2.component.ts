@@ -694,7 +694,10 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     const sort = this.sort();
     let sorted = filtered;
     if (sort.column) {
-      const col = this.effectiveColumns().find((c) => c.name() === sort.column);
+      // Look up the comparator in the full registry rather than only the visible
+      // columns. Consumers can keep a synthetic sort column (for example, a
+      // creation-date sort) hidden while still persisting the sort in the URL.
+      const col = this._columns().find((c) => c.name() === sort.column);
       sorted = sortRows(filtered, sort.column, sort.direction, sort.fn ?? col?.sortFn());
     }
     const paginator = this.paginator();
