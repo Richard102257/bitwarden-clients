@@ -47,6 +47,7 @@ import { CardDetailsSectionComponent } from "./card-details-section/card-details
 import { DriversLicenseSectionComponent } from "./drivers-license-section/drivers-license-section.component";
 import { IdentitySectionComponent } from "./identity/identity.component";
 import { ItemDetailsSectionComponent } from "./item-details/item-details-section.component";
+import { CipherJsonEditorComponent } from "./json-editor/cipher-json-editor.component";
 import { LoginDetailsSectionComponent } from "./login-details-section/login-details-section.component";
 import { NewItemNudgeComponent } from "./new-item-nudge/new-item-nudge.component";
 import { PassportSectionComponent } from "./passport-section/passport-section.component";
@@ -84,6 +85,7 @@ import { SshKeySectionComponent } from "./sshkey-section/sshkey-section.componen
     AccountAssetsSectionComponent,
     LoginDetailsSectionComponent,
     NewItemNudgeComponent,
+    CipherJsonEditorComponent,
   ],
 })
 export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, CipherFormContainer {
@@ -243,6 +245,22 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
 
   getCreationDate(): Date | null {
     return this.updatedCipherView?.creationDate ?? null;
+  }
+
+  getUpdatedCipherView(): CipherView | null {
+    return this.updatedCipherView;
+  }
+
+  async refreshFromUpdatedCipherView(): Promise<void> {
+    if (!this.updatedCipherView) {
+      return;
+    }
+
+    // The cache is the supported hand-off between the parent form and its
+    // dynamically-created child sections. Reinitializing here makes an
+    // applied JSON patch immediately visible in every field editor.
+    this.cipherFormCacheService.cacheCipherView(this.updatedCipherView);
+    await this.init();
   }
 
   /**

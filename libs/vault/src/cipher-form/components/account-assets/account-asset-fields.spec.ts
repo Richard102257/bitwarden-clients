@@ -1,5 +1,6 @@
 import {
   emptyAccountAssetEmail,
+  emptyAccountAssetIp,
   isAccountAssetField,
   isStructuredAccountAssetValue,
   normalizeAccountAssetEmailStatus,
@@ -24,14 +25,35 @@ describe("account asset fields", () => {
   });
 
   it("defaults new and invalid email statuses to normal", () => {
-    expect(emptyAccountAssetEmail()).toEqual({ year: "", country: "", status: "normal" });
+    expect(emptyAccountAssetEmail()).toEqual({
+      year: "",
+      country: "",
+      purchaseChannel: "",
+      status: "normal",
+    });
     expect(normalizeAccountAssetEmailStatus(undefined)).toBe("normal");
     expect(normalizeAccountAssetEmailStatus("unsupported")).toBe("normal");
+  });
+
+  it("initializes IP asset fields as empty values", () => {
+    expect(emptyAccountAssetIp()).toEqual({
+      address: "",
+      port: "",
+      supplier: "",
+      username: "",
+      password: "",
+      country: "",
+      status: "normal",
+      purchasedAt: "",
+      validityDays: "",
+      expiresAt: "",
+    });
   });
 
   it("normalizes persisted email statuses", () => {
     expect(normalizeAccountAssetEmailStatus(" NORMAL ")).toBe("normal");
     expect(normalizeAccountAssetEmailStatus("BANNED")).toBe("banned");
+    expect(normalizeAccountAssetEmailStatus("ABNORMAL")).toBe("abnormal");
   });
 
   it("identifies only object-shaped structured values", () => {

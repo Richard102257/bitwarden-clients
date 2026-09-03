@@ -13,7 +13,6 @@ import {
 import { toSignal } from "@angular/core/rxjs-interop";
 import { map, timer } from "rxjs";
 
-import { IconComponent as VaultIconComponent } from "@bitwarden/angular/vault/components/icon.component";
 import { NoResults } from "@bitwarden/assets/svg";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
@@ -93,6 +92,16 @@ export const VAULT_FILTER_KEYS = Object.freeze({
   vault: "vault",
   sharedFolder: "sharedFolder",
   folder: "folder",
+  ipStatus: "ipStatus",
+  /** Account type selected by the account-status filter. */
+  accountType: "accountType",
+  /** Status selected for the account type. */
+  accountStatus: "accountStatus",
+  /** @deprecated Kept so existing deep links continue to be understood. */
+  gptStatus: "gptStatus",
+  /** @deprecated Kept so existing deep links continue to be understood. */
+  claudeStatus: "claudeStatus",
+  expiryStatus: "expiryStatus",
   search: "search",
   searchField: "searchField",
 } as const);
@@ -103,6 +112,7 @@ export const VAULT_FILTER_KEYS = Object.freeze({
  * VaultItemsTableComponent.visibleColumns}.
  */
 export const VAULT_COLUMNS = Object.freeze([
+  "serial",
   "name",
   "ip",
   "account",
@@ -113,7 +123,7 @@ export const VAULT_COLUMNS = Object.freeze([
 ] as const);
 
 /** Passed as `defineTable`'s second type parameter. */
-export type VaultItemsTableColumn = (typeof VAULT_COLUMNS)[number] | "createdAt";
+export type VaultItemsTableColumn = (typeof VAULT_COLUMNS)[number] | "createdAt" | "nearestExpiry";
 
 /**
  * The `filterValues` key `bit-table-v2` reserves for a projected `bit-search` (its module-private
@@ -140,6 +150,16 @@ export type VaultItemsTableFilters = {
   folder?: string[];
   /** The field scope applied to the toolbar search. */
   searchField?: SearchField;
+  /** Structured account-asset filters. Values are i18n keys used by the list details. */
+  accountType?: "all" | "gpt" | "claude";
+  accountStatus?: string;
+  ipStatus?: string;
+  /** @deprecated Legacy per-service filters; use accountType + accountStatus. */
+  gptStatus?: string;
+  /** @deprecated Legacy per-service filters; use accountType + accountStatus. */
+  claudeStatus?: string;
+  /** Date-based expiration state. A row matches when any account asset has this state. */
+  expiryStatus?: VaultItemExpiryState;
 };
 
 /**
@@ -168,6 +188,27 @@ const idString = (id: unknown): string | undefined => (id == null ? undefined : 
 const CIPHER_TYPE_LABELS = new Map<CipherType, string>(
   DIALOG_CIPHER_MENU_ITEMS.map((item) => [item.type, item.labelKey]),
 );
+
+/** Status options shared by the account-assets editor and the vault-list filters. */
+const ACCOUNT_STATUS_FILTER_OPTIONS = [
+  "accountStatusUnregistered",
+  "accountStatusRegistered",
+  "accountStatusPreActivationBanned",
+  "accountStatusActive",
+  "accountStatusBanned",
+] as const;
+
+const IP_STATUS_FILTER_OPTIONS = [
+  "ipStatusNormal",
+  "ipStatusExpired",
+  "ipStatusVoid",
+  "ipStatusBanned",
+] as const;
+
+const EXPIRY_STATUS_FILTER_OPTIONS = [
+  "expired",
+  "warning",
+] as const satisfies readonly VaultItemExpiryState[];
 
 /**
  * The shared vault items list: a cipher-only table on `bit-table-v2` with its own search and
@@ -232,7 +273,6 @@ const CIPHER_TYPE_LABELS = new Map<CipherType, string>(
     StatusLockupComponent,
     SvgComponent,
     TooltipDirective,
-    VaultIconComponent,
     VaultItemsTableActionsColumnComponent,
     VaultItemsTableChipsCellComponent,
     BitTablePaginatorComponent,
@@ -326,12 +366,30 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
   protected readonly displayedColumns = signal<VaultItemsTableColumn[]>([...VAULT_COLUMNS]);
 
   /**
+   * The personal-vault list uses the dense card layout from the JinVault design. Keeping this as
+   * a signal leaves a small, local seam for adding a table/card toggle later without changing the
+   * filtering, sorting, or pagination engine.
+   */
+  readonly presentation = input<"table" | "cards">("table");
+
+  /**
    * The relevant columns to be displayed based on the current ciphers provided.
    *  - Vault is omitted if all ciphers belong to the same Vault
    *  - Shared Folders is omitted if all ciphers are individually owned
    */
   protected readonly visibleColumns = computed<VaultItemsTableColumn[]>(() => {
     const hidden = new Set<VaultItemsTableColumn>();
+    const cardColumns = new Set<VaultItemsTableColumn>([
+      "serial",
+      "name",
+      "ip",
+      "account",
+      "actions",
+    ]);
+    const configuredColumns =
+      this.presentation() === "cards"
+        ? this.displayedColumns().filter((column) => cardColumns.has(column))
+        : this.displayedColumns();
     if (!this.hasAccountAssets()) {
       hidden.add("ip");
       hidden.add("account");
@@ -342,7 +400,7 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     if (!this.showSharedFolders()) {
       hidden.add("sharedFolders");
     }
-    return this.displayedColumns().filter((column) => !hidden.has(column));
+    return configuredColumns.filter((column) => !hidden.has(column));
   });
 
   protected readonly CipherViewLikeUtils = CipherViewLikeUtils;
@@ -380,6 +438,10 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     const present = new Set(this.ciphers().map((cipher) => CipherViewLikeUtils.getType(cipher)));
     return this.cipherTypes().filter((type) => present.has(type));
   });
+
+  protected readonly accountStatusFilterOptions = ACCOUNT_STATUS_FILTER_OPTIONS;
+  protected readonly ipStatusFilterOptions = IP_STATUS_FILTER_OPTIONS;
+  protected readonly expiryStatusFilterOptions = EXPIRY_STATUS_FILTER_OPTIONS;
 
   /**
    * Whether the Favorites chip has nothing to offer. Derived from the unfiltered `ciphers()`
@@ -633,6 +695,17 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     }
   }
 
+  protected emailStatusClass(statusKey: string): string {
+    switch (statusKey) {
+      case "emailStatusBanned":
+        return "tw-bg-bg-danger-soft tw-border-border-danger-soft tw-text-fg-danger-strong";
+      case "emailStatusAbnormal":
+        return "tw-bg-bg-warning-soft tw-border-border-warning-soft tw-text-fg-warning-strong";
+      default:
+        return "tw-bg-bg-success-soft tw-border-border-success-soft tw-text-fg-success-strong";
+    }
+  }
+
   /**
    * Sort comparators for the synthetic columns. The table's default comparator reads
    * `row[columnName]`, which is undefined for a column with no matching field — so without
@@ -682,6 +755,54 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
       column: "createdAt",
       direction: current.column === "createdAt" && current.direction === "desc" ? "asc" : "desc",
     }));
+  }
+
+  /**
+   * Orders rows by the earliest valid expiration among IP, ChatGPT, and Claude.
+   * Rows without any expiration stay at the end in either direction so the sort
+   * remains useful for mixed records.
+   */
+  protected readonly sortByNearestExpiry: SortFn = (a: C, b: C, direction = "asc") => {
+    const aTime = this.nearestExpiryTime(a);
+    const bTime = this.nearestExpiryTime(b);
+    const aValid = Number.isFinite(aTime);
+    const bValid = Number.isFinite(bTime);
+
+    if (aValid !== bValid) {
+      const validFirst = aValid ? -1 : 1;
+      return direction === "desc" ? -validFirst : validFirst;
+    }
+
+    if (aTime === bTime) {
+      return 0;
+    }
+
+    return aTime - bTime;
+  };
+
+  protected readonly nearestExpirySortDirection = computed(() =>
+    this.sort().column === "nearestExpiry" ? this.sort().direction : "asc",
+  );
+
+  protected readonly nearestExpirySortIcon = computed(() =>
+    this.nearestExpirySortDirection() === "asc" ? "bwi-arrow-up" : "bwi-arrow-down",
+  );
+
+  protected toggleNearestExpirySort(): void {
+    this.sort.update((current) => ({
+      column: "nearestExpiry",
+      direction: current.column === "nearestExpiry" && current.direction === "asc" ? "desc" : "asc",
+    }));
+  }
+
+  private nearestExpiryTime(cipher: C): number {
+    const assets = this.listDetails(cipher).accountAssets;
+    const times = [assets.ip.expiry.date, assets.gpt.expiry.date, assets.claude.expiry.date]
+      .filter((date): date is string => Boolean(date))
+      .map((date) => Date.parse(date))
+      .filter((time) => Number.isFinite(time));
+
+    return times.length > 0 ? Math.min(...times) : Number.POSITIVE_INFINITY;
   }
 
   /** Reads either the web model's Date or the SDK list view's DateTime value. */
@@ -771,7 +892,13 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     this.matchesFavorite(cipher, values.favorites) &&
     this.matchesVault(cipher, values.vault) &&
     this.matchesSharedFolder(cipher, values.sharedFolder) &&
-    this.matchesFolder(cipher, values.folder);
+    this.matchesFolder(cipher, values.folder) &&
+    this.matchesIpStatus(cipher, values.ipStatus) &&
+    this.matchesAccountStatus(cipher, values.accountType, values.accountStatus) &&
+    // Keep old deep links and callers working while they migrate to the combined controls.
+    this.matchesServiceStatus(cipher, "gpt", values.gptStatus) &&
+    this.matchesServiceStatus(cipher, "claude", values.claudeStatus) &&
+    this.matchesExpiryStatus(cipher, values.expiryStatus);
 
   /**
    * Whether the cipher is among the active search's matches. `undefined` matches means no
@@ -829,6 +956,76 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     }
     return folder.some((value) =>
       value === NO_FOLDER ? !cipher.folderId : idString(cipher.folderId) === value,
+    );
+  }
+
+  /**
+   * Matches the structured IP status shown in the IP card. Legacy/plain-text fields intentionally
+   * do not match: they have no reliable status value and remain available in the full-text search.
+   */
+  private matchesIpStatus(cipher: C, status: string | undefined): boolean {
+    if (!status) {
+      return true;
+    }
+    return this.listDetails(cipher).accountAssets.ip.statusKey === status;
+  }
+
+  /**
+   * Matches the status shown in the ChatGPT/Claude card. A missing service field is represented as
+   * "未注册" whenever the row has at least one structured account-asset field, matching the
+   * editor and list-card behavior. Ordinary items without account assets are not pulled into a
+   * status query merely because the service default is unregistered.
+   */
+  private matchesServiceStatus(
+    cipher: C,
+    service: "gpt" | "claude",
+    status: string | undefined,
+  ): boolean {
+    if (!status) {
+      return true;
+    }
+    const details = this.listDetails(cipher);
+    return details.hasAccountAssets && details.accountAssets[service].statusKey === status;
+  }
+
+  /**
+   * Applies the compact account type + status pair from the toolbar. With account type set to
+   * `all`, a status matches either ChatGPT or Claude; otherwise it is evaluated only against the
+   * selected service. An unset status (or the explicit `all` option) leaves this dimension open.
+   */
+  private matchesAccountStatus(
+    cipher: C,
+    accountType: VaultItemsTableFilters["accountType"],
+    accountStatus: string | undefined,
+  ): boolean {
+    if (!accountStatus || accountStatus === "all") {
+      return true;
+    }
+
+    const details = this.listDetails(cipher);
+    if (accountType === "gpt") {
+      return this.matchesServiceStatus(cipher, "gpt", accountStatus);
+    }
+    if (accountType === "claude") {
+      return this.matchesServiceStatus(cipher, "claude", accountStatus);
+    }
+
+    return (
+      details.hasAccountAssets &&
+      (details.accountAssets.gpt.statusKey === accountStatus ||
+        details.accountAssets.claude.statusKey === accountStatus)
+    );
+  }
+
+  /** Matches rows whose IP, ChatGPT, or Claude expiration is in the selected date state. */
+  private matchesExpiryStatus(cipher: C, status: VaultItemExpiryState | undefined): boolean {
+    if (!status) {
+      return true;
+    }
+
+    const assets = this.listDetails(cipher).accountAssets;
+    return [assets.ip.expiry.state, assets.gpt.expiry.state, assets.claude.expiry.state].includes(
+      status,
     );
   }
 

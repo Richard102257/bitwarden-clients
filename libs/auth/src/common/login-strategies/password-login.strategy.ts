@@ -38,6 +38,8 @@ export class PasswordLoginStrategyData implements LoginStrategyData {
   masterKey: MasterKey;
   /** The user's master password */
   masterPassword: string;
+  /** True when the server authenticated this session with a mailbox code. */
+  emailCodeLogin = false;
   /**
    * Tracks if the user needs to update their password due to
    * a password that does not meet an organization's master password policy.
@@ -80,29 +82,45 @@ export class PasswordLoginStrategy extends LoginStrategy {
   }
 
   override async logIn(credentials: PasswordLoginCredentials): Promise<AuthResult> {
-    const { email, masterPassword, twoFactor, preFetchedPreloginData } = credentials;
+    const {
+      email,
+      masterPassword,
+      twoFactor,
+      preFetchedPreloginData,
+      emailCode,
+      emailCodeChallengeId,
+      emailCodePurpose,
+    } = credentials;
 
     const data = new PasswordLoginStrategyData();
-    data.masterKey = await this.makePasswordPreloginMasterKey(
-      masterPassword,
-      email,
-      preFetchedPreloginData,
-    );
+    const emailCodeLogin = Boolean(emailCode && emailCodeChallengeId);
+    // PasswordTokenRequest is shared with the regular password flow. In
+    // email-code mode the server ignores the password field after validating
+    // the one-time challenge, so use a zeroed throwaway key and skip the
+    // expensive KDF derivation entirely.
+    const passwordForToken = emailCodeLogin ? "" : masterPassword;
+    data.masterKey = emailCodeLogin
+      ? (new SymmetricCryptoKey(new Uint8Array(32)) as MasterKey)
+      : await this.makePasswordPreloginMasterKey(passwordForToken, email, preFetchedPreloginData);
     this.passwordPreloginService.clearCache();
-    data.masterPassword = masterPassword;
+    data.masterPassword = emailCodeLogin ? "" : masterPassword;
     data.userEnteredEmail = email;
+    data.emailCodeLogin = emailCodeLogin;
 
     // Hash the password early (before authentication) so we don't persist it in memory in plaintext
-    const serverMasterKeyHash = await this.legacyCompatKeyService.hashMasterKey(
-      masterPassword,
-      data.masterKey,
-    );
+    const serverMasterKeyHash = emailCodeLogin
+      ? ""
+      : await this.legacyCompatKeyService.hashMasterKey(passwordForToken, data.masterKey);
 
     data.tokenRequest = new PasswordTokenRequest(
       email,
       serverMasterKeyHash,
       await this.buildTwoFactor(twoFactor, email),
       await this.buildDeviceRequest(),
+      undefined,
+      emailCode,
+      emailCodeChallengeId,
+      emailCodePurpose,
     );
 
     this.cache.next(data);
@@ -123,6 +141,16 @@ export class PasswordLoginStrategy extends LoginStrategy {
   protected override async setMasterKey(response: IdentityTokenResponse, userId: UserId) {}
 
   protected override async unlock(response: IdentityTokenResponse, userId: UserId): Promise<void> {
+    if (this.cache.value.emailCodeLogin) {
+      const unlocked = await this.unlockService.unlockWithAutoUnlockKey(userId);
+      if (!unlocked) {
+        throw new Error(
+          "邮箱验证码已验证，但此设备没有可用的本地解锁密钥。请先使用主密码登录一次，之后即可使用验证码直接登录。",
+        );
+      }
+      return;
+    }
+
     await this.unlockService.unlockWithMasterPassword(userId, this.cache.value.masterPassword);
   }
 
@@ -163,6 +191,12 @@ export class PasswordLoginStrategy extends LoginStrategy {
     credentials: PasswordLoginCredentials,
     authResult: AuthResult,
   ): Promise<void> {
+    // A mailbox-code login intentionally has no master password to evaluate.
+    // The vault is unlocked with the device's previously stored auto-unlock key.
+    if (credentials.emailCode && credentials.emailCodeChallengeId) {
+      return;
+    }
+
     // TODO: PM-21084 - investigate if we should be sending down masterPasswordPolicy on the
     // IdentityDeviceVerificationResponse like we do for the IdentityTwoFactorResponse
     // If the response is a device verification response, we don't need to evaluate the password

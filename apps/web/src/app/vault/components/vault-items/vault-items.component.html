@@ -7,7 +7,10 @@
   <bit-table [dataSource]="dataSource" layout="fixed">
     <ng-container header>
       <tr>
-        <th bitCell class="tw-w-24 tw-whitespace-nowrap" colspan="2">
+        <th bitCell class="tw-w-14 tw-whitespace-nowrap tw-text-center">
+          {{ "serialNumber" | i18n }}
+        </th>
+        <th bitCell class="tw-w-24 tw-whitespace-nowrap">
           <input
             type="checkbox"
             bitCheckbox
@@ -19,22 +22,21 @@
         </th>
         <!-- Organization vault -->
         @if (showAdminActions) {
-          <th bitCell bitSortable="name" [fn]="sortByName" class="tw-w-full lg:tw-w-1/3">
+          <th bitCell bitSortable="name" [fn]="sortByName" class="tw-w-[360px] tw-min-w-[320px]">
             {{ "name" | i18n }}
           </th>
         }
         <!-- Individual vault -->
         @else {
-          <th bitCell class="tw-w-full lg:tw-w-1/3">
+          <th bitCell class="tw-w-[360px] tw-min-w-[320px]">
             {{ "name" | i18n }}
           </th>
         }
-        <th bitCell class="tw-hidden tw-w-[280px] tw-min-w-[250px] lg:tw-table-cell">
+        <th bitCell class="tw-w-[200px] tw-min-w-[180px]">
           {{ "ipInformation" | i18n }}
         </th>
-        <th bitCell class="tw-hidden tw-w-[520px] tw-min-w-[440px] lg:tw-table-cell">
-          {{ "account" | i18n }}
-        </th>
+        <th bitCell class="tw-w-[200px] tw-min-w-[180px]">ChatGPT</th>
+        <th bitCell class="tw-w-[200px] tw-min-w-[180px]">Claude</th>
         @if (showOwner) {
           <th bitCell class="tw-hidden tw-w-2/5 lg:tw-table-cell">
             {{ "owner" | i18n }}
@@ -143,12 +145,13 @@
       </tr>
     </ng-container>
     <ng-template body let-rows$>
-      <ng-container *cdkVirtualFor="let item of rows$; templateCacheSize: 0">
+      <ng-container *cdkVirtualFor="let item of rows$; let rowIndex = index; templateCacheSize: 0">
         @if (item.collection) {
           <tr
             bitRow
             appVaultCollectionRow
-            alignContent="middle"
+            alignContent="top"
+            [rowIndex]="rowIndex + 1"
             [disabled]="disabled"
             [collection]="item.collection"
             [showOwner]="showOwner"
@@ -173,7 +176,8 @@
           <tr
             bitRow
             appVaultCipherRow
-            alignContent="middle"
+            alignContent="top"
+            [rowIndex]="rowIndex + 1"
             [disabled]="disabled"
             [cipher]="item.cipher"
             [showOwner]="showOwner"

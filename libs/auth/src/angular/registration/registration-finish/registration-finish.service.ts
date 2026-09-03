@@ -25,5 +25,7 @@ export abstract class RegistrationFinishService {
     providerInviteToken?: string,
     providerUserId?: string,
     salesAssistedToken?: string,
+    emailCodeChallengeId?: string,
+    emailCode?: string,
   ): Promise<void>;
 }

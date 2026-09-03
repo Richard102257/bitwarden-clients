@@ -42,6 +42,8 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
     providerInviteToken?: string,
     providerUserId?: string,
     salesAssistedToken?: string,
+    emailCodeChallengeId?: string,
+    emailCode?: string,
   ): Promise<void> {
     const ctx = "Could not finish registration.";
     assertTruthy(passwordInputResult.newPassword, "newPassword", ctx);
@@ -70,6 +72,8 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
         providerInviteToken,
         providerUserId,
         salesAssistedToken, // Option<String>,
+        emailCodeChallengeId,
+        emailCode,
       );
 
       // The SDK call returns the
@@ -111,6 +115,8 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
       providerInviteToken,
       providerUserId,
       salesAssistedToken,
+      emailCodeChallengeId,
+      emailCode,
     );
 
     return await this.accountApiService.registerFinish(registerRequest);
@@ -128,6 +134,8 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
     providerInviteToken?: string, // web only
     providerUserId?: string, // web only
     salesAssistedToken?: string, // web only
+    _emailCodeChallengeId?: string,
+    _emailCode?: string,
   ): Promise<UserMasterPasswordRegistrationRequest> {
     const registerFinishRequest: UserMasterPasswordRegistrationRequest = {
       email: email,
@@ -161,6 +169,8 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
     providerInviteToken?: string, // web only
     providerUserId?: string, // web only
     salesAssistedToken?: string, // web only
+    emailCodeChallengeId?: string,
+    emailCode?: string,
   ): Promise<RegisterFinishRequest> {
     const userAsymmetricKeysRequest = new KeysRequest(
       userAsymmetricKeys[0],
@@ -192,6 +202,10 @@ export class DefaultRegistrationFinishService implements RegistrationFinishServi
     if (emailVerificationToken) {
       registerFinishRequest.emailVerificationToken = emailVerificationToken;
     }
+
+    registerFinishRequest.emailCodeChallengeId = emailCodeChallengeId;
+    registerFinishRequest.emailCode = emailCode;
+    registerFinishRequest.clientType = "web";
 
     return registerFinishRequest;
   }

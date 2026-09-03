@@ -95,6 +95,17 @@ export abstract class CipherFormContainer {
   abstract getCreationDate(): Date | null;
 
   /**
+   * Returns the current decrypted cipher view being edited.
+   *
+   * This is used by the JSON editor so it can export the complete draft without
+   * reaching into the individual form sections.
+   */
+  abstract getUpdatedCipherView(): CipherView | null;
+
+  /** Rebuilds the child forms from the currently patched cipher view. */
+  abstract refreshFromUpdatedCipherView(): Promise<void>;
+
+  /**
    * Returns initial values for the CipherView, either from the config or the cached cipher
    */
   abstract getInitialCipherView(): CipherView | null;

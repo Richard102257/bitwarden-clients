@@ -15,8 +15,6 @@
   (onOpenAddItemDialog)="openAddItemDialog()"
 ></app-vault-header>
 
-<app-vault-onboarding [ciphers]="ciphers"></app-vault-onboarding>
-
 <app-vault-filter
   #vaultFilter
   class="tw-mb-3 tw-block"
@@ -27,7 +25,7 @@
 <div class="tw-min-w-0">
   <div class="tw-mb-3 tw-flex tw-flex-col tw-gap-2 sm:tw-flex-row sm:tw-items-center" role="search">
     <bit-search
-      class="tw-min-w-0 tw-flex-1"
+      class="tw-w-full tw-min-w-0 tw-flex-none sm:tw-w-64 lg:tw-w-72"
       id="search"
       placeholder="{{ searchPlaceholder | i18n }}"
       [ngModel]="currentSearchText$ | async"
@@ -37,13 +35,52 @@
     />
     <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
       <select
-        class="tw-h-9 tw-min-w-36 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        class="jin-vault-filter-select tw-h-9 tw-min-w-36 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
         [attr.aria-label]="'search' | i18n"
         [(ngModel)]="searchField"
         (ngModelChange)="filterSearchField($event)"
       >
-        @for (option of searchFieldOptions; track option.value) {
-          <option [ngValue]="option.value">{{ option.label | i18n }}</option>
+        <option [ngValue]="'all'">{{ "searchAllEditableFields" | i18n }}</option>
+        @for (group of searchFieldGroups; track group.label) {
+          <optgroup [label]="group.label | i18n">
+            @for (option of group.options; track option.value) {
+              <option [ngValue]="option.value">{{ option.label | i18n }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+      <select
+        class="jin-vault-filter-select tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        [attr.aria-label]="'accountType' | i18n"
+        [(ngModel)]="accountAssetTypeFilter"
+        (ngModelChange)="filterAccountAssetType($event)"
+      >
+        <option [ngValue]="'all'">{{ "all" | i18n }}</option>
+        <option [ngValue]="'gpt'">ChatGPT</option>
+        <option [ngValue]="'claude'">Claude</option>
+      </select>
+      <select
+        class="jin-vault-filter-select tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        [attr.aria-label]="'accountStatus' | i18n"
+        [(ngModel)]="accountStatusFilter"
+        (ngModelChange)="filterAccountStatus($event)"
+      >
+        <option [ngValue]="undefined">{{ "all" | i18n }}</option>
+        @for (status of accountStatusFilterOptions; track status) {
+          <option [ngValue]="status">{{ status | i18n }}</option>
+        }
+      </select>
+      <select
+        class="jin-vault-filter-select tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        [attr.aria-label]="'expiryStatus' | i18n"
+        [(ngModel)]="expiryStatusFilter"
+        (ngModelChange)="filterExpiryStatus($event)"
+      >
+        <option [ngValue]="undefined">{{ "expiryStatus" | i18n }}: {{ "all" | i18n }}</option>
+        @for (status of expiryStatusFilterOptions; track status) {
+          <option [ngValue]="status">
+            {{ (status === "expired" ? "accountAssetExpired" : "accountAssetExpiringSoon") | i18n }}
+          </option>
         }
       </select>
       <button

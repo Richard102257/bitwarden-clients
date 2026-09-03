@@ -609,11 +609,104 @@
   "accountAssetsHint": {
     "message": "在此登录项目中集中管理邮箱、GPT、Claude、IP 及相关账号信息。"
   },
+  "accountAssetsProtected": {
+    "message": "保存在加密保险库中"
+  },
+  "accountAssetNotes": {
+    "message": "补充资料"
+  },
+  "searchAllEditableFields": {
+    "message": "全部编辑字段"
+  },
+  "searchFieldGroupLogin": {
+    "message": "登录信息"
+  },
+  "searchFieldGroupAccountAssets": {
+    "message": "账号资产"
+  },
+  "searchFieldGroupOther": {
+    "message": "其他信息"
+  },
+  "dateTimeUseCurrent": {
+    "message": "当前时间"
+  },
+  "dateTimeInputPlaceholder": {
+    "message": "可输入或粘贴时间，如 2026-09-01 14:30"
+  },
+  "dateTimeFormatError": {
+    "message": "请输入有效的日期时间格式。"
+  },
+  "jinvaultJsonEditor": {
+    "message": "JSON 快速编辑"
+  },
+  "jinvaultJsonEditorHint": {
+    "message": "可将当前条目的完整内容导出或粘贴为 JSON，支持编辑所有字段（包括账号资产自定义字段）。应用 JSON 只会修改当前草稿，确认无误后请点击保存。"
+  },
+  "jinvaultJsonContent": {
+    "message": "条目 JSON"
+  },
+  "jinvaultJsonApply": {
+    "message": "应用 JSON"
+  },
+  "jinvaultJsonChooseFile": {
+    "message": "选择 JSON 文件"
+  },
+  "jinvaultJsonDownload": {
+    "message": "下载 JSON"
+  },
+  "jinvaultJsonCopy": {
+    "message": "复制 JSON"
+  },
+  "jinvaultJsonReset": {
+    "message": "恢复当前内容"
+  },
+  "jinvaultJsonSensitiveWarning": {
+    "message": "JSON 中包含明文密码、OTP、银行卡号、CVV 和自定义字段，请妥善保管并在使用后删除。"
+  },
+  "jinvaultJsonExported": {
+    "message": "JSON 已下载"
+  },
+  "jinvaultJsonCopied": {
+    "message": "JSON 已复制"
+  },
+  "jinvaultJsonCopyError": {
+    "message": "无法复制 JSON，请检查浏览器剪贴板权限。"
+  },
+  "jinvaultJsonReadError": {
+    "message": "无法读取 JSON 文件。"
+  },
+  "jinvaultJsonApplied": {
+    "message": "JSON 已应用到草稿，请检查后点击保存。"
+  },
+  "jinvaultJsonInvalidError": {
+    "message": "JSON 无效或不是支持的条目格式。"
+  },
+  "jinvaultJsonEncryptedError": {
+    "message": "此处不能编辑加密导出文件，请解锁后导出未加密 JSON。"
+  },
+  "jinvaultJsonMultipleItemsError": {
+    "message": "JSON 包含多个条目，请只保留一个条目，或提供当前条目的 ID。"
+  },
+  "jinvaultJsonIdMismatchError": {
+    "message": "JSON 条目 ID 与当前编辑条目不一致。"
+  },
+  "jinvaultJsonInvalidTypeError": {
+    "message": "JSON 条目类型无效。"
+  },
+  "jinvaultJsonTypeMismatchError": {
+    "message": "JSON 条目类型与当前编辑条目不一致。"
+  },
+  "jinvaultJsonObjectError": {
+    "message": "JSON 根节点必须是条目对象或只包含一个条目的导出文件。"
+  },
   "gptAccount": {
     "message": "GPT 账号"
   },
   "claudeAccount": {
     "message": "Claude 账号"
+  },
+  "accountType": {
+    "message": "账号类型"
   },
   "accountStatus": {
     "message": "账号状态"
@@ -668,6 +761,12 @@
   },
   "accountBillingType": {
     "message": "支付类型"
+  },
+  "accountRechargeChannel": {
+    "message": "充值渠道"
+  },
+  "accountRechargeChannelPlaceholder": {
+    "message": "请输入充值渠道"
   },
   "selectBillingType": {
     "message": "请选择支付类型"
@@ -738,6 +837,16 @@
   "ipStatusBanned": {
     "message": "被封"
   },
+  "expiryStatus": {
+    "message": "到期状态"
+  },
+  "ipValidityDays": {
+    "message": "有效期（天）",
+    "description": "IP 资产的有效期，单位为天"
+  },
+  "ipValidityDaysPlaceholder": {
+    "message": "请输入天数"
+  },
   "ipInformation": {
     "message": "IP 信息"
   },
@@ -759,6 +868,15 @@
   "selectEmailCountry": {
     "message": "请选择国家或地区"
   },
+  "emailCountryPlaceholder": {
+    "message": "请输入国家或地区名称"
+  },
+  "emailPurchaseChannel": {
+    "message": "购买渠道"
+  },
+  "emailPurchaseChannelPlaceholder": {
+    "message": "请输入购买渠道"
+  },
   "emailStatus": {
     "message": "邮箱状态"
   },
@@ -767,6 +885,9 @@
   },
   "emailStatusBanned": {
     "message": "封号"
+  },
+  "emailStatusAbnormal": {
+    "message": "异常"
   },
   "emailCountryChina": { "message": "中国" },
   "emailCountryUnitedStates": { "message": "美国" },
@@ -967,6 +1088,9 @@
   },
   "number": {
     "message": "号码"
+  },
+  "serialNumber": {
+    "message": "序号"
   },
   "brand": {
     "message": "品牌"
@@ -6730,6 +6854,30 @@
   "ipAddress": {
     "message": "IP 地址"
   },
+  "ipPort": {
+    "message": "端口"
+  },
+  "ipPortPlaceholder": {
+    "message": "请输入端口"
+  },
+  "ipSupplier": {
+    "message": "供货商"
+  },
+  "ipUsername": {
+    "message": "IP 用户名"
+  },
+  "ipPassword": {
+    "message": "IP 密码"
+  },
+  "ipCountry": {
+    "message": "IP 国家或地区"
+  },
+  "ipCountryPlaceholder": {
+    "message": "请输入 IP 国家或地区名称"
+  },
+  "selectIpCountry": {
+    "message": "请选择 IP 国家或地区"
+  },
   "confirmLogIn": {
     "message": "确认登录"
   },
@@ -11972,6 +12120,15 @@
   },
   "sortByCreatedDate": {
     "message": "按创建日期排序"
+  },
+  "nearestExpirySoonest": {
+    "message": "最近到期优先"
+  },
+  "nearestExpiryLatest": {
+    "message": "最晚到期优先"
+  },
+  "sortByNearestExpiry": {
+    "message": "按最近到期时间排序"
   },
   "searchResultsSummary": {
     "message": "当前展示 $MATCHED$ 条 / 搜索结果共 $TOTAL$ 条",
@@ -17746,5 +17903,26 @@
         "example": "Login"
       }
     }
+  },
+  "emailCodeRequired": {
+    "message": "请输入 6 位邮箱验证码。"
+  },
+  "invalidEmailCode": {
+    "message": "邮箱验证码无效或已过期。"
+  },
+  "emailCodeSentHint": {
+    "message": "请查收邮件并输入 6 位验证码后继续。"
+  },
+  "emailCodeUnlockHint": {
+    "message": "邮箱验证码已填写。请输入主密码以解锁您的加密密码库。"
+  },
+  "loginMethod": {
+    "message": "登录方式"
+  },
+  "loginWithMasterPassword": {
+    "message": "主密码登录"
+  },
+  "loginWithEmailCode": {
+    "message": "邮箱验证码登录"
   }
 }

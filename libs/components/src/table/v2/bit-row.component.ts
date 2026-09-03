@@ -39,14 +39,17 @@ export class BitRowComponent {
 
   /** Virtualized rows are positioned by offset, so they must render at exactly the height the scroll strategy assumed. */
   protected readonly fixedHeight = computed(() =>
-    this.table?.presentation() === "list" ? undefined : this.table?.virtualRowHeight(),
+    this.table?.presentation() === "list" || this.table?.presentation() === "cards"
+      ? undefined
+      : this.table?.virtualRowHeight(),
   );
 
   /**
    * Row chrome. The grid classes lay the cells out in both presentations; the
    * rest is presentation-specific: `table` connects rows with a bottom divider,
-   * `list` renders each row as a standalone `bit-item`-style card (background,
-   * rounded corners, spacing, hover).
+   * `list` renders each row as a standalone `bit-item`-style row and `cards`
+   * renders each row as a stacked card (background, rounded corners, spacing,
+   * hover).
    */
   protected readonly hostClasses = computed(() =>
     [
@@ -55,8 +58,9 @@ export class BitRowComponent {
       // shared group name scopes to each row's own subtree without collisions.
       "tw-group/row",
       "tw-grid",
-      "tw-grid-flow-col",
-      "tw-auto-cols-fr",
+      ...(this.table?.presentation() === "cards"
+        ? ["tw-grid-flow-row", "tw-grid-cols-1", "tw-auto-rows-auto", "tw-min-w-0"]
+        : ["tw-grid-flow-col", "tw-auto-cols-fr"]),
       // A fixed height can't absorb a tall cell, so clip it rather than let it overlap the next row.
       ...(this.fixedHeight() != null ? ["tw-overflow-clip"] : []),
       ...(this.table?.presentation() === "list"
@@ -72,24 +76,47 @@ export class BitRowComponent {
             "tw-border-b-shadow",
             "hover:tw-bg-hover-default",
           ]
-        : [
-            // Omitted when virtualized: a min-height would clamp a `virtualRowHeight`
-            // below it, breaking the offsets the scroll strategy positions rows at.
-            ...(this.fixedHeight() != null ? [] : ["tw-min-h-14"]),
-            "tw-border-0",
-            "tw-border-b",
-            "tw-border-solid",
-            "tw-border-border-base",
-            "hover:tw-bg-bg-brand-softer",
-            // Focus carries the hover fill plus a ring. Inset so it isn't clipped by
-            // the body's scroll container or by a fixed-height row's `overflow-clip`.
-            "has-[:focus-visible]:tw-bg-bg-brand-softer",
-            "has-[:focus-visible]:tw-ring-2",
-            "has-[:focus-visible]:tw-ring-inset",
-            "has-[:focus-visible]:tw-ring-border-focus",
-            // Outranks the hover and focus rules above on specificity.
-            "has-[[data-selection-input]:checked]:tw-bg-bg-brand-soft",
-          ]),
+        : this.table?.presentation() === "cards"
+          ? [
+              "jin-vault-card-row",
+              "tw-relative",
+              "tw-min-h-[20rem]",
+              "tw-overflow-hidden",
+              "tw-rounded-2xl",
+              "tw-border",
+              "tw-border-solid",
+              "tw-border-border-base",
+              "tw-bg-bg-primary",
+              "tw-shadow-[0_8px_30px_rgb(15_23_42_/_0.08)]",
+              "tw-transition",
+              "tw-duration-200",
+              "hover:tw--translate-y-0.5",
+              "hover:tw-border-border-brand",
+              "hover:tw-shadow-[0_12px_32px_rgb(15_23_42_/_0.14)]",
+              "has-[:focus-visible]:tw-ring-2",
+              "has-[:focus-visible]:tw-ring-inset",
+              "has-[:focus-visible]:tw-ring-border-focus",
+              "has-[[data-selection-input]:checked]:tw-border-border-brand",
+              "has-[[data-selection-input]:checked]:tw-bg-bg-brand-softer",
+            ]
+          : [
+              // Omitted when virtualized: a min-height would clamp a `virtualRowHeight`
+              // below it, breaking the offsets the scroll strategy positions rows at.
+              ...(this.fixedHeight() != null ? [] : ["tw-min-h-14"]),
+              "tw-border-0",
+              "tw-border-b",
+              "tw-border-solid",
+              "tw-border-border-base",
+              "hover:tw-bg-bg-brand-softer",
+              // Focus carries the hover fill plus a ring. Inset so it isn't clipped by
+              // the body's scroll container or by a fixed-height row's `overflow-clip`.
+              "has-[:focus-visible]:tw-bg-bg-brand-softer",
+              "has-[:focus-visible]:tw-ring-2",
+              "has-[:focus-visible]:tw-ring-inset",
+              "has-[:focus-visible]:tw-ring-border-focus",
+              // Outranks the hover and focus rules above on specificity.
+              "has-[[data-selection-input]:checked]:tw-bg-bg-brand-soft",
+            ]),
     ].join(" "),
   );
 }

@@ -169,8 +169,8 @@ describe("VaultCipherRowComponent", () => {
     });
   });
 
-  describe("account asset cards", () => {
-    it("renders the IP, ChatGPT, and Claude assets as three cards", () => {
+  describe("compact account asset summaries", () => {
+    it("renders IP, ChatGPT, and Claude as compact summaries", () => {
       const assetCipher = new CipherView();
       assetCipher.id = "asset-cipher-1";
       assetCipher.name = "Asset Login";
@@ -208,18 +208,78 @@ describe("VaultCipherRowComponent", () => {
 
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelectorAll(".jin-vault-ip-card")).toHaveLength(1);
+      expect(fixture.nativeElement.querySelectorAll(".jin-vault-asset-compact-ip")).toHaveLength(1);
+      expect(fixture.nativeElement.querySelectorAll(".jin-vault-asset-compact-gpt")).toHaveLength(
+        1,
+      );
       expect(
-        fixture.nativeElement.querySelectorAll(
-          ".jin-vault-service-summary > .jin-vault-account-card",
-        ),
-      ).toHaveLength(2);
+        fixture.nativeElement.querySelectorAll(".jin-vault-asset-compact-claude"),
+      ).toHaveLength(1);
 
       const text = fixture.nativeElement.textContent as string;
       expect(text).toContain("203.0.113.10");
       expect(text).toContain("accountStatusActive");
       expect(text).toContain("accountStatusUnregistered");
-      expect(text).toContain("accountAssetNoRegistrationInfo");
+      expect(text).toContain("Claude");
+    });
+
+    it("does not render legacy custom-field values in the name column", () => {
+      const cipher = new CipherView();
+      cipher.id = "legacy-fields-cipher";
+      cipher.name = "Legacy account";
+      cipher.type = CipherType.Login;
+      cipher.login = new LoginView();
+      cipher.fields = [
+        { name: "国家", type: 0, value: "Canada" },
+        { name: "账户年份", type: 0, value: "2024" },
+        { name: "备注", type: 0, value: "需要保留的旧字段" },
+      ] as any;
+
+      component.cipher = cipher;
+      component.disabled = false;
+      component.organizations = [];
+      component.collections = [];
+
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector(".jin-vault-custom-fields")).toBeNull();
+      const nameCell = fixture.nativeElement.querySelectorAll("td")[3] as HTMLElement;
+      expect(nameCell.textContent).not.toContain("国家:");
+      expect(nameCell.textContent).not.toContain("Canada");
+      expect(nameCell.textContent).not.toContain("账户年份:");
+      expect(nameCell.textContent).not.toContain("2024");
+      expect(nameCell.textContent).not.toContain("需要保留的旧字段");
+      expect(fixture.nativeElement.querySelector("td.tw-truncate")).toBeNull();
+    });
+
+    it("renders the email status before the login email", () => {
+      const cipher = new CipherView();
+      cipher.id = "email-status-cipher";
+      cipher.name = "Email account";
+      cipher.type = CipherType.Login;
+      cipher.login = new LoginView();
+      cipher.login.username = "owner@example.test";
+      cipher.fields = [
+        {
+          name: "email_asset",
+          type: 0,
+          value: JSON.stringify({ status: "banned" }),
+        },
+      ] as any;
+
+      component.cipher = cipher;
+      component.disabled = false;
+      component.organizations = [];
+      component.collections = [];
+
+      fixture.detectChanges();
+
+      const usernameRow = fixture.nativeElement.querySelector(
+        ".jin-vault-email-status",
+      ) as HTMLElement;
+      expect(usernameRow).toBeTruthy();
+      expect(usernameRow.textContent).toContain("emailStatusBanned");
+      expect(usernameRow.parentElement?.textContent).toContain("owner@example.test");
     });
   });
 

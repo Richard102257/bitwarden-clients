@@ -266,6 +266,17 @@ describe("VaultItemsTableComponent", () => {
     expect(text).toContain("Claude");
   });
 
+  it("renders the configured cards presentation as a responsive card row", () => {
+    fixture.componentRef.setInput("presentation", "cards");
+    fixture.componentRef.setInput("ciphers", [cipherView({ id: "card-1" })]);
+    fixture.detectChanges();
+
+    const table = fixture.nativeElement.querySelector("bit-table-v2");
+    expect(table.getAttribute("data-presentation")).toBe("cards");
+    expect(table.querySelector(".jin-vault-table-card-grid")).not.toBeNull();
+    expect(table.querySelector("bit-row.jin-vault-card-row")).not.toBeNull();
+  });
+
   describe("projected toolbar content", () => {
     /** The projected action, as it lands inside the rendered toolbar. */
     const toolbarAction = (host: ComponentFixture<unknown>) =>
@@ -412,6 +423,101 @@ describe("VaultItemsTableComponent", () => {
         expect(applyFilter(unfiled, { folder: [NO_FOLDER, "folder-1"] })).toBe(true);
         expect(applyFilter(filed, { folder: [NO_FOLDER, "folder-1"] })).toBe(true);
         expect(applyFilter(filedOther, { folder: [NO_FOLDER, "folder-1"] })).toBe(false);
+      });
+    });
+
+    describe("account-asset statuses", () => {
+      const accountAsset = (assets: Record<string, unknown>) =>
+        cipherView({
+          fields: Object.entries(assets).map(([name, value]) => ({
+            name,
+            value: JSON.stringify(value),
+          })) as any,
+        });
+
+      it("filters by the structured IP status", () => {
+        const normal = accountAsset({ ip: { address: "192.168.0.1", status: "normal" } });
+        const banned = accountAsset({ ip: { address: "192.168.0.2", status: "banned" } });
+
+        expect(applyFilter(normal, { ipStatus: "ipStatusNormal" })).toBe(true);
+        expect(applyFilter(normal, { ipStatus: "ipStatusBanned" })).toBe(false);
+        expect(applyFilter(banned, { ipStatus: "ipStatusBanned" })).toBe(true);
+        expect(applyFilter(normal, {})).toBe(true);
+      });
+
+      it("filters ChatGPT and Claude independently", () => {
+        const cipher = accountAsset({
+          gpt: { status: 3 },
+          claude: { status: 1 },
+        });
+
+        expect(applyFilter(cipher, { gptStatus: "accountStatusActive" })).toBe(true);
+        expect(applyFilter(cipher, { gptStatus: "accountStatusRegistered" })).toBe(false);
+        expect(applyFilter(cipher, { claudeStatus: "accountStatusRegistered" })).toBe(true);
+        expect(applyFilter(cipher, { claudeStatus: "accountStatusActive" })).toBe(false);
+      });
+
+      it("filters the selected account type with the combined status control", () => {
+        const cipher = accountAsset({
+          gpt: { status: 3 },
+          claude: { status: 1 },
+        });
+
+        expect(
+          applyFilter(cipher, {
+            accountType: "gpt",
+            accountStatus: "accountStatusActive",
+          }),
+        ).toBe(true);
+        expect(
+          applyFilter(cipher, {
+            accountType: "gpt",
+            accountStatus: "accountStatusRegistered",
+          }),
+        ).toBe(false);
+        expect(
+          applyFilter(cipher, {
+            accountType: "claude",
+            accountStatus: "accountStatusRegistered",
+          }),
+        ).toBe(true);
+        expect(
+          applyFilter(cipher, {
+            accountType: "all",
+            accountStatus: "accountStatusActive",
+          }),
+        ).toBe(true);
+        expect(applyFilter(cipher, { accountType: "gpt", accountStatus: "all" })).toBe(true);
+      });
+
+      it("composes multiple status conditions with AND semantics", () => {
+        const matching = accountAsset({
+          ip: { status: "normal" },
+          gpt: { status: 3 },
+          claude: { status: 0 },
+        });
+        const nonMatching = accountAsset({
+          ip: { status: "normal" },
+          gpt: { status: 1 },
+          claude: { status: 0 },
+        });
+
+        const filters = {
+          ipStatus: "ipStatusNormal",
+          gptStatus: "accountStatusActive",
+          claudeStatus: "accountStatusUnregistered",
+        };
+        expect(applyFilter(matching, filters)).toBe(true);
+        expect(applyFilter(nonMatching, filters)).toBe(false);
+      });
+
+      it("treats a missing service field as unregistered only for asset items", () => {
+        const ipOnly = accountAsset({ ip: { status: "normal" } });
+        const ordinary = cipherView();
+
+        expect(applyFilter(ipOnly, { gptStatus: "accountStatusUnregistered" })).toBe(true);
+        expect(applyFilter(ipOnly, { claudeStatus: "accountStatusRegistered" })).toBe(false);
+        expect(applyFilter(ordinary, { gptStatus: "accountStatusUnregistered" })).toBe(false);
       });
     });
 
@@ -1268,6 +1374,41 @@ describe("VaultItemsTableComponent", () => {
       fixture.detectChanges();
 
       expect(sortedNames()).toEqual(["Old", "Middle", "New"]);
+    });
+
+    it("orders rows by the nearest IP, ChatGPT, or Claude expiry", () => {
+      const asset = (name: string, expiresAt: string) => ({
+        name,
+        value: JSON.stringify({ expiresAt }),
+      });
+
+      fixture.componentRef.setInput("ciphers", [
+        cipherView({
+          id: "ip",
+          name: "IP soon",
+          fields: [asset("ip", "2026-09-05 12:00")] as any,
+        }),
+        cipherView({
+          id: "claude",
+          name: "Claude soonest",
+          fields: [asset("claude", "2026-09-04 12:00")] as any,
+        }),
+        cipherView({
+          id: "gpt",
+          name: "GPT later",
+          fields: [asset("gpt", "2026-12-31 12:00")] as any,
+        }),
+        cipherView({ id: "none", name: "No expiry" }),
+      ]);
+      fixture.detectChanges();
+
+      component["toggleNearestExpirySort"]();
+      fixture.detectChanges();
+      expect(sortedNames()).toEqual(["Claude soonest", "IP soon", "GPT later", "No expiry"]);
+
+      component["toggleNearestExpirySort"]();
+      fixture.detectChanges();
+      expect(sortedNames()).toEqual(["GPT later", "IP soon", "Claude soonest", "No expiry"]);
     });
 
     /** Two rows in the same folder plus one unfiled — enough to see both the tie and the sentinel. */

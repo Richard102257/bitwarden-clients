@@ -246,7 +246,13 @@ const safeProviders: SafeProvider[] = [
     provide: DEFAULT_VAULT_TIMEOUT,
     deps: [PlatformUtilsService],
     useFactory: (platformUtilsService: PlatformUtilsService): VaultTimeout =>
-      platformUtilsService.isDev() ? VaultTimeoutStringType.Never : 15,
+      // Self-hosted deployments keep the vault unlocked while the web app is active by default.
+      // The setting is still user-configurable, and hosted Bitwarden retains its 15-minute
+      // default. Never-lock stores an auto-unlock key through the platform storage policy, so
+      // this is intentionally limited to the self-hosted build (and development builds).
+      platformUtilsService.isDev() || platformUtilsService.isSelfHost()
+        ? VaultTimeoutStringType.Never
+        : 15,
   }),
   safeProvider({
     provide: APP_INITIALIZER as SafeInjectionToken<() => void>,

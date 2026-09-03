@@ -6,7 +6,11 @@ import {
 
 import {
   ACCOUNT_ASSET_IP_STATUS_I18N_KEYS,
+  ACCOUNT_ASSET_EMAIL_STATUS_I18N_KEYS,
+  AccountAssetEmailData,
+  emptyAccountAssetEmail,
   isAccountAssetField,
+  normalizeAccountAssetEmailStatus,
   normalizeAccountAssetIpStatus,
   parseAccountAssetValue,
   AccountAssetIpData,
@@ -41,12 +45,17 @@ export type VaultItemListServiceDetails = {
 export type VaultItemListAccountAssets = {
   ip: {
     address?: string;
+    port?: string;
+    supplier?: string;
     statusKey?: string;
     purchasedAt?: string;
     expiry: VaultItemExpiry;
   };
   gpt: VaultItemListServiceDetails;
   claude: VaultItemListServiceDetails;
+  email: {
+    statusKey?: string;
+  };
 };
 
 export type VaultItemListDetails = {
@@ -154,18 +163,31 @@ function parseAccountAssets(
   );
 
   const rawIp = values.get("ip");
+  const rawEmail = values.get("email_asset");
   const hasIpField = Boolean(clean(rawIp));
+  const hasEmailField = Boolean(clean(rawEmail));
   const ip = parseAccountAssetValue<AccountAssetIpData>(rawIp, {
     address: "",
+    port: "",
+    supplier: "",
+    username: "",
+    password: "",
+    country: "",
     status: "normal",
     purchasedAt: "",
+    validityDays: "",
     expiresAt: "",
   });
+  const ipSupplier = clean(ip.supplier);
   const ipPurchasedAt = parseAssetDate(ip.purchasedAt);
+  const email = parseAccountAssetValue<AccountAssetEmailData>(rawEmail, emptyAccountAssetEmail());
+  const emailStatus = normalizeAccountAssetEmailStatus(email.status);
 
   return {
     ip: {
       address: clean(ip.address),
+      ...(clean(ip.port) ? { port: clean(ip.port) } : {}),
+      ...(ipSupplier ? { supplier: ipSupplier } : {}),
       ...(hasIpField
         ? { statusKey: ACCOUNT_ASSET_IP_STATUS_I18N_KEYS[normalizeAccountAssetIpStatus(ip.status)] }
         : {}),
@@ -174,6 +196,11 @@ function parseAccountAssets(
     },
     gpt: parseService(values.get("gpt"), now),
     claude: parseService(values.get("claude"), now),
+    email: hasEmailField
+      ? {
+          statusKey: ACCOUNT_ASSET_EMAIL_STATUS_I18N_KEYS[emailStatus],
+        }
+      : {},
   };
 }
 
@@ -183,6 +210,8 @@ function parseService(value?: string, now = Date.now()): VaultItemListServiceDet
     registeredAt: "",
     plan: "",
     billingType: "",
+    rechargeChannel: "",
+    cardholderName: "",
     cardNumber: "",
     cardExpiry: "",
     cardCvv: "",

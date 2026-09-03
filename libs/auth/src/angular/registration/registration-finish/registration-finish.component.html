@@ -26,6 +26,42 @@
     }
   }
   @case (RegistrationFinishViewState.PasswordForm) {
+    <div class="tw-mb-4">
+      <bit-form-field>
+        <bit-label>{{ "verificationCode" | i18n }}</bit-label>
+        <input
+          id="registrationEmailCode"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="6"
+          bitInput
+          appInputVerbatim
+          [value]="emailCode"
+          (input)="emailCode = $any($event.target).value"
+          data-testid="registration-email-code-input"
+        />
+        <button
+          type="button"
+          bitButton
+          bitSuffix
+          buttonType="secondary"
+          class="!tw-mr-1 !tw-whitespace-nowrap"
+          [disabled]="emailCodeSending || emailCodeRetryAfter > 0"
+          (click)="sendRegistrationEmailCode()"
+          [attr.aria-label]="'sendVerificationCode' | i18n"
+        >
+          @if (emailCodeRetryAfter > 0) {
+            {{ emailCodeRetryAfter }}s
+          } @else {
+            {{ emailCodeSent ? ("resendCode" | i18n) : ("sendCode" | i18n) }}
+          }
+        </button>
+        @if (emailCodeSent) {
+          <bit-hint>{{ "emailCodeSentHint" | i18n }}</bit-hint>
+        }
+      </bit-form-field>
+    </div>
     <auth-input-password
       [email]="email"
       [flow]="inputPasswordFlow"

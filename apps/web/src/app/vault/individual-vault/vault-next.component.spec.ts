@@ -473,14 +473,9 @@ describe("VaultNextComponent", () => {
       expect(rowIds()).toEqual(["trashed-personal", "trashed-in-org"]);
     });
 
-    it("keeps the banners and onboarding on the account's active items across every vault", () => {
+    it("keeps the banners scoped to the account's organizations across every vault", () => {
       scopeTo(MY_VAULT_ROUTE);
 
-      expect(
-        component()
-          .activeCiphers()
-          .map((cipher: CipherView) => cipher.id),
-      ).toEqual(["personal", "in-org", "in-other-org"]);
       expect(component().organizations()).toEqual([organization, otherOrganization]);
     });
 

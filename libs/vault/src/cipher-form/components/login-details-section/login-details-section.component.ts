@@ -158,8 +158,6 @@ export class LoginDetailsSectionComponent implements OnInit {
 
           return cipher;
         });
-
-        this.updateGeneratedItemName(value.username);
       });
   }
 
@@ -180,6 +178,11 @@ export class LoginDetailsSectionComponent implements OnInit {
     } else {
       this.initNewCipher();
     }
+
+    // Generate the default project name once for a new login. It intentionally stays as
+    // "邮箱号-YYYY年MM月DD日" while the username is filled in, so entering or changing a login
+    // email never rewrites the project name after creation.
+    this.initializeGeneratedItemName();
 
     if (this.cipherFormContainer.config.mode === "partial-edit") {
       this.loginDetailsForm.disable();
@@ -236,7 +239,7 @@ export class LoginDetailsSectionComponent implements OnInit {
     }
   }
 
-  private updateGeneratedItemName(username: string | null | undefined) {
+  private initializeGeneratedItemName() {
     if (!this.generateItemName) {
       return;
     }
@@ -257,8 +260,7 @@ export class LoginDetailsSectionComponent implements OnInit {
       2,
       "0",
     )}月${String(creationDate.getDate()).padStart(2, "0")}日`;
-    const email = username?.trim();
-    const generatedName = `${email || "邮箱号"}-${date}`;
+    const generatedName = `邮箱号-${date}`;
 
     this.cipherFormContainer.setItemName(generatedName);
     this.generatedItemName = generatedName;

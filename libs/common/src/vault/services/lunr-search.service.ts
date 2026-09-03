@@ -10,7 +10,6 @@ import { LogService } from "../../platform/abstractions/log.service";
 import { uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
 import { OrganizationId } from "../../types/guid";
 import { CipherType } from "../enums/cipher-type";
-import { FieldType } from "../enums/field-type.enum";
 import { CipherViewLike, CipherViewLikeUtils } from "../utils/cipher-view-like-utils";
 
 import { normalizeSearchQuery } from "./search.service";
@@ -215,6 +214,20 @@ async function buildCipherIndex(ciphers: CipherViewLike[]): Promise<lunr.Index> 
       return login?.username ?? "";
     },
   });
+  builder.field("login.password", {
+    extractor: (doc: object) => {
+      const login = CipherViewLikeUtils.getLogin(doc as CipherViewLike) as {
+        password?: string;
+      } | null;
+      return login?.password ?? "";
+    },
+  });
+  builder.field("login.totp", {
+    extractor: (doc: object) => {
+      const login = CipherViewLikeUtils.getLogin(doc as CipherViewLike) as { totp?: string } | null;
+      return login?.totp ?? "";
+    },
+  });
   builder.field("login.uris", {
     boost: 2,
     extractor: (doc: object) => uriExtractor(doc as CipherViewLike),
@@ -253,10 +266,7 @@ function fieldExtractor(c: CipherViewLike, joined: boolean): string[] | string {
     // For CipherListView, value is only populated for Text fields
     // For CipherView, we check the type explicitly
     if (f.value != null) {
-      const fieldType = (f as { type?: FieldType }).type;
-      if (fieldType === undefined || fieldType === FieldType.Text) {
-        fieldStrings.push(f.value);
-      }
+      fieldStrings.push(f.value);
     }
   });
   fieldStrings = fieldStrings.filter((f) => f.trim() !== "");
@@ -317,6 +327,7 @@ function uriExtractor(c: CipherViewLike): string[] {
 
     // Add processed URI (strip protocol and query params for non-regex matches)
     let uri = u.uri;
+    uris.push(uri);
     if (u.match !== UriMatchStrategy.RegularExpression) {
       const protocolIndex = uri.indexOf("://");
       if (protocolIndex > -1) {

@@ -277,7 +277,7 @@ describe("LoginDetailsSectionComponent", () => {
       getInitialCipherView.mockReturnValue(null);
     });
 
-    it("generates an item name from the login email and creation date", async () => {
+    it("generates a fixed placeholder item name from the creation date", async () => {
       cipherFormContainer.getCreationDate.mockReturnValue(new Date(2024, 0, 2));
       let itemName = "";
       cipherFormContainer.getItemName.mockImplementation(() => itemName);
@@ -288,9 +288,7 @@ describe("LoginDetailsSectionComponent", () => {
 
       component.loginDetailsForm.controls.username.setValue("alice@example.com");
 
-      expect(cipherFormContainer.setItemName).toHaveBeenCalledWith(
-        "alice@example.com-2024年01月02日",
-      );
+      expect(cipherFormContainer.setItemName).toHaveBeenCalledWith("邮箱号-2024年01月02日");
     });
 
     it("initializes a new login name before the email is entered", async () => {
@@ -300,7 +298,7 @@ describe("LoginDetailsSectionComponent", () => {
       expect(cipherFormContainer.setItemName).toHaveBeenCalledWith("邮箱号-2024年01月02日");
     });
 
-    it("does not overwrite a name that the user changed", async () => {
+    it("does not change the generated name when the username changes", async () => {
       cipherFormContainer.getCreationDate.mockReturnValue(undefined);
       let itemName = "";
       cipherFormContainer.getItemName.mockImplementation(() => itemName);
@@ -311,7 +309,7 @@ describe("LoginDetailsSectionComponent", () => {
       await component.ngOnInit();
       component.loginDetailsForm.controls.username.setValue("alice@example.com");
       expect(itemName).toBe(
-        "alice@example.com-" +
+        "邮箱号-" +
           new Date().getFullYear() +
           "年" +
           String(new Date().getMonth() + 1).padStart(2, "0") +
@@ -323,7 +321,7 @@ describe("LoginDetailsSectionComponent", () => {
       itemName = "我手动设置的名称";
       component.loginDetailsForm.controls.username.setValue("alice2@example.com");
 
-      expect(cipherFormContainer.setItemName).toHaveBeenCalledTimes(2);
+      expect(cipherFormContainer.setItemName).toHaveBeenCalledTimes(1);
       expect(itemName).toBe("我手动设置的名称");
     });
 

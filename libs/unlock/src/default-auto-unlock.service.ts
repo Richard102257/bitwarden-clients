@@ -70,6 +70,13 @@ export class DefaultAutoUnlockService implements AutoUnlockService {
       return true;
     }
 
+    // Self-hosted web deployments opt out of the inactivity lock screen. Keep the validated user
+    // key available to the platform's auto-unlock path even when an existing account still has a
+    // legacy timeout value in local state. Hosted Bitwarden clients keep the normal behavior.
+    if (this.platformUtilsService.isSelfHost()) {
+      return true;
+    }
+
     const vaultTimeout = await firstValueFrom(
       this.stateProvider
         .getUserState$(VAULT_TIMEOUT, userId)

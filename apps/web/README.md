@@ -21,3 +21,18 @@
 ## Documentation
 
 Please refer to the [Web vault section](https://contributing.bitwarden.com/getting-started/clients/web-vault/) of the [Contributing Documentation](https://contributing.bitwarden.com/) for build instructions, recommended tooling, code style tips, and lots of other great information to get you started.
+
+## JinVault self-hosted frontend deployment
+
+From the repository root on macOS, the following script builds the self-hosted
+frontend, commits and pushes the frontend changes on `master`, and deploys the
+static files to the Linux VP server through the `yiqifa` jump host:
+
+```bash
+scripts/deploy-jinvault-frontend.sh "feat(web): update frontend"
+```
+
+The script deploys only `/opt/jinvault/web-vault`; it does not compile, replace,
+or restart the backend and never reads database, admin-token, or SMTP
+credentials. See `scripts/deploy-jinvault-frontend.sh --help` for connection
+and path overrides.

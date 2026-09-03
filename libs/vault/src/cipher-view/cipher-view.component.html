@@ -63,8 +63,17 @@
 
   <!-- AUTOFILL OPTIONS -->
   @if (hasAutofill()) {
-    <app-autofill-options-view [loginUris]="cipher()!.login.uris" [cipherId]="cipher()!.id">
+    <app-autofill-options-view
+      [loginUris]="cipher()!.login.uris"
+      [autofillOnPageLoad]="cipher()!.login.autofillOnPageLoad"
+      [cipherId]="cipher()!.id"
+    >
     </app-autofill-options-view>
+  }
+
+  <!-- JINVAULT ACCOUNT ASSETS -->
+  @if (cipher()!.type === cipherType.Login) {
+    <app-account-assets-view [cipher]="cipher()!" />
   }
 
   <!-- CARD DETAILS -->

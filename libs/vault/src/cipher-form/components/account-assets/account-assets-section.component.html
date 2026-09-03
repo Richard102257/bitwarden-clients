@@ -1,43 +1,58 @@
-<section [formGroup]="accountAssetsForm" class="tw-mb-5 bit-compact:tw-mb-4">
-  <bit-section-header>
-    <h2 bitTypography="h6">{{ "accountAssets" | i18n }}</h2>
-  </bit-section-header>
-
-  <p class="tw-mb-4 tw-text-sm tw-text-muted">
-    {{ "accountAssetsHint" | i18n }}
-  </p>
+<section
+  [formGroup]="accountAssetsForm"
+  class="jin-vault-assets-section tw-mb-5 bit-compact:tw-mb-4"
+>
+  <div class="jin-vault-assets-header tw-mb-4">
+    <div class="tw-flex tw-min-w-0 tw-items-start tw-gap-3">
+      <span class="jin-vault-assets-header-mark" aria-hidden="true">
+        <bit-icon name="bwi-id-card" />
+      </span>
+      <div class="tw-min-w-0">
+        <p class="tw-m-0 tw-text-[0.6875rem] tw-font-bold tw-uppercase tw-tracking-[0.14em]">
+          JINVAULT
+        </p>
+        <h2 bitTypography="h5" class="tw-mb-1 tw-mt-0">{{ "accountAssets" | i18n }}</h2>
+        <p class="tw-m-0 tw-max-w-3xl tw-text-sm tw-text-muted">
+          {{ "accountAssetsHint" | i18n }}
+        </p>
+      </div>
+    </div>
+    <span class="jin-vault-assets-secure-badge">
+      <bit-icon name="bwi-lock-filled" aria-hidden="true" />
+      {{ "accountAssetsProtected" | i18n }}
+    </span>
+  </div>
 
   <div class="tw-grid tw-gap-4 md:tw-grid-cols-2">
-    <bit-card formGroupName="gpt" class="tw-min-w-0">
-      <div class="tw-mb-4 tw-flex tw-items-center tw-justify-between tw-gap-3">
-        <h3 bitTypography="h5" class="tw-m-0">{{ "gptAccount" | i18n }}</h3>
-        <span
-          class="tw-rounded-full tw-bg-primary-100 tw-px-3 tw-py-1 tw-text-xs tw-font-semibold tw-text-primary-700"
-        >
-          GPT
-        </span>
+    <bit-card
+      formGroupName="gpt"
+      class="jin-vault-asset-panel jin-vault-asset-panel-gpt tw-min-w-0"
+    >
+      <div class="jin-vault-asset-panel-header tw-mb-4">
+        <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+          <span class="jin-vault-asset-panel-mark" aria-hidden="true">AI</span>
+          <h3 bitTypography="h5" class="tw-m-0">{{ "gptAccount" | i18n }}</h3>
+        </div>
+        <span class="jin-vault-asset-badge"> GPT </span>
       </div>
 
-      <bit-form-field>
-        <bit-label>{{ "accountStatus" | i18n }}</bit-label>
-        <bit-select formControlName="status" data-testid="gpt-status">
-          <bit-option [value]="null" [label]="'selectAccountStatus' | i18n"></bit-option>
-          @for (option of statusOptions; track option.value) {
-            <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
-          }
-        </bit-select>
-      </bit-form-field>
+      <div class="tw-grid tw-gap-x-4 sm:tw-grid-cols-2">
+        <bit-form-field>
+          <bit-label>{{ "accountStatus" | i18n }}</bit-label>
+          <bit-select formControlName="status" data-testid="gpt-status">
+            <bit-option [value]="null" [label]="'selectAccountStatus' | i18n"></bit-option>
+            @for (option of statusOptions; track option.value) {
+              <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
+            }
+          </bit-select>
+        </bit-form-field>
 
-      <bit-form-field>
-        <bit-label>{{ "accountRegisteredAt" | i18n }}</bit-label>
-        <input
-          bitInput
+        <vault-account-asset-date-time-picker
+          labelKey="accountRegisteredAt"
+          testId="gpt-registered-at"
           formControlName="registeredAt"
-          type="datetime-local"
-          step="1"
-          data-testid="gpt-registered-at"
         />
-      </bit-form-field>
+      </div>
 
       @if (isPaymentDetailsVisible("gpt")) {
         <div class="tw-grid tw-gap-4 sm:tw-grid-cols-2">
@@ -59,6 +74,17 @@
                 <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
               }
             </bit-select>
+          </bit-form-field>
+
+          <bit-form-field class="sm:tw-col-span-2">
+            <bit-label>{{ "accountRechargeChannel" | i18n }}</bit-label>
+            <input
+              bitInput
+              formControlName="rechargeChannel"
+              autocomplete="off"
+              [placeholder]="'accountRechargeChannelPlaceholder' | i18n"
+              data-testid="gpt-recharge-channel"
+            />
           </bit-form-field>
         </div>
 
@@ -117,6 +143,19 @@
               </bit-form-field>
             </div>
 
+            <div class="tw-mt-3">
+              <bit-form-field disableMargin>
+                <bit-label>{{ "cardholderName" | i18n }}</bit-label>
+                <input
+                  bitInput
+                  formControlName="cardholderName"
+                  maxlength="100"
+                  autocomplete="off"
+                  data-testid="gpt-cardholder-name"
+                />
+              </bit-form-field>
+            </div>
+
             <div class="tw-mt-3 tw-grid tw-grid-cols-2 tw-gap-3">
               <bit-form-field disableMargin>
                 <bit-label>{{ "cardExpiry" | i18n }}</bit-label>
@@ -149,49 +188,43 @@
         </div>
         <p class="tw-mb-4 tw-text-xs tw-text-muted">{{ "cardEditorHint" | i18n }}</p>
 
-        <bit-form-field>
-          <bit-label>{{ "accountExpiresAt" | i18n }}</bit-label>
-          <input
-            bitInput
-            formControlName="expiresAt"
-            type="datetime-local"
-            step="1"
-            data-testid="gpt-expires-at"
-          />
-        </bit-form-field>
+        <vault-account-asset-date-time-picker
+          labelKey="accountExpiresAt"
+          testId="gpt-expires-at"
+          formControlName="expiresAt"
+        />
       }
     </bit-card>
 
-    <bit-card formGroupName="claude" class="tw-min-w-0">
-      <div class="tw-mb-4 tw-flex tw-items-center tw-justify-between tw-gap-3">
-        <h3 bitTypography="h5" class="tw-m-0">{{ "claudeAccount" | i18n }}</h3>
-        <span
-          class="jin-vault-claude-badge tw-rounded-full tw-px-3 tw-py-1 tw-text-xs tw-font-semibold"
-        >
-          Claude
-        </span>
+    <bit-card
+      formGroupName="claude"
+      class="jin-vault-asset-panel jin-vault-asset-panel-claude tw-min-w-0"
+    >
+      <div class="jin-vault-asset-panel-header tw-mb-4">
+        <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+          <span class="jin-vault-asset-panel-mark" aria-hidden="true">AI</span>
+          <h3 bitTypography="h5" class="tw-m-0">{{ "claudeAccount" | i18n }}</h3>
+        </div>
+        <span class="jin-vault-asset-badge"> Claude </span>
       </div>
 
-      <bit-form-field>
-        <bit-label>{{ "accountStatus" | i18n }}</bit-label>
-        <bit-select formControlName="status" data-testid="claude-status">
-          <bit-option [value]="null" [label]="'selectAccountStatus' | i18n"></bit-option>
-          @for (option of statusOptions; track option.value) {
-            <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
-          }
-        </bit-select>
-      </bit-form-field>
+      <div class="tw-grid tw-gap-x-4 sm:tw-grid-cols-2">
+        <bit-form-field>
+          <bit-label>{{ "accountStatus" | i18n }}</bit-label>
+          <bit-select formControlName="status" data-testid="claude-status">
+            <bit-option [value]="null" [label]="'selectAccountStatus' | i18n"></bit-option>
+            @for (option of statusOptions; track option.value) {
+              <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
+            }
+          </bit-select>
+        </bit-form-field>
 
-      <bit-form-field>
-        <bit-label>{{ "accountRegisteredAt" | i18n }}</bit-label>
-        <input
-          bitInput
+        <vault-account-asset-date-time-picker
+          labelKey="accountRegisteredAt"
+          testId="claude-registered-at"
           formControlName="registeredAt"
-          type="datetime-local"
-          step="1"
-          data-testid="claude-registered-at"
         />
-      </bit-form-field>
+      </div>
 
       @if (isPaymentDetailsVisible("claude")) {
         <div class="tw-grid tw-gap-4 sm:tw-grid-cols-2">
@@ -213,6 +246,17 @@
                 <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
               }
             </bit-select>
+          </bit-form-field>
+
+          <bit-form-field class="sm:tw-col-span-2">
+            <bit-label>{{ "accountRechargeChannel" | i18n }}</bit-label>
+            <input
+              bitInput
+              formControlName="rechargeChannel"
+              autocomplete="off"
+              [placeholder]="'accountRechargeChannelPlaceholder' | i18n"
+              data-testid="claude-recharge-channel"
+            />
           </bit-form-field>
         </div>
 
@@ -271,6 +315,19 @@
               </bit-form-field>
             </div>
 
+            <div class="tw-mt-3">
+              <bit-form-field disableMargin>
+                <bit-label>{{ "cardholderName" | i18n }}</bit-label>
+                <input
+                  bitInput
+                  formControlName="cardholderName"
+                  maxlength="100"
+                  autocomplete="off"
+                  data-testid="claude-cardholder-name"
+                />
+              </bit-form-field>
+            </div>
+
             <div class="tw-mt-3 tw-grid tw-grid-cols-2 tw-gap-3">
               <bit-form-field disableMargin>
                 <bit-label>{{ "cardExpiry" | i18n }}</bit-label>
@@ -303,106 +360,216 @@
         </div>
         <p class="tw-mb-4 tw-text-xs tw-text-muted">{{ "cardEditorHint" | i18n }}</p>
 
-        <bit-form-field>
-          <bit-label>{{ "accountExpiresAt" | i18n }}</bit-label>
-          <input
-            bitInput
-            formControlName="expiresAt"
-            type="datetime-local"
-            step="1"
-            data-testid="claude-expires-at"
-          />
-        </bit-form-field>
+        <vault-account-asset-date-time-picker
+          labelKey="accountExpiresAt"
+          testId="claude-expires-at"
+          formControlName="expiresAt"
+        />
       }
     </bit-card>
   </div>
 
-  <bit-card class="tw-mt-4">
-    <div class="tw-mb-4">
-      <h3 bitTypography="h5" class="tw-m-0">{{ "ipAddress" | i18n }}</h3>
-    </div>
-    <div formGroupName="ip" class="tw-grid tw-gap-4 md:tw-grid-cols-2 xl:tw-grid-cols-4">
-      <bit-form-field>
-        <bit-label>{{ "ipAddress" | i18n }}</bit-label>
-        <input bitInput formControlName="address" inputmode="url" data-testid="ip-address" />
-      </bit-form-field>
-      <bit-form-field>
-        <bit-label>{{ "ipStatus" | i18n }}</bit-label>
-        <bit-select formControlName="status" data-testid="ip-status">
-          @for (option of ipStatusOptions; track option.value) {
-            <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
-          }
-        </bit-select>
-      </bit-form-field>
-      <bit-form-field>
-        <bit-label>{{ "ipPurchasedAt" | i18n }}</bit-label>
-        <input
-          bitInput
+  <div class="tw-mt-4 tw-grid tw-gap-4 xl:tw-grid-cols-2">
+    <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-ip tw-min-w-0">
+      <div class="jin-vault-asset-panel-header tw-mb-4">
+        <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+          <span class="jin-vault-asset-panel-mark" aria-hidden="true">
+            <bit-icon name="bwi-globe" />
+          </span>
+          <h3 bitTypography="h5" class="tw-m-0">{{ "ipInformation" | i18n }}</h3>
+        </div>
+        <span class="jin-vault-asset-badge">IP</span>
+      </div>
+      <div formGroupName="ip" class="tw-grid tw-gap-x-4 sm:tw-grid-cols-2">
+        <bit-form-field>
+          <bit-label>{{ "ipAddress" | i18n }}</bit-label>
+          <input
+            bitInput
+            formControlName="address"
+            inputmode="url"
+            data-testid="ip-address"
+            (paste)="onIpAddressPaste($event)"
+          />
+        </bit-form-field>
+        <bit-form-field>
+          <bit-label>{{ "ipPort" | i18n }}</bit-label>
+          <input
+            bitInput
+            formControlName="port"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="5"
+            autocomplete="off"
+            [placeholder]="'ipPortPlaceholder' | i18n"
+            data-testid="ip-port"
+          />
+        </bit-form-field>
+        <bit-form-field>
+          <bit-label>{{ "ipSupplier" | i18n }}</bit-label>
+          <input
+            bitInput
+            formControlName="supplier"
+            autocomplete="organization"
+            data-testid="ip-supplier"
+          />
+        </bit-form-field>
+        <bit-form-field>
+          <bit-label>{{ "ipUsername" | i18n }}</bit-label>
+          <input
+            bitInput
+            formControlName="username"
+            autocomplete="username"
+            data-testid="ip-username"
+          />
+        </bit-form-field>
+        <bit-form-field>
+          <bit-label>{{ "ipPassword" | i18n }}</bit-label>
+          <input
+            bitInput
+            formControlName="password"
+            type="password"
+            autocomplete="new-password"
+            data-testid="ip-password"
+          />
+        </bit-form-field>
+        <bit-form-field>
+          <bit-label>{{ "ipCountry" | i18n }}</bit-label>
+          <input
+            bitInput
+            formControlName="country"
+            autocomplete="country-name"
+            [placeholder]="'ipCountryPlaceholder' | i18n"
+            data-testid="ip-country"
+          />
+        </bit-form-field>
+        <bit-form-field class="sm:tw-col-span-2">
+          <bit-label>{{ "ipStatus" | i18n }}</bit-label>
+          <bit-select formControlName="status" data-testid="ip-status">
+            @for (option of ipStatusOptions; track option.value) {
+              <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
+            }
+          </bit-select>
+        </bit-form-field>
+        <bit-form-field>
+          <bit-label>{{ "ipValidityDays" | i18n }}</bit-label>
+          <input
+            bitInput
+            formControlName="validityDays"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            maxlength="6"
+            autocomplete="off"
+            [placeholder]="'ipValidityDaysPlaceholder' | i18n"
+            data-testid="ip-validity-days"
+          />
+        </bit-form-field>
+        <vault-account-asset-date-time-picker
+          labelKey="ipPurchasedAt"
+          testId="ip-purchased-at"
           formControlName="purchasedAt"
-          type="datetime-local"
-          step="1"
-          data-testid="ip-purchased-at"
         />
-      </bit-form-field>
-      <bit-form-field>
-        <bit-label>{{ "ipExpiresAt" | i18n }}</bit-label>
-        <input
-          bitInput
+        <vault-account-asset-date-time-picker
+          labelKey="ipExpiresAt"
+          testId="ip-expires-at"
           formControlName="expiresAt"
-          type="datetime-local"
-          step="1"
-          data-testid="ip-expires-at"
         />
-      </bit-form-field>
+      </div>
+    </bit-card>
+
+    <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-email tw-min-w-0">
+      <div class="jin-vault-asset-panel-header tw-mb-4">
+        <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+          <span class="jin-vault-asset-panel-mark" aria-hidden="true">
+            <bit-icon name="bwi-envelope" />
+          </span>
+          <h3 bitTypography="h5" class="tw-m-0">{{ "emailAsset" | i18n }}</h3>
+        </div>
+        <span class="jin-vault-asset-badge">EMAIL</span>
+      </div>
+
+      <div formGroupName="email" class="tw-grid tw-gap-x-4 sm:tw-grid-cols-2">
+        <bit-form-field>
+          <bit-label>{{ "emailYear" | i18n }}</bit-label>
+          <bit-select formControlName="year" data-testid="email-year">
+            <bit-option [value]="''" [label]="'selectEmailYear' | i18n"></bit-option>
+            @for (year of emailYearOptions; track year) {
+              <bit-option [value]="year" [label]="year"></bit-option>
+            }
+          </bit-select>
+        </bit-form-field>
+
+        <bit-form-field>
+          <bit-label>{{ "emailCountry" | i18n }}</bit-label>
+          <input
+            bitInput
+            formControlName="country"
+            autocomplete="country-name"
+            [placeholder]="'emailCountryPlaceholder' | i18n"
+            data-testid="email-country"
+          />
+        </bit-form-field>
+
+        <bit-form-field>
+          <bit-label>{{ "emailPurchaseChannel" | i18n }}</bit-label>
+          <input
+            bitInput
+            formControlName="purchaseChannel"
+            autocomplete="off"
+            [placeholder]="'emailPurchaseChannelPlaceholder' | i18n"
+            data-testid="email-purchase-channel"
+          />
+        </bit-form-field>
+
+        <bit-form-field class="sm:tw-col-span-2">
+          <bit-label>{{ "emailStatus" | i18n }}</bit-label>
+          <bit-select formControlName="status" data-testid="email-status">
+            @for (option of emailStatusOptions; track option.value) {
+              <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
+            }
+          </bit-select>
+        </bit-form-field>
+      </div>
+    </bit-card>
+  </div>
+
+  <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-notes tw-mt-4">
+    <div class="jin-vault-asset-panel-header tw-mb-4">
+      <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+        <span class="jin-vault-asset-panel-mark" aria-hidden="true">
+          <bit-icon name="bwi-note" />
+        </span>
+        <h3 bitTypography="h5" class="tw-m-0">{{ "accountAssetNotes" | i18n }}</h3>
+      </div>
     </div>
-  </bit-card>
-
-  <bit-card class="tw-mt-4">
-    <div class="tw-mb-4 tw-flex tw-items-center tw-justify-between tw-gap-3">
-      <h3 bitTypography="h5" class="tw-m-0">{{ "emailAsset" | i18n }}</h3>
-      <span
-        class="tw-rounded-full tw-bg-primary-100 tw-px-3 tw-py-1 tw-text-xs tw-font-semibold tw-text-primary-700"
-      >
-        EMAIL
-      </span>
-    </div>
-
-    <div formGroupName="email" class="tw-grid tw-gap-4 md:tw-grid-cols-3">
-      <bit-form-field>
-        <bit-label>{{ "emailYear" | i18n }}</bit-label>
-        <bit-select formControlName="year" data-testid="email-year">
-          <bit-option [value]="''" [label]="'selectEmailYear' | i18n"></bit-option>
-          @for (year of emailYearOptions; track year) {
-            <bit-option [value]="year" [label]="year"></bit-option>
-          }
-        </bit-select>
-      </bit-form-field>
-
-      <bit-form-field>
-        <bit-label>{{ "emailCountry" | i18n }}</bit-label>
-        <bit-select formControlName="country" data-testid="email-country">
-          <bit-option [value]="''" [label]="'selectEmailCountry' | i18n"></bit-option>
-          @for (option of emailCountryOptions; track option.value) {
-            <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
-          }
-        </bit-select>
-      </bit-form-field>
-
-      <bit-form-field>
-        <bit-label>{{ "emailStatus" | i18n }}</bit-label>
-        <bit-select formControlName="status" data-testid="email-status">
-          @for (option of emailStatusOptions; track option.value) {
-            <bit-option [value]="option.value" [label]="option.label | i18n"></bit-option>
-          }
-        </bit-select>
-      </bit-form-field>
-    </div>
-  </bit-card>
-
-  <bit-card class="tw-mt-4">
     <div class="tw-grid tw-gap-4 md:tw-grid-cols-2">
       <bit-form-field>
-        <bit-label>{{ "secondaryEmailInfo" | i18n }}</bit-label>
+        <bit-label>
+          {{ "secondaryEmailInfo" | i18n }}
+          <button
+            slot="end"
+            bitButton
+            type="button"
+            buttonType="secondary"
+            size="small"
+            [disabled]="accountAssetsForm.disabled"
+            (click)="generateSecondaryEmailPassword()"
+            data-testid="generate-secondary-email-password"
+          >
+            {{ "generatePassword" | i18n }}
+          </button>
+          @if (generatedSecondaryEmailPassword()) {
+            <code
+              slot="end"
+              class="tw-select-all tw-rounded tw-bg-bg-secondary tw-px-2 tw-py-1 tw-font-mono tw-text-xs tw-font-semibold"
+              aria-live="polite"
+              data-testid="generated-secondary-email-password"
+            >
+              {{ generatedSecondaryEmailPassword() }}
+            </code>
+          }
+        </bit-label>
         <textarea
           bitInput
           formControlName="secondaryEmailInfo"

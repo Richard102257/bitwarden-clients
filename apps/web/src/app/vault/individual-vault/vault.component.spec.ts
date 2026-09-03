@@ -358,6 +358,87 @@ describe("VaultComponent", () => {
     expect(component).toBeTruthy();
   });
 
+  it("does not re-emit search text when dialog query params change", () => {
+    const searchValues: (string | undefined)[] = [];
+    const subscription = (component as any).currentSearchText$.subscribe(
+      (value: string | undefined) => searchValues.push(value),
+    );
+
+    queryParamsSubject.next({ search: "account@example.com" });
+    queryParamsSubject.next({
+      search: "account@example.com",
+      itemId: TEST_CIPHER_ID,
+      action: "view",
+    });
+
+    expect(searchValues).toEqual([undefined, "account@example.com"]);
+    subscription.unsubscribe();
+  });
+
+  describe("account-asset expiry filter", () => {
+    beforeEach(() => {
+      jest.useFakeTimers().setSystemTime(new Date("2026-09-02T12:00:00"));
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it("matches a row when any account asset is in the selected expiry state", () => {
+      const cipher = {
+        id: "expiry-cipher",
+        type: CipherType.Login,
+        fields: [
+          {
+            name: "gpt",
+            value: JSON.stringify({ expiresAt: "2026-09-01T12:00:00" }),
+          },
+          {
+            name: "claude",
+            value: JSON.stringify({ expiresAt: "2026-09-04T12:00:00" }),
+          },
+        ],
+      } as unknown as CipherViewLike;
+
+      const matches = (status: "expired" | "warning") =>
+        (component as any).matchesAccountAssetStatuses(cipher, "all", undefined, status);
+
+      expect(matches("expired")).toBe(true);
+      expect(matches("warning")).toBe(true);
+    });
+
+    it("does not match ordinary rows without an expiring asset", () => {
+      const cipher = {
+        id: "ordinary-cipher",
+        type: CipherType.Login,
+        fields: [],
+      } as unknown as CipherViewLike;
+
+      expect(
+        (component as any).matchesAccountAssetStatuses(cipher, "all", undefined, "expired"),
+      ).toBe(false);
+    });
+
+    it("applies the status to the selected account type", () => {
+      const cipher = {
+        id: "account-status-cipher",
+        type: CipherType.Login,
+        fields: [
+          { name: "gpt", value: JSON.stringify({ status: 1 }) },
+          { name: "claude", value: JSON.stringify({ status: 2 }) },
+        ],
+      } as unknown as CipherViewLike;
+
+      const matches = (type: "all" | "gpt" | "claude", status: string) =>
+        (component as any).matchesAccountAssetStatuses(cipher, type, status, undefined);
+
+      expect(matches("gpt", "accountStatusRegistered")).toBe(true);
+      expect(matches("gpt", "accountStatusBanned")).toBe(false);
+      expect(matches("claude", "accountStatusBanned")).toBe(true);
+      expect(matches("all", "accountStatusRegistered")).toBe(true);
+    });
+  });
+
   [
     { action: "view", formDetails: { mode: "view", formMode: "edit" } },
     { action: "edit", eventName: "editCipher", formDetails: { mode: "form", formMode: "edit" } },

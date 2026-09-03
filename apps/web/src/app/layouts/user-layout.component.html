@@ -16,11 +16,6 @@
         @if (sendEnabled$ | async) {
           <bit-nav-item icon="bwi-send" [text]="'send' | i18n" route="sends"></bit-nav-item>
         }
-        <bit-nav-item
-          icon="bwi-generate"
-          [text]="'generator' | i18n"
-          route="tools/generator"
-        ></bit-nav-item>
       </bit-nav-section>
 
       <bit-nav-section [label]="'manage' | i18n">
@@ -66,7 +61,6 @@
         [closeOnBackdropClick]="false"
         [spotlight]="true"
       >
-        <bit-nav-item [text]="'generator' | i18n" route="tools/generator"></bit-nav-item>
         <bit-nav-item
           [text]="'importNoun' | i18n"
           route="tools/import"

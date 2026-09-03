@@ -2,10 +2,13 @@
   <bit-section-header>
     <h2 bitTypography="h6">{{ "autofillOptions" | i18n }}</h2>
   </bit-section-header>
-  <bit-card>
+  <bit-card class="[&_bit-form-field:last-of-type]:tw-mb-0">
     @for (login of loginUris; track $index; let last = $last) {
-      <ng-container>
-        <bit-form-field [disableMargin]="last" data-testid="autofill-view-list">
+      <div
+        class="tw-grid tw-min-w-0 tw-gap-x-4 md:tw-grid-cols-[minmax(0,1fr)_14rem]"
+        [ngClass]="{ 'tw-mb-4': !last || autofillOnPageLoad != null }"
+      >
+        <bit-form-field disableMargin data-testid="autofill-view-list">
           <bit-label>
             {{ "website" | i18n }}
           </bit-label>
@@ -36,7 +39,32 @@
             data-testid="copy-website"
           ></button>
         </bit-form-field>
-      </ng-container>
+        <bit-form-field disableMargin>
+          <bit-label>{{ "matchDetection" | i18n }}</bit-label>
+          <input
+            readonly
+            bitInput
+            type="text"
+            [value]="matchDetectionLabel(login.match)"
+            aria-readonly="true"
+            data-testid="login-match-detection"
+          />
+        </bit-form-field>
+      </div>
+    }
+
+    @if (autofillOnPageLoad != null) {
+      <bit-form-field disableMargin>
+        <bit-label>{{ "autoFillOnPageLoad" | i18n }}</bit-label>
+        <input
+          readonly
+          bitInput
+          type="text"
+          [value]="autofillOnPageLoadLabel()"
+          aria-readonly="true"
+          data-testid="autofill-on-page-load"
+        />
+      </bit-form-field>
     }
   </bit-card>
 </section>

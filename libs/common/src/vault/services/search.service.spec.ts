@@ -42,6 +42,29 @@ describe("SearchService", () => {
   const mockLocale$ = new BehaviorSubject<string>("en");
   const mockI18nService = {
     locale$: mockLocale$.asObservable(),
+    t: jest.fn(
+      (key: string) =>
+        (
+          ({
+            accountStatusUnregistered: "未注册",
+            accountStatusRegistered: "已注册",
+            accountStatusBanned: "封号",
+            accountStatusActive: "已开通",
+            accountStatusPreActivationBanned: "开通前封号",
+            ipStatusNormal: "正常",
+            ipStatusExpired: "已过期",
+            ipStatusVoid: "作废",
+            ipStatusBanned: "被封",
+            emailStatusNormal: "正常",
+            emailStatusBanned: "封号",
+            gptPlanPlus: "Plus",
+            accountBillingMonthly: "月付",
+            emailCountryChina: "中国",
+            accountAssetExpired: "已过期",
+            accountAssetExpiringSoon: "即将过期",
+          }) as Record<string, string>
+        )[key] ?? key,
+    ),
   };
 
   beforeEach(() => {
@@ -149,6 +172,8 @@ describe("SearchService", () => {
       cipher.type = CipherType.Login;
       cipher.login = new LoginView();
       cipher.login.username = "alice@example.com";
+      cipher.login.password = "Password-2026";
+      cipher.login.totp = "JBSWY3DPEHPK3PXP";
       cipher.login.uris = [
         Object.assign(new LoginUriView(), { uri: "https://server.example.com/admin" }),
       ];
@@ -160,6 +185,10 @@ describe("SearchService", () => {
       expect(await service.searchCiphers(userId, null, "username:alice", [cipher])).toEqual([
         cipher,
       ]);
+      expect(await service.searchCiphers(userId, null, "password:password-2026", [cipher])).toEqual(
+        [cipher],
+      );
+      expect(await service.searchCiphers(userId, null, "totp:jbswy3", [cipher])).toEqual([cipher]);
       expect(await service.searchCiphers(userId, null, "url:server.example", [cipher])).toEqual([
         cipher,
       ]);
@@ -174,12 +203,12 @@ describe("SearchService", () => {
       ).toEqual([]);
     });
 
-    it("does not search URI query parameters", async () => {
+    it("searches the complete editable URI", async () => {
       const cipher = createLoginCipherView("cipher-1", "Server account", [
         "https://server.example.com/admin?token=secret-value",
       ]);
 
-      expect(await service.searchCiphers(userId, null, "secret-value", [cipher])).toEqual([]);
+      expect(await service.searchCiphers(userId, null, "secret-value", [cipher])).toEqual([cipher]);
       expect(await service.searchCiphers(userId, null, "url:server.example.com", [cipher])).toEqual(
         [cipher],
       );
@@ -203,7 +232,7 @@ describe("SearchService", () => {
       expect(service.searchCiphersBasic([cipher], "id:12345678")).toEqual([cipher]);
     });
 
-    it("does not search hidden custom field values", () => {
+    it("searches hidden custom field values", () => {
       const cipher = createCipherView("cipher-1", "Server account");
       cipher.fields = [
         Object.assign(new FieldView(), {
@@ -214,7 +243,53 @@ describe("SearchService", () => {
       ];
 
       expect(service.searchCiphersBasic([cipher], "secret")).toEqual([cipher]);
-      expect(service.searchCiphersBasic([cipher], "hidden-value")).toEqual([]);
+      expect(service.searchCiphersBasic([cipher], "hidden-value")).toEqual([cipher]);
+    });
+
+    it("searches structured account assets by section and translated status", async () => {
+      const cipher = createCipherView("cipher-1", "Asset account");
+      cipher.fields = [
+        Object.assign(new FieldView(), {
+          name: "gpt",
+          value: JSON.stringify({
+            status: 3,
+            plan: "plus",
+            billingType: "monthly",
+            cardholderName: "Li Hui",
+            cardNumber: "4111111111111111",
+            cardCvv: "123",
+            registeredAt: "2026-08-01T10:30",
+            expiresAt: "2026-10-01T10:30",
+          }),
+        }),
+        Object.assign(new FieldView(), {
+          name: "ip",
+          value: JSON.stringify({
+            address: "192.168.0.30",
+            supplier: "Alibaba Cloud",
+            country: "CN",
+            status: "normal",
+          }),
+        }),
+        Object.assign(new FieldView(), {
+          name: "email_asset",
+          value: JSON.stringify({ year: "2026", country: "CN", status: "normal" }),
+        }),
+      ];
+
+      expect(await service.searchCiphers(userId, null, "gpt:已开通", [cipher])).toEqual([cipher]);
+      expect(await service.searchCiphers(userId, null, "gpt:4111111111111111", [cipher])).toEqual([
+        cipher,
+      ]);
+      expect(await service.searchCiphers(userId, null, "gpt:123", [cipher])).toEqual([cipher]);
+      expect(await service.searchCiphers(userId, null, "ip:alibaba", [cipher])).toEqual([cipher]);
+      expect(await service.searchCiphers(userId, null, "ip:中国", [cipher])).toEqual([cipher]);
+      expect(await service.searchCiphers(userId, null, "emailasset:中国", [cipher])).toEqual([
+        cipher,
+      ]);
+      expect(await service.searchCiphers(userId, null, "claude:未注册", [cipher])).toEqual([
+        cipher,
+      ]);
     });
 
     it("scopes each unquoted token and preserves quoted phrases", () => {
@@ -283,15 +358,15 @@ describe("SearchService", () => {
         expect(service.searchCiphersBasic(ciphers, "example.com")).toHaveLength(1);
       });
 
-      it("does not match against the URI path or query params", () => {
+      it("matches against the complete editable URI", () => {
         const ciphers = [
           createLoginCipherView("cipher-1", "My Login", [
             "https://example.com/secret-path?secretValue=hidden",
           ]),
         ];
 
-        expect(service.searchCiphersBasic(ciphers, "secret-path")).toHaveLength(0);
-        expect(service.searchCiphersBasic(ciphers, "secretvalue")).toHaveLength(0);
+        expect(service.searchCiphersBasic(ciphers, "secret-path")).toHaveLength(1);
+        expect(service.searchCiphersBasic(ciphers, "secretvalue")).toHaveLength(1);
       });
     });
 

@@ -57,6 +57,13 @@ export class VaultTimeoutService implements VaultTimeoutServiceAbstraction {
   }
 
   async checkVaultTimeout(): Promise<void> {
+    // JinVault's self-hosted web build intentionally keeps the vault available while the browser
+    // tab is switched or backgrounded. Manual locking and logout remain available; only the
+    // periodic inactivity timeout is disabled for this deployment mode.
+    if (this.platformUtilsService.isSelfHost()) {
+      return;
+    }
+
     // Get whether or not any view is focused a single time so it can be compared for each user
     const isViewFocused = await this.platformUtilsService.isAnyViewFocused();
 

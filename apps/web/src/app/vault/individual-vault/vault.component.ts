@@ -137,6 +137,7 @@ import {
   BULK_DELETE_DIALOG,
   VaultOrganizationUserNotificationsComponent,
   Vfo1TerminologyService,
+  getVaultItemListDetails,
 } from "@bitwarden/vault";
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
 
@@ -160,9 +161,25 @@ import { VaultBannersComponent } from "./vault-banners/vault-banners.component";
 import { VaultFilterComponent } from "./vault-filter/components/vault-filter.component";
 import { VaultFilterModule } from "./vault-filter/vault-filter.module";
 import { VaultHeaderComponent } from "./vault-header/vault-header.component";
-import { VaultOnboardingComponent } from "./vault-onboarding/vault-onboarding.component";
 
 const BroadcasterSubscriptionId = "VaultComponent";
+
+const ACCOUNT_STATUS_FILTER_OPTIONS = [
+  "accountStatusUnregistered",
+  "accountStatusRegistered",
+  "accountStatusPreActivationBanned",
+  "accountStatusActive",
+  "accountStatusBanned",
+] as const;
+
+/** Date-based account-asset filters. A row matches when any of its IP, ChatGPT, or Claude
+ * expiration dates is in the selected state. */
+const EXPIRY_STATUS_FILTER_OPTIONS = ["expired", "warning"] as const;
+type ExpiryStatusFilter = (typeof EXPIRY_STATUS_FILTER_OPTIONS)[number];
+
+/** Account asset service used by the status filter. */
+const ACCOUNT_ASSET_TYPE_FILTER_OPTIONS = ["all", "gpt", "claude"] as const;
+type AccountAssetTypeFilter = (typeof ACCOUNT_ASSET_TYPE_FILTER_OPTIONS)[number];
 
 type EmptyStateType = "trash" | "favorites" | "archive";
 
@@ -182,7 +199,6 @@ type EmptyStateMap = Record<EmptyStateType, EmptyStateItem>;
   imports: [
     VaultOrganizationUserNotificationsComponent,
     VaultHeaderComponent,
-    VaultOnboardingComponent,
     VaultBannersComponent,
     VaultFilterModule,
     VaultItemsModule,
@@ -224,7 +240,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   protected allCollections: CollectionView[] = [];
   protected allOrganizations: Organization[] = [];
   protected ciphers: C[] = [];
-  /** Number of ciphers in the active vault scope before the text search is applied. */
+  /** Number of ciphers in the active vault scope before text and account-asset filters are applied. */
   protected totalCiphersCount = 0;
   protected collections: CollectionView[] = [];
   protected isEmpty: boolean = false;
@@ -232,9 +248,16 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   protected canCreateCollections = false;
   protected currentSearchText$: Observable<string> = this.route.queryParams.pipe(
     map((queryParams) => queryParams.search),
+    // Opening or closing a routed item dialog changes itemId/action but not the search text.
+    // Suppress those unrelated query-param emissions so the virtualized list is not rebuilt and
+    // its scroll position is reset while a dialog opens.
+    distinctUntilChanged(),
   );
   private searchText$ = new Subject<string>();
   private searchField$ = new BehaviorSubject<SearchField>("all");
+  private accountAssetType$ = new BehaviorSubject<AccountAssetTypeFilter>("all");
+  private accountStatus$ = new BehaviorSubject<string | undefined>(undefined);
+  private expiryStatus$ = new BehaviorSubject<ExpiryStatusFilter | undefined>(undefined);
   private refresh$ = new Subject<void>();
   private destroy$ = new Subject<void>();
 
@@ -244,15 +267,44 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   protected searchField: SearchField = "all";
   /** Creation-date sort for the legacy list; newest items are shown first by default. */
   protected createdDateSortDirection: "asc" | "desc" = "desc";
-  protected readonly searchFieldOptions: { value: SearchField; label: string }[] = [
-    { value: "all", label: "all" },
-    { value: "name", label: "name" },
-    { value: "username", label: "username" },
-    { value: "url", label: "uri" },
-    { value: "notes", label: "notes" },
-    { value: "custom", label: "customFields" },
-    { value: "attachment", label: "attachments" },
-    { value: "id", label: "ID" },
+  protected accountAssetTypeFilter: AccountAssetTypeFilter = "all";
+  protected accountStatusFilter: string | undefined;
+  protected expiryStatusFilter: ExpiryStatusFilter | undefined;
+  protected readonly accountStatusFilterOptions = ACCOUNT_STATUS_FILTER_OPTIONS;
+  protected readonly expiryStatusFilterOptions = EXPIRY_STATUS_FILTER_OPTIONS;
+  protected readonly searchFieldGroups: {
+    label: string;
+    options: { value: SearchField; label: string }[];
+  }[] = [
+    {
+      label: "searchFieldGroupLogin",
+      options: [
+        { value: "name", label: "name" },
+        { value: "username", label: "username" },
+        { value: "password", label: "password" },
+        { value: "url", label: "uri" },
+        { value: "totp", label: "authenticatorKey" },
+        { value: "notes", label: "notes" },
+      ],
+    },
+    {
+      label: "searchFieldGroupAccountAssets",
+      options: [
+        { value: "gpt", label: "gptAccount" },
+        { value: "claude", label: "claudeAccount" },
+        { value: "ip", label: "ipAddress" },
+        { value: "emailAsset", label: "emailAsset" },
+        { value: "additional", label: "accountAssetNotes" },
+      ],
+    },
+    {
+      label: "searchFieldGroupOther",
+      options: [
+        { value: "custom", label: "customFields" },
+        { value: "attachment", label: "attachments" },
+        { value: "id", label: "ID" },
+      ],
+    },
   ];
 
   protected get searchPlaceholder() {
@@ -560,21 +612,45 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       scopedCiphers$,
       this.currentSearchText$,
       this.searchField$,
+      this.accountAssetType$,
+      this.accountStatus$,
+      this.expiryStatus$,
     ]).pipe(
-      concatMap(async ([allCiphers, searchText, searchField]) => {
-        const searchQuery = formatSearchQuery(searchField, searchText);
-        if (await this.searchService.isSearchable(searchText)) {
-          const results = await this.searchService.searchCiphers<C>(
-            activeUserId,
-            null,
-            searchQuery,
-            allCiphers,
-          );
-          return results;
-        }
+      concatMap(
+        async ([
+          allCiphers,
+          searchText,
+          searchField,
+          accountAssetType,
+          accountStatus,
+          expiryStatus,
+        ]) => {
+          let matchingCiphers: C[];
+          if (await this.searchService.isSearchable(searchText)) {
+            const searchQuery = formatSearchQuery(searchField, searchText);
+            const searchableCiphers = await this.getFullySearchableCiphers(
+              allCiphers,
+              activeUserId,
+            );
+            const results = await this.searchService.searchCiphers(
+              activeUserId,
+              null,
+              searchQuery,
+              searchableCiphers,
+            );
+            const matchingIds = new Set(results.map((cipher) => uuidAsString(cipher.id)));
+            matchingCiphers = allCiphers.filter((cipher) =>
+              matchingIds.has(uuidAsString(cipher.id)),
+            );
+          } else {
+            matchingCiphers = allCiphers;
+          }
 
-        return allCiphers;
-      }),
+          return matchingCiphers.filter((cipher) =>
+            this.matchesAccountAssetStatuses(cipher, accountAssetType, accountStatus, expiryStatus),
+          );
+        },
+      ),
       shareReplay({ refCount: true, bufferSize: 1 }),
     );
 
@@ -1012,6 +1088,81 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   filterSearchField(searchField: SearchField) {
     this.searchField = searchField;
     this.searchField$.next(searchField);
+  }
+
+  filterAccountAssetType(type: AccountAssetTypeFilter) {
+    this.accountAssetTypeFilter = type;
+    this.accountAssetType$.next(type);
+  }
+
+  filterAccountStatus(status: string | undefined) {
+    this.accountStatusFilter = status;
+    this.accountStatus$.next(status);
+  }
+
+  filterExpiryStatus(status: ExpiryStatusFilter | undefined) {
+    this.expiryStatusFilter = status;
+    this.expiryStatus$.next(status);
+  }
+
+  private matchesAccountAssetStatuses(
+    cipher: C,
+    accountAssetType: AccountAssetTypeFilter,
+    accountStatus: string | undefined,
+    expiryStatus: ExpiryStatusFilter | undefined,
+  ): boolean {
+    if (!accountStatus && !expiryStatus) {
+      return true;
+    }
+
+    const details = getVaultItemListDetails(cipher);
+
+    if (
+      expiryStatus &&
+      ![
+        details.accountAssets.ip.expiry.state,
+        details.accountAssets.gpt.expiry.state,
+        details.accountAssets.claude.expiry.state,
+      ].includes(expiryStatus)
+    ) {
+      return false;
+    }
+
+    if (accountStatus) {
+      const statusMatches =
+        accountAssetType === "gpt"
+          ? details.accountAssets.gpt.statusKey === accountStatus
+          : accountAssetType === "claude"
+            ? details.accountAssets.claude.statusKey === accountStatus
+            : details.accountAssets.gpt.statusKey === accountStatus ||
+              details.accountAssets.claude.statusKey === accountStatus;
+
+      if (!statusMatches) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * The SDK list view intentionally omits password, TOTP, and some non-text custom values. Resolve
+   * full decrypted views only while a search is active, then map matching ids back to the lighter
+   * rows rendered by the list. The per-user cipherViews$ cache prevents a decrypt on every keypress.
+   */
+  private async getFullySearchableCiphers(
+    scopedCiphers: C[],
+    activeUserId: UserId,
+  ): Promise<CipherViewLike[]> {
+    if (!scopedCiphers.some(CipherViewLikeUtils.isCipherListView)) {
+      return scopedCiphers;
+    }
+
+    const scopedIds = new Set(scopedCiphers.map((cipher) => uuidAsString(cipher.id)));
+    const fullCiphers = await firstValueFrom(
+      this.cipherService.cipherViews$(activeUserId).pipe(filterOutNullish()),
+    );
+    return fullCiphers.filter((cipher) => scopedIds.has(uuidAsString(cipher.id)));
   }
 
   /**

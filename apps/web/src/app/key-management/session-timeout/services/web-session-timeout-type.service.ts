@@ -18,7 +18,9 @@ export class WebSessionTimeoutTypeService implements SessionTimeoutTypeService {
       case VaultTimeoutStringType.Custom:
         return true;
       case VaultTimeoutStringType.Never:
-        return this.platformUtilsService.isDev();
+        // The self-hosted web vault can opt out of the lock screen. Hosted Bitwarden keeps
+        // never-lock restricted to development builds because it persists an auto-unlock key.
+        return this.platformUtilsService.isDev() || this.platformUtilsService.isSelfHost();
       default:
         if (isVaultTimeoutTypeNumeric(type)) {
           return true;

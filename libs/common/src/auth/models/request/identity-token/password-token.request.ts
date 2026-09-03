@@ -11,6 +11,9 @@ export class PasswordTokenRequest extends TokenRequest {
     protected twoFactor: TokenTwoFactorRequest,
     device?: DeviceRequest,
     public newDeviceOtp?: string,
+    public emailCode?: string,
+    public emailCodeChallengeId?: string,
+    public emailCodePurpose: "login" | "registration" = "login",
   ) {
     super(twoFactor, device);
   }
@@ -24,6 +27,14 @@ export class PasswordTokenRequest extends TokenRequest {
 
     if (this.newDeviceOtp) {
       obj.newDeviceOtp = this.newDeviceOtp;
+    }
+
+    if (this.emailCode) {
+      obj.emailCode = this.emailCode;
+    }
+    if (this.emailCodeChallengeId) {
+      obj.emailCodeChallengeId = this.emailCodeChallengeId;
+      obj.emailCodePurpose = this.emailCodePurpose;
     }
 
     return obj;

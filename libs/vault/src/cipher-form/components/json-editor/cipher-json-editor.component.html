@@ -1,0 +1,54 @@
+<section class="tw-mb-5 bit-compact:tw-mb-4">
+  <bit-section-header>
+    <h2 bitTypography="h6">{{ "jinvaultJsonEditor" | i18n }}</h2>
+  </bit-section-header>
+
+  <bit-card>
+    <p class="tw-mb-3 tw-text-sm tw-text-muted">
+      {{ "jinvaultJsonEditorHint" | i18n }}
+    </p>
+
+    <bit-form-field>
+      <bit-label>{{ "jinvaultJsonContent" | i18n }}</bit-label>
+      <textarea
+        bitInput
+        rows="16"
+        class="tw-font-mono tw-text-xs"
+        [value]="jsonText"
+        (input)="onJsonTextChanged($event)"
+        [spellcheck]="false"
+        autocomplete="off"
+      ></textarea>
+    </bit-form-field>
+
+    <input
+      #jsonFileInput
+      type="file"
+      accept="application/json,.json"
+      class="tw-hidden"
+      (change)="onFileSelected($event)"
+    />
+
+    <div class="tw-flex tw-flex-wrap tw-gap-2">
+      <button bitButton type="button" buttonType="primary" (click)="applyJson()">
+        {{ "jinvaultJsonApply" | i18n }}
+      </button>
+      <button bitButton type="button" buttonType="secondary" (click)="openFilePicker()">
+        {{ "jinvaultJsonChooseFile" | i18n }}
+      </button>
+      <button bitButton type="button" buttonType="secondary" (click)="downloadJson()">
+        {{ "jinvaultJsonDownload" | i18n }}
+      </button>
+      <button bitButton type="button" buttonType="secondary" (click)="copyJson()">
+        {{ "jinvaultJsonCopy" | i18n }}
+      </button>
+      <button bitButton type="button" buttonType="secondary" (click)="refreshJson()">
+        {{ "jinvaultJsonReset" | i18n }}
+      </button>
+    </div>
+
+    <p class="tw-mt-3 tw-text-xs tw-text-warning">
+      {{ "jinvaultJsonSensitiveWarning" | i18n }}
+    </p>
+  </bit-card>
+</section>

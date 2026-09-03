@@ -10,6 +10,7 @@ import { getOpenOrgInviteStatusErrorUi } from "@bitwarden/angular/auth/organizat
 import { PremiumInterestStateService } from "@bitwarden/angular/billing/services/premium-interest/premium-interest-state.service.abstraction";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { TwoFactorTimeoutIcon } from "@bitwarden/assets/svg";
+import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { AccountApiService } from "@bitwarden/common/auth/abstractions/account-api.service";
 import { DeepLinkRedirectService } from "@bitwarden/common/auth/deep-link-redirect";
@@ -24,6 +25,7 @@ import { HttpStatusCode } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
@@ -32,6 +34,7 @@ import { ValidationService } from "@bitwarden/common/platform/abstractions/valid
 import {
   AnonLayoutWrapperDataService,
   ButtonModule,
+  FormFieldModule,
   ToastService,
   IconModule,
 } from "@bitwarden/components";
@@ -85,6 +88,7 @@ export type RegistrationFinishViewState =
     RouterModule,
     InputPasswordComponent,
     ButtonModule,
+    FormFieldModule,
     IconModule,
   ],
 })
@@ -94,6 +98,12 @@ export class RegistrationFinishComponent implements OnInit, OnDestroy {
   inputPasswordFlow = InputPasswordFlow.SetInitialPasswordAccountRegistration;
   submitting = false;
   email: string;
+  emailCode = "";
+  emailCodeChallengeId: string | null = null;
+  emailCodeSent = false;
+  emailCodeSending = false;
+  emailCodeRetryAfter = 0;
+  private emailCodeTimer: ReturnType<typeof setInterval> | undefined;
 
   /**
    * Indicates that the user is coming from a marketing page designed to streamline
@@ -176,6 +186,8 @@ export class RegistrationFinishComponent implements OnInit, OnDestroy {
     private deepLinkRedirectService: DeepLinkRedirectService,
     private organizationInviteService: OrganizationInviteService,
     private configService: ConfigService,
+    private apiService: ApiService,
+    private environmentService: EnvironmentService,
   ) {}
 
   async ngOnInit() {
@@ -208,6 +220,7 @@ export class RegistrationFinishComponent implements OnInit, OnDestroy {
     }
 
     this.viewState.set(RegistrationFinishViewState.PasswordForm);
+    await this.sendRegistrationEmailCode();
   }
 
   /**
@@ -406,6 +419,11 @@ export class RegistrationFinishComponent implements OnInit, OnDestroy {
   }
 
   async handlePasswordFormSubmit(passwordInputResult: PasswordInputResult) {
+    if (!/^\d{6}$/.test(this.emailCode.trim()) || !this.emailCodeChallengeId) {
+      this.validationService.showError(this.i18nService.t("emailCodeRequired"));
+      return;
+    }
+
     this.submitting = true;
     try {
       await this.registrationFinishService.finishRegistration(
@@ -417,6 +435,9 @@ export class RegistrationFinishComponent implements OnInit, OnDestroy {
         this.emergencyAccessId,
         this.providerInviteToken,
         this.providerUserId,
+        undefined,
+        this.emailCodeChallengeId,
+        this.emailCode,
       );
     } catch (e) {
       const error = e?.message === "Expired token." ? this.i18nService.t("inviteAcceptFailed") : e;
@@ -435,7 +456,16 @@ export class RegistrationFinishComponent implements OnInit, OnDestroy {
 
     // login with the new account
     try {
-      const credentials = new PasswordLoginCredentials(this.email, passwordInputResult.newPassword);
+      const credentials = new PasswordLoginCredentials(
+        this.email,
+        passwordInputResult.newPassword,
+        undefined,
+        undefined,
+        undefined,
+        this.emailCode,
+        this.emailCodeChallengeId,
+        "registration",
+      );
 
       // Persist before login so the deep-link guard on `/vault` replays this once auth
       // completes — pipes the redirect through 2FA, set-initial-password, and any other
@@ -476,6 +506,53 @@ export class RegistrationFinishComponent implements OnInit, OnDestroy {
       await this.router.navigate(["/login"], { queryParams: { email: this.email } });
     }
     this.submitting = false;
+  }
+
+  async sendRegistrationEmailCode(): Promise<void> {
+    if (this.emailCodeSending || this.emailCodeRetryAfter > 0 || !this.email) {
+      return;
+    }
+
+    this.emailCodeSending = true;
+    try {
+      const env = await firstValueFrom(this.environmentService.environment$);
+      const response = await this.apiService.send(
+        "POST",
+        "/accounts/email-code/send",
+        { email: this.email, purpose: "registration" },
+        false,
+        true,
+        env.getIdentityUrl(),
+      );
+      this.emailCodeChallengeId = response?.challengeId ?? null;
+      this.emailCodeSent = true;
+      this.startEmailCodeTimer(Number(response?.retryAfter ?? 60));
+    } catch (error) {
+      this.validationService.showError(error);
+    } finally {
+      this.emailCodeSending = false;
+    }
+  }
+
+  private startEmailCodeTimer(seconds: number): void {
+    this.stopEmailCodeTimer();
+    this.emailCodeRetryAfter = Math.max(0, seconds);
+    if (this.emailCodeRetryAfter === 0) {
+      return;
+    }
+    this.emailCodeTimer = setInterval(() => {
+      this.emailCodeRetryAfter = Math.max(0, this.emailCodeRetryAfter - 1);
+      if (this.emailCodeRetryAfter === 0) {
+        this.stopEmailCodeTimer();
+      }
+    }, 1000);
+  }
+
+  private stopEmailCodeTimer(): void {
+    if (this.emailCodeTimer != null) {
+      clearInterval(this.emailCodeTimer);
+      this.emailCodeTimer = undefined;
+    }
   }
 
   private setDefaultPageTitleAndSubtitle() {
@@ -540,5 +617,6 @@ export class RegistrationFinishComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.stopEmailCodeTimer();
   }
 }

@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy, inject } from "@angular/core";
 import { ActivatedRoute, NavigationExtras } from "@angular/router";
-import { combineLatest, map, Observable, Subject, takeUntil } from "rxjs";
+import { combineLatest, distinctUntilChanged, map, Observable, Subject, takeUntil } from "rxjs";
 
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { SafeInjectionToken } from "@bitwarden/ui-common";
@@ -58,6 +58,17 @@ export class RoutedVaultFilterService implements OnDestroy {
           type,
         };
       }),
+      // Query parameters such as itemId/action are used for routed dialogs and do not change the
+      // active vault filter. Avoid rebuilding subscribers (including virtualized vault lists) for
+      // those unrelated navigations.
+      distinctUntilChanged(
+        (previous, current) =>
+          previous.collectionId === current.collectionId &&
+          previous.folderId === current.folderId &&
+          previous.organizationId === current.organizationId &&
+          previous.organizationIdParamType === current.organizationIdParamType &&
+          previous.type === current.type,
+      ),
       takeUntil(this.onDestroy),
     );
   }

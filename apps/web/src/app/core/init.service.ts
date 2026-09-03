@@ -10,8 +10,13 @@ import { TwoFactorService } from "@bitwarden/common/auth/two-factor";
 import { EventUploadService as EventUploadServiceAbstraction } from "@bitwarden/common/dirt/event-logs";
 import { EventUploadService } from "@bitwarden/common/dirt/event-logs/services/event-upload.service";
 import { SharedUnlockPeerService } from "@bitwarden/common/key-management/shared-unlock";
-import { DefaultVaultTimeoutService } from "@bitwarden/common/key-management/vault-timeout";
+import {
+  DefaultVaultTimeoutService,
+  VaultTimeoutSettingsService,
+  VaultTimeoutStringType,
+} from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService as I18nServiceAbstraction } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { IpcService } from "@bitwarden/common/platform/ipc";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
@@ -41,6 +46,8 @@ export class InitService {
     private encryptService: EncryptService,
     private unlockService: UnlockService,
     private accountService: AccountService,
+    private vaultTimeoutSettingsService: VaultTimeoutSettingsService,
+    private platformUtilsService: PlatformUtilsService,
     private tokenService: TokenService,
     private versionService: VersionService,
     private ipcService: IpcService,
@@ -63,7 +70,27 @@ export class InitService {
       await this.tokenService.cleanupTokenStorage(Object.keys(accounts) as UserId[]);
 
       const activeAccount = await firstValueFrom(this.accountService.activeAccount$);
+
+      // Self-hosted deployments use the never-lock mode. Existing accounts may still have the
+      // old web default (15 minutes or on-restart), so migrate them at startup and after unlock.
+      // The unlock event is emitted only after the user key is available, which lets the timeout
+      // service persist the auto-unlock key safely. Hosted Bitwarden keeps its normal defaults.
+      if (this.platformUtilsService.isSelfHost()) {
+        this.unlockService.unlocked$.subscribe(({ userId }) => {
+          void this.migrateSelfHostedVaultTimeout(userId);
+        });
+      }
+
       if (activeAccount) {
+        // Normalize legacy accounts before attempting auto-unlock. Accounts created before the
+        // self-hosted never-lock default may still have a numeric timeout persisted locally. The
+        // setting service writes `never` before it tries to refresh the auto-unlock key, so this
+        // also works when the account is currently locked (the key is refreshed after the next
+        // successful password unlock).
+        if (this.platformUtilsService.isSelfHost()) {
+          await this.migrateSelfHostedVaultTimeout(activeAccount.id);
+        }
+
         // If there is an active account, we must await the process of setting the user key in memory
         // if the auto user key is set to avoid race conditions of any code trying to access the user key from mem.
         // A failure here leaves the account locked rather than failing app initialization.
@@ -105,5 +132,30 @@ export class InitService {
       );
       containerService.attachToGlobal(this.win);
     };
+  }
+
+  private async migrateSelfHostedVaultTimeout(userId: UserId): Promise<void> {
+    try {
+      const timeout = await firstValueFrom(
+        this.vaultTimeoutSettingsService.getVaultTimeoutByUserId$(userId),
+      );
+
+      if (timeout === VaultTimeoutStringType.Never) {
+        return;
+      }
+
+      const action = await firstValueFrom(
+        this.vaultTimeoutSettingsService.getVaultTimeoutActionByUserId$(userId),
+      );
+      await this.vaultTimeoutSettingsService.setVaultTimeoutOptions(
+        userId,
+        VaultTimeoutStringType.Never,
+        action,
+      );
+      this.logService.info("[InitService] Enabled never-lock mode for self-hosted account");
+    } catch (error) {
+      // A failed migration must not prevent the user from unlocking or using the vault.
+      this.logService.error("[InitService] Failed to enable self-hosted never-lock mode", error);
+    }
   }
 }

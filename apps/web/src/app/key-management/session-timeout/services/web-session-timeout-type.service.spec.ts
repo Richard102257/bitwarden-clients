@@ -14,6 +14,7 @@ describe("WebSessionTimeoutTypeService", () => {
 
   beforeEach(() => {
     mockPlatformUtilsService = mock<PlatformUtilsService>();
+    mockPlatformUtilsService.isSelfHost.mockReturnValue(false);
     service = new WebSessionTimeoutTypeService(mockPlatformUtilsService);
   });
 
@@ -69,6 +70,16 @@ describe("WebSessionTimeoutTypeService", () => {
 
         expect(result).toBe(false);
         expect(mockPlatformUtilsService.isDev).toHaveBeenCalled();
+      });
+
+      it("should return true for self-hosted deployments", async () => {
+        mockPlatformUtilsService.isDev.mockReturnValue(false);
+        mockPlatformUtilsService.isSelfHost.mockReturnValue(true);
+
+        const result = await service.isAvailable(VaultTimeoutStringType.Never);
+
+        expect(result).toBe(true);
+        expect(mockPlatformUtilsService.isSelfHost).toHaveBeenCalled();
       });
     });
   });

@@ -35,6 +35,17 @@
             <span aria-hidden="true" class="tw-pl-1.5">{{ "myVault" | i18n }}</span>
           </span>
         }
+        @if (cipher().favorite) {
+          <span
+            class="tw-mr-4 tw-mt-2 tw-flex tw-items-center"
+            bitTypography="body2"
+            [attr.aria-label]="'favorite' | i18n"
+            data-testid="item-favorite"
+          >
+            <i class="bwi bwi-star-f bwi-lg tw-text-warning" aria-hidden="true"></i>
+            <span aria-hidden="true" class="tw-pl-1.5">{{ "favorite" | i18n }}</span>
+          </span>
+        }
         @for (item of showItems(); track item.id; let last = $last) {
           <span
             class="tw-flex tw-items-center tw-mt-2 tw-mr-4"

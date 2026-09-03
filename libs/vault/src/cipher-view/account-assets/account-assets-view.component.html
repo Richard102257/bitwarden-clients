@@ -1,0 +1,322 @@
+@let assets = accountAssets();
+
+<section class="jin-vault-assets-section tw-mb-5 bit-compact:tw-mb-4">
+  <bit-section-header>
+    <h2 bitTypography="h6">{{ "accountAssets" | i18n }}</h2>
+  </bit-section-header>
+
+  <div class="jin-vault-assets-header tw-mb-4">
+    <div class="tw-flex tw-min-w-0 tw-items-start tw-gap-3">
+      <span class="jin-vault-assets-header-mark" aria-hidden="true">
+        <bit-icon name="bwi-id-card" />
+      </span>
+      <div class="tw-min-w-0">
+        <p class="tw-m-0 tw-text-[0.6875rem] tw-font-bold tw-uppercase tw-tracking-[0.14em]">
+          JINVAULT
+        </p>
+        <p class="tw-m-0 tw-text-sm tw-text-muted">{{ "accountAssetsHint" | i18n }}</p>
+      </div>
+    </div>
+    <span class="jin-vault-assets-secure-badge">
+      <bit-icon name="bwi-lock-filled" aria-hidden="true" />
+      {{ "accountAssetsProtected" | i18n }}
+    </span>
+  </div>
+
+  <div class="tw-grid tw-min-w-0 tw-gap-4 lg:tw-grid-cols-2">
+    <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-gpt tw-min-w-0">
+      <div class="jin-vault-asset-panel-header tw-mb-4">
+        <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+          <span class="jin-vault-asset-panel-mark" aria-hidden="true">AI</span>
+          <h3 bitTypography="h5" class="tw-m-0">{{ "gptAccount" | i18n }}</h3>
+        </div>
+        <span
+          class="jin-vault-view-status"
+          [ngClass]="serviceStatusClass(assets.gpt)"
+          data-testid="gpt-view-status"
+        >
+          {{ serviceStatus(assets.gpt) }}
+        </span>
+      </div>
+
+      <dl class="jin-vault-view-details tw-m-0 tw-grid tw-min-w-0 tw-gap-3 sm:tw-grid-cols-2">
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountRegisteredAt" | i18n }}</dt>
+          <dd>{{ displayDateTime(assets.gpt.registeredAt) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountExpiresAt" | i18n }}</dt>
+          <dd>{{ displayDateTime(assets.gpt.expiresAt) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountPlan" | i18n }}</dt>
+          <dd>{{ servicePlan("gpt", assets.gpt.plan) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountBillingType" | i18n }}</dt>
+          <dd>{{ billingType(assets.gpt.billingType) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountRechargeChannel" | i18n }}</dt>
+          <dd>{{ displayValue(assets.gpt.rechargeChannel) }}</dd>
+        </div>
+      </dl>
+
+      @if (showPaymentDetails(assets.gpt)) {
+        <div
+          class="jin-vault-payment-card jin-vault-payment-card-view tw-mt-4 tw-rounded-2xl tw-border tw-border-solid tw-p-5"
+          data-testid="gpt-view-card"
+        >
+          <div
+            class="tw-relative tw-z-10 tw-flex tw-h-full tw-flex-col tw-justify-between tw-gap-5"
+          >
+            <div class="tw-flex tw-items-center tw-justify-between tw-gap-3">
+              <span class="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-[0.16em]">
+                {{ "bankCard" | i18n }}
+              </span>
+              <span class="tw-text-xs tw-font-bold tw-tracking-[0.14em]">JINVAULT · GPT</span>
+            </div>
+            <div>
+              <p class="jin-vault-card-label tw-m-0 tw-text-xs tw-uppercase tw-tracking-[0.12em]">
+                {{ "cardNumber" | i18n }}
+              </p>
+              <p
+                class="tw-mb-3 tw-mt-1 tw-break-all tw-font-mono tw-text-lg tw-font-semibold tw-tracking-[0.08em]"
+              >
+                {{ formatCardNumber(assets.gpt.cardNumber) }}
+              </p>
+              <div class="tw-grid tw-grid-cols-2 tw-gap-4 sm:tw-grid-cols-3">
+                <div class="tw-min-w-0 sm:tw-col-span-1">
+                  <p class="jin-vault-card-label tw-m-0 tw-text-[0.6875rem] tw-uppercase">
+                    {{ "cardholderName" | i18n }}
+                  </p>
+                  <p class="tw-m-0 tw-truncate tw-font-semibold">
+                    {{ displayValue(assets.gpt.cardholderName) }}
+                  </p>
+                </div>
+                <div>
+                  <p class="jin-vault-card-label tw-m-0 tw-text-[0.6875rem] tw-uppercase">
+                    {{ "cardExpiry" | i18n }}
+                  </p>
+                  <p class="tw-m-0 tw-font-mono tw-font-semibold">
+                    {{ displayValue(assets.gpt.cardExpiry) }}
+                  </p>
+                </div>
+                <div>
+                  <p class="jin-vault-card-label tw-m-0 tw-text-[0.6875rem] tw-uppercase">
+                    {{ "cardCvv" | i18n }}
+                  </p>
+                  <p class="tw-m-0 tw-font-mono tw-font-semibold">
+                    {{ displayValue(assets.gpt.cardCvv) }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </bit-card>
+
+    <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-claude tw-min-w-0">
+      <div class="jin-vault-asset-panel-header tw-mb-4">
+        <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+          <span class="jin-vault-asset-panel-mark" aria-hidden="true">AI</span>
+          <h3 bitTypography="h5" class="tw-m-0">{{ "claudeAccount" | i18n }}</h3>
+        </div>
+        <span
+          class="jin-vault-view-status"
+          [ngClass]="serviceStatusClass(assets.claude)"
+          data-testid="claude-view-status"
+        >
+          {{ serviceStatus(assets.claude) }}
+        </span>
+      </div>
+
+      <dl class="jin-vault-view-details tw-m-0 tw-grid tw-min-w-0 tw-gap-3 sm:tw-grid-cols-2">
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountRegisteredAt" | i18n }}</dt>
+          <dd>{{ displayDateTime(assets.claude.registeredAt) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountExpiresAt" | i18n }}</dt>
+          <dd>{{ displayDateTime(assets.claude.expiresAt) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountPlan" | i18n }}</dt>
+          <dd>{{ servicePlan("claude", assets.claude.plan) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountBillingType" | i18n }}</dt>
+          <dd>{{ billingType(assets.claude.billingType) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "accountRechargeChannel" | i18n }}</dt>
+          <dd>{{ displayValue(assets.claude.rechargeChannel) }}</dd>
+        </div>
+      </dl>
+
+      @if (showPaymentDetails(assets.claude)) {
+        <div
+          class="jin-vault-payment-card jin-vault-payment-card-view tw-mt-4 tw-rounded-2xl tw-border tw-border-solid tw-p-5"
+          data-testid="claude-view-card"
+        >
+          <div
+            class="tw-relative tw-z-10 tw-flex tw-h-full tw-flex-col tw-justify-between tw-gap-5"
+          >
+            <div class="tw-flex tw-items-center tw-justify-between tw-gap-3">
+              <span class="tw-text-xs tw-font-semibold tw-uppercase tw-tracking-[0.16em]">
+                {{ "bankCard" | i18n }}
+              </span>
+              <span class="tw-text-xs tw-font-bold tw-tracking-[0.14em]">JINVAULT · CLAUDE</span>
+            </div>
+            <div>
+              <p class="jin-vault-card-label tw-m-0 tw-text-xs tw-uppercase tw-tracking-[0.12em]">
+                {{ "cardNumber" | i18n }}
+              </p>
+              <p
+                class="tw-mb-3 tw-mt-1 tw-break-all tw-font-mono tw-text-lg tw-font-semibold tw-tracking-[0.08em]"
+              >
+                {{ formatCardNumber(assets.claude.cardNumber) }}
+              </p>
+              <div class="tw-grid tw-grid-cols-2 tw-gap-4 sm:tw-grid-cols-3">
+                <div class="tw-min-w-0 sm:tw-col-span-1">
+                  <p class="jin-vault-card-label tw-m-0 tw-text-[0.6875rem] tw-uppercase">
+                    {{ "cardholderName" | i18n }}
+                  </p>
+                  <p class="tw-m-0 tw-truncate tw-font-semibold">
+                    {{ displayValue(assets.claude.cardholderName) }}
+                  </p>
+                </div>
+                <div>
+                  <p class="jin-vault-card-label tw-m-0 tw-text-[0.6875rem] tw-uppercase">
+                    {{ "cardExpiry" | i18n }}
+                  </p>
+                  <p class="tw-m-0 tw-font-mono tw-font-semibold">
+                    {{ displayValue(assets.claude.cardExpiry) }}
+                  </p>
+                </div>
+                <div>
+                  <p class="jin-vault-card-label tw-m-0 tw-text-[0.6875rem] tw-uppercase">
+                    {{ "cardCvv" | i18n }}
+                  </p>
+                  <p class="tw-m-0 tw-font-mono tw-font-semibold">
+                    {{ displayValue(assets.claude.cardCvv) }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </bit-card>
+  </div>
+
+  <div class="tw-mt-4 tw-grid tw-min-w-0 tw-gap-4 lg:tw-grid-cols-2">
+    <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-ip tw-min-w-0">
+      <div class="jin-vault-asset-panel-header tw-mb-4">
+        <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+          <span class="jin-vault-asset-panel-mark" aria-hidden="true">
+            <bit-icon name="bwi-globe" />
+          </span>
+          <h3 bitTypography="h5" class="tw-m-0">{{ "ipInformation" | i18n }}</h3>
+        </div>
+        <span
+          class="jin-vault-view-status"
+          [ngClass]="ipStatusClass(assets.ip.status)"
+          data-testid="ip-view-status"
+        >
+          {{ ipStatus(assets.ip.status) }}
+        </span>
+      </div>
+      <dl class="jin-vault-view-details tw-m-0 tw-grid tw-min-w-0 tw-gap-3 sm:tw-grid-cols-2">
+        <div class="jin-vault-view-detail">
+          <dt>{{ "ipAddress" | i18n }}</dt>
+          <dd class="tw-break-all tw-font-mono">{{ displayValue(assets.ip.address) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "ipPort" | i18n }}</dt>
+          <dd class="tw-font-mono">{{ displayValue(assets.ip.port) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "ipSupplier" | i18n }}</dt>
+          <dd>{{ displayValue(assets.ip.supplier) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "ipUsername" | i18n }}</dt>
+          <dd>{{ displayValue(assets.ip.username) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "ipPassword" | i18n }}</dt>
+          <dd class="tw-break-all tw-font-mono">{{ displayValue(assets.ip.password) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "ipCountry" | i18n }}</dt>
+          <dd>{{ emailCountry(assets.ip.country) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "ipPurchasedAt" | i18n }}</dt>
+          <dd>{{ displayDateTime(assets.ip.purchasedAt) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "ipExpiresAt" | i18n }}</dt>
+          <dd>{{ displayDateTime(assets.ip.expiresAt) }}</dd>
+        </div>
+      </dl>
+    </bit-card>
+
+    <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-email tw-min-w-0">
+      <div class="jin-vault-asset-panel-header tw-mb-4">
+        <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+          <span class="jin-vault-asset-panel-mark" aria-hidden="true">
+            <bit-icon name="bwi-envelope" />
+          </span>
+          <h3 bitTypography="h5" class="tw-m-0">{{ "emailAsset" | i18n }}</h3>
+        </div>
+        <span
+          class="jin-vault-view-status"
+          [ngClass]="emailStatusClass(assets.email.status)"
+          data-testid="email-view-status"
+        >
+          {{ emailStatus(assets.email.status) }}
+        </span>
+      </div>
+      <dl class="jin-vault-view-details tw-m-0 tw-grid tw-min-w-0 tw-gap-3 sm:tw-grid-cols-2">
+        <div class="jin-vault-view-detail">
+          <dt>{{ "emailYear" | i18n }}</dt>
+          <dd>{{ displayValue(assets.email.year) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "emailCountry" | i18n }}</dt>
+          <dd>{{ emailCountry(assets.email.country) }}</dd>
+        </div>
+        <div class="jin-vault-view-detail">
+          <dt>{{ "emailPurchaseChannel" | i18n }}</dt>
+          <dd>{{ displayValue(assets.email.purchaseChannel) }}</dd>
+        </div>
+      </dl>
+    </bit-card>
+  </div>
+
+  <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-notes tw-mt-4 tw-min-w-0">
+    <div class="jin-vault-asset-panel-header tw-mb-4">
+      <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
+        <span class="jin-vault-asset-panel-mark" aria-hidden="true">
+          <bit-icon name="bwi-note" />
+        </span>
+        <h3 bitTypography="h5" class="tw-m-0">{{ "accountAssetNotes" | i18n }}</h3>
+      </div>
+    </div>
+    <dl class="jin-vault-view-details tw-m-0 tw-grid tw-min-w-0 tw-gap-3 lg:tw-grid-cols-2">
+      <div class="jin-vault-view-detail">
+        <dt>{{ "secondaryEmailInfo" | i18n }}</dt>
+        <dd class="tw-whitespace-pre-wrap tw-break-words">
+          {{ displayValue(assets.secondaryEmailInfo) }}
+        </dd>
+      </div>
+      <div class="jin-vault-view-detail">
+        <dt>{{ "accountProfileInfo" | i18n }}</dt>
+        <dd class="tw-whitespace-pre-wrap tw-break-words">{{ displayValue(assets.info) }}</dd>
+      </div>
+    </dl>
+  </bit-card>
+</section>

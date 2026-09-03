@@ -196,8 +196,9 @@ describe("UserLayoutComponent", () => {
       expect(text).not.toContain("manage");
       expect(text).not.toContain("allItems");
       expect(childText(expandGroup("tools"))).toEqual(
-        expect.arrayContaining(["generator", "importNoun", "exportNoun"]),
+        expect.arrayContaining(["importNoun", "exportNoun"]),
       );
+      expect(childText(expandGroup("tools"))).not.toContain("generator");
     });
   });
 
@@ -207,10 +208,11 @@ describe("UserLayoutComponent", () => {
       fixture.detectChanges();
     });
 
-    it("renders Tools with Reports, Send and Generator, and no Import", () => {
+    it("renders Tools with Reports and Send, and no Generator or Import", () => {
       const text = navText();
 
-      expect(text).toEqual(expect.arrayContaining(["tools", "reports", "send", "generator"]));
+      expect(text).toEqual(expect.arrayContaining(["tools", "reports", "send"]));
+      expect(text).not.toContain("generator");
       expect(text).not.toContain("importNoun");
     });
 

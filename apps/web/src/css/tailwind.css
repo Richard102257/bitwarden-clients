@@ -237,8 +237,525 @@
   color: #fecaca;
 }
 
+.jin-vault-payment-card-view {
+  min-height: 12.5rem;
+}
+
+.jin-vault-payment-card-view .jin-vault-card-label {
+  color: rgb(255 255 255 / 70%);
+}
+
+.jin-vault-view-details {
+  max-width: 100%;
+}
+
+.jin-vault-view-detail {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--jin-vault-panel-accent) 14%, var(--color-border-base));
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--jin-vault-panel-accent) 4%, var(--color-bg-secondary));
+  padding: 0.625rem 0.75rem;
+}
+
+.jin-vault-view-detail dt {
+  margin: 0 0 0.25rem;
+  color: var(--color-fg-body-subtle);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.jin-vault-view-detail dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-fg-heading);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.jin-vault-view-status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 1.625rem;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.jin-vault-view-status-success {
+  background: color-mix(in srgb, #16a34a 10%, var(--color-bg-primary));
+  color: color-mix(in srgb, #16a34a 86%, var(--color-fg-heading));
+}
+
+.jin-vault-view-status-danger {
+  background: color-mix(in srgb, #dc2626 9%, var(--color-bg-primary));
+  color: color-mix(in srgb, #dc2626 86%, var(--color-fg-heading));
+}
+
+.jin-vault-view-status-warning {
+  background: color-mix(in srgb, #d97706 11%, var(--color-bg-primary));
+  color: color-mix(in srgb, #d97706 88%, var(--color-fg-heading));
+}
+
+.jin-vault-view-status-info {
+  background: color-mix(in srgb, #2563eb 9%, var(--color-bg-primary));
+  color: color-mix(in srgb, #2563eb 84%, var(--color-fg-heading));
+}
+
+.jin-vault-view-status-neutral {
+  background: color-mix(in srgb, #64748b 8%, var(--color-bg-primary));
+  color: color-mix(in srgb, #64748b 82%, var(--color-fg-heading));
+}
+
+.jin-vault-datetime-input {
+  color-scheme: light dark;
+  font-variant-numeric: tabular-nums;
+  min-height: 2.75rem;
+}
+
+/*
+ * The shared Tailwind preflight intentionally removes native select arrows. Keep the
+ * browser's familiar triangle on the vault search filters so their dropdown behavior is
+ * immediately discoverable (and remains keyboard accessible).
+ */
+.jin-vault-filter-select {
+  appearance: auto;
+  -webkit-appearance: menulist;
+}
+
+/*
+ * Spartan-inspired account asset workspace.
+ *
+ * The component library stays Bitwarden-native; these styles add Spartan's quiet surfaces,
+ * compact hierarchy and explicit focus treatment without introducing a second theme runtime.
+ */
+.jin-vault-assets-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid color-mix(in srgb, #22a699 24%, var(--color-border-base));
+  border-radius: 0.875rem;
+  background:
+    radial-gradient(circle at 0 0, color-mix(in srgb, #22a699 11%, transparent), transparent 52%),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-bg-primary) 94%, #22a699),
+      var(--color-bg-primary)
+    );
+  padding: 1rem 1.125rem;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.05),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.jin-vault-assets-header-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in srgb, #22a699 32%, transparent);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, #22a699 13%, var(--color-bg-primary));
+  color: color-mix(in srgb, #22a699 82%, var(--color-fg-heading));
+  font-size: 1.25rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.jin-vault-assets-header > div p:first-child {
+  color: color-mix(in srgb, #22a699 78%, var(--color-fg-heading));
+}
+
+.jin-vault-assets-secure-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  border: 1px solid color-mix(in srgb, #22a699 28%, var(--color-border-base));
+  border-radius: 9999px;
+  background: color-mix(in srgb, #22a699 8%, var(--color-bg-primary));
+  padding: 0.375rem 0.625rem;
+  color: color-mix(in srgb, #22a699 72%, var(--color-fg-heading));
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.jin-vault-asset-panel {
+  --jin-vault-panel-accent: #64748b;
+
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--jin-vault-panel-accent) 22%, var(--color-border-base));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--jin-vault-panel-accent) 4%, var(--color-bg-primary)),
+    var(--color-bg-primary) 42%
+  );
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.06),
+    0 8px 24px rgb(15 23 42 / 0.035);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.jin-vault-asset-panel::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--jin-vault-panel-accent),
+    color-mix(in srgb, var(--jin-vault-panel-accent) 22%, transparent) 72%,
+    transparent
+  );
+  content: "";
+}
+
+.jin-vault-asset-panel:hover,
+.jin-vault-asset-panel:focus-within {
+  border-color: color-mix(in srgb, var(--jin-vault-panel-accent) 45%, var(--color-border-base));
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.08),
+    0 10px 28px rgb(15 23 42 / 0.065);
+}
+
+.jin-vault-asset-panel-header {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border-base) 76%, transparent);
+  padding-bottom: 0.875rem;
+}
+
+.jin-vault-asset-panel-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  border: 1px solid color-mix(in srgb, var(--jin-vault-panel-accent) 26%, transparent);
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--jin-vault-panel-accent) 11%, var(--color-bg-primary));
+  color: color-mix(in srgb, var(--jin-vault-panel-accent) 78%, var(--color-fg-heading));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.jin-vault-asset-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--jin-vault-panel-accent) 26%, transparent);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--jin-vault-panel-accent) 7%, var(--color-bg-primary));
+  padding: 0.25rem 0.5rem;
+  color: color-mix(in srgb, var(--jin-vault-panel-accent) 72%, var(--color-fg-heading));
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.jin-vault-assets-section .jin-vault-asset-panel [bitFieldContainer] {
+  border-radius: 0.625rem;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.jin-vault-assets-section .jin-vault-asset-panel [bitFieldContainer]:has(:focus-visible) {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--jin-vault-panel-accent) 18%, transparent);
+}
+
+.jin-vault-asset-panel-gpt {
+  --jin-vault-panel-accent: #4f7cff;
+}
+
+.jin-vault-asset-panel-claude {
+  --jin-vault-panel-accent: #d97745;
+}
+
+.jin-vault-asset-panel-ip {
+  --jin-vault-panel-accent: #22a699;
+}
+
+.jin-vault-asset-panel-email {
+  --jin-vault-panel-accent: #d59b18;
+}
+
+.jin-vault-asset-panel-notes {
+  --jin-vault-panel-accent: #7c6ee6;
+}
+
+@media (max-width: 639px) {
+  .jin-vault-assets-header {
+    align-items: flex-start;
+    padding: 0.875rem;
+  }
+
+  .jin-vault-assets-secure-badge {
+    margin-inline-start: 3.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jin-vault-asset-panel,
+  .jin-vault-assets-section .jin-vault-asset-panel [bitFieldContainer] {
+    transition: none;
+  }
+}
+
 .jin-vault-account-summary {
   max-width: 100%;
+}
+
+/*
+ * Compact list summaries. The editor keeps the richer asset cards, while the
+ * legacy list uses short, predictable lines per asset so dates remain visible even when a warning
+ * label and countdown are present.
+ */
+.jin-vault-asset-compact {
+  --jin-vault-account-accent: var(--color-border-brand);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-inline-start: 2px solid
+    color-mix(in srgb, var(--jin-vault-account-accent) 72%, transparent);
+  padding-inline-start: 0.5rem;
+}
+
+.jin-vault-asset-compact-ip {
+  --jin-vault-account-accent: #22a699;
+}
+
+.jin-vault-asset-compact-gpt {
+  --jin-vault-account-accent: #4f7cff;
+}
+
+.jin-vault-asset-compact-claude {
+  --jin-vault-account-accent: #d97745;
+}
+
+.jin-vault-asset-compact-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+  line-height: 1.25;
+}
+
+.jin-vault-asset-compact-label {
+  display: inline-flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.jin-vault-asset-compact-ip-address {
+  min-width: 0;
+  color: var(--color-fg-heading);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.jin-vault-asset-compact-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-fg-heading);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jin-vault-asset-compact-status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.jin-vault-asset-compact-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  align-items: stretch;
+  gap: 0.25rem;
+  color: var(--color-fg-body-subtle);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+}
+
+.jin-vault-asset-compact-expiry {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.jin-vault-asset-compact-alert {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.jin-vault-asset-compact-state {
+  flex: none;
+  white-space: nowrap;
+}
+
+.jin-vault-asset-compact-countdown {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, currentColor 9%, var(--color-bg-primary));
+  padding: 0.125rem 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+@media (max-width: 1279px) {
+  .jin-vault-asset-compact {
+    padding-inline-start: 0.375rem;
+  }
+
+  .jin-vault-asset-compact-name,
+  .jin-vault-asset-compact-ip-address {
+    font-size: 0.75rem;
+  }
+
+  .jin-vault-asset-compact-meta,
+  .jin-vault-asset-compact-countdown {
+    font-size: 0.625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jin-vault-asset-compact-countdown {
+    transition: none;
+  }
+}
+
+/*
+ * JinVault card presentation. `bit-table-v2` still owns filtering, sorting, pagination and
+ * selection; this layer only changes the row geometry from aligned columns to one item card.
+ */
+bit-table-v2[data-presentation="cards"] .jin-vault-table-card-grid {
+  align-items: stretch;
+}
+
+bit-table-v2[data-presentation="cards"] bit-row.jin-vault-card-row {
+  min-width: 0;
+  /* One item is one card; its projected cells become the card's stacked sections. */
+  align-content: start;
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-card-serial > [role="cell"] {
+  /* Keep the serial number in the accessibility tree without adding visual noise to the card. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+bit-table-v2[data-presentation="cards"] .bit-table-selection-cell > [role="cell"] {
+  position: absolute;
+  z-index: 2;
+  inset: 0.75rem auto auto 0.75rem;
+  padding: 0.375rem;
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-card-name > [role="cell"] {
+  min-height: 5.5rem;
+  align-items: flex-start;
+  padding: 1.125rem 3.5rem 0.875rem 3.5rem;
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-card-name > [role="cell"] > div {
+  padding-top: 0.125rem;
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-card-name app-vault-icon {
+  margin-top: 0.125rem;
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-card-ip-cell > [role="cell"],
+bit-table-v2[data-presentation="cards"] .jin-vault-card-account-cell > [role="cell"] {
+  align-items: stretch;
+  padding: 0 0.75rem 0.75rem;
+  border-top: 1px solid var(--color-border-base);
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-card-actions-cell > [role="cell"] {
+  position: absolute;
+  z-index: 2;
+  inset: 0.75rem 0.75rem auto auto;
+  padding: 0;
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-card-actions-cell > [role="cell"] > div {
+  min-height: 2rem;
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-card-actions-cell .jin-vault-card-actions-cell {
+  padding: 0;
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-account-card {
+  min-height: 7.5rem;
+  padding: 0.875rem 1rem;
+}
+
+bit-table-v2[data-presentation="cards"] .jin-vault-ip-card {
+  min-height: 10rem;
+}
+
+@media (max-width: 767px) {
+  bit-table-v2[data-presentation="cards"] .jin-vault-card-name > [role="cell"] {
+    padding-inline-end: 3rem;
+    padding-inline-start: 3rem;
+  }
+
+  bit-table-v2[data-presentation="cards"] .jin-vault-account-card {
+    min-height: 6.75rem;
+  }
 }
 
 .jin-vault-ip-card,
@@ -250,13 +767,13 @@
 .jin-vault-account-card {
   position: relative;
   overflow: hidden;
-  min-height: 7.25rem;
+  min-height: 6.25rem;
   border: 1px solid var(--color-border-base);
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
   background:
     linear-gradient(135deg, rgb(var(--color-background) / 0.3), transparent 70%),
     var(--color-bg-secondary);
-  padding: 0.625rem 0.75rem;
+  padding: 0.5rem 0.625rem;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
   transition:
     border-color 160ms ease,
@@ -267,7 +784,7 @@
 .jin-vault-account-card::before {
   position: absolute;
   inset: 0 0 auto;
-  height: 3px;
+  height: 2px;
   background: linear-gradient(
     90deg,
     var(--jin-vault-account-accent, var(--color-border-brand)),
@@ -295,7 +812,7 @@
 
 .jin-vault-account-empty {
   display: flex;
-  min-height: 3.25rem;
+  min-height: 2.5rem;
   align-items: center;
   color: var(--color-fg-body-subtle);
   font-size: 0.75rem;
@@ -326,6 +843,8 @@
 .jin-vault-account-dates {
   font-size: 0.6875rem;
   line-height: 1.35;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.75rem;
 }
 
 .jin-vault-account-dates dt {
@@ -335,11 +854,13 @@
 }
 
 .jin-vault-account-dates dd {
+  min-width: 0;
   font-variant-numeric: tabular-nums;
 }
 
 .jin-vault-account-alert {
   min-height: 1rem;
+  vertical-align: middle;
 }
 
 .jin-vault-account-service-header {
@@ -363,7 +884,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.125rem;
-  min-height: 1.5rem;
+  min-height: 1.25rem;
   border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
   border-radius: 0.5rem;
   background: color-mix(in srgb, currentColor 8%, var(--color-bg-primary));
@@ -434,8 +955,8 @@
 
 @media (max-width: 1023px) {
   .jin-vault-account-card {
-    min-height: 6.75rem;
-    padding-inline: 0.625rem;
+    min-height: 5.75rem;
+    padding-inline: 0.5rem;
   }
 
   .jin-vault-countdown {

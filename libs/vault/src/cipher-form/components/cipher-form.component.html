@@ -57,6 +57,10 @@
       [disableSectionMargin]="config.mode !== 'edit'"
     ></vault-additional-options-section>
 
+    @if (config.mode !== "partial-edit") {
+      <vault-cipher-json-editor></vault-cipher-json-editor>
+    }
+
     <!-- Attachments are only available for existing ciphers -->
     @if (config.mode == "edit") {
       <ng-content select="[slot=attachment-button]"></ng-content>

@@ -48,10 +48,11 @@ import {
 } from "./../../../admin-console/organizations/shared/components/access-selector/access-selector.models";
 import { VaultItemEvent } from "./vault-item-event";
 
-// Fixed manual row height required due to how cdk-virtual-scroll works. The asset cards need
-// enough vertical room for their header, dates, and optional expiry warning without clipping.
-export const RowHeight = 152;
-export const RowHeightClass = `tw-h-[152px]`;
+// Fixed manual row height required due to how cdk-virtual-scroll works. Asset
+// summaries use a compact label, value, and expiry line; the warning countdown may wrap on
+// narrower viewports, so leave enough room for it without allowing rows to overlap.
+export const RowHeight = 112;
+export const RowHeightClass = `tw-h-[112px]`;
 
 const MaxSelectionCount = 500;
 

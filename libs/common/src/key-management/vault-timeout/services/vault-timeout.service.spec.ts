@@ -172,6 +172,16 @@ describe("VaultTimeoutService", () => {
   };
 
   describe("checkVaultTimeout", () => {
+    it("does not run inactivity checks for self-hosted deployments", async () => {
+      platformUtilsService.isSelfHost.mockReturnValue(true);
+
+      await vaultTimeoutService.checkVaultTimeout();
+
+      expect(platformUtilsService.isAnyViewFocused).not.toHaveBeenCalled();
+      expect(lockService.lock).not.toHaveBeenCalled();
+      expect(logoutService.logout).not.toHaveBeenCalled();
+    });
+
     it.each([AuthenticationStatus.Locked, AuthenticationStatus.LoggedOut])(
       "should not try to log out or lock any user that has authStatus === %s.",
       async (authStatus) => {

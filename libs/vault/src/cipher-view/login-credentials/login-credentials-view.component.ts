@@ -86,6 +86,7 @@ export class LoginCredentialsViewComponent implements OnChanges {
   );
   showPasswordCount: boolean = false;
   passwordRevealed: boolean = false;
+  totpSecretRevealed: boolean = false;
   totpCodeCopyObj: TotpCodeValues;
 
   private datePipe = inject(DatePipe);
@@ -114,6 +115,7 @@ export class LoginCredentialsViewComponent implements OnChanges {
         this.passwordInput.nativeElement.type = "password";
       }
       this.passwordRevealed = false;
+      this.totpSecretRevealed = false;
       this.showPasswordCount = false;
     }
   }
@@ -133,6 +135,19 @@ export class LoginCredentialsViewComponent implements OnChanges {
 
   togglePasswordCount() {
     this.showPasswordCount = !this.showPasswordCount;
+  }
+
+  async totpSecretToggleValue(visible: boolean) {
+    this.totpSecretRevealed = visible;
+
+    if (visible) {
+      await this.eventCollectionService.collect(
+        EventType.Cipher_ClientToggledTOTPSeedVisible,
+        this.cipher.id,
+        false,
+        this.cipher.organizationId,
+      );
+    }
   }
 
   setTotpCopyCode(e: TotpCodeValues) {

@@ -63,6 +63,8 @@ export type AccountAssetServiceData = {
   registeredAt: string;
   plan: string;
   billingType: string;
+  rechargeChannel: string;
+  cardholderName: string;
   cardNumber: string;
   cardExpiry: string;
   cardCvv: string;
@@ -71,8 +73,14 @@ export type AccountAssetServiceData = {
 
 export type AccountAssetIpData = {
   address: string;
+  port: string;
+  supplier: string;
+  username: string;
+  password: string;
+  country: string;
   status: AccountAssetIpStatus;
   purchasedAt: string;
+  validityDays: string;
   expiresAt: string;
 };
 
@@ -81,10 +89,17 @@ export type AccountAssetIpStatus = "normal" | "expired" | "void" | "banned";
 export type AccountAssetEmailData = {
   year: string;
   country: string;
+  purchaseChannel: string;
   status: AccountAssetEmailStatus;
 };
 
-export type AccountAssetEmailStatus = "normal" | "banned";
+export type AccountAssetEmailStatus = "normal" | "banned" | "abnormal";
+
+export const ACCOUNT_ASSET_EMAIL_STATUS_I18N_KEYS: Record<AccountAssetEmailStatus, string> = {
+  normal: "emailStatusNormal",
+  banned: "emailStatusBanned",
+  abnormal: "emailStatusAbnormal",
+};
 
 export const ACCOUNT_ASSET_IP_STATUS_I18N_KEYS: Record<AccountAssetIpStatus, string> = {
   normal: "ipStatusNormal",
@@ -97,7 +112,11 @@ export const ACCOUNT_ASSET_IP_STATUS_VALUES = Object.keys(
   ACCOUNT_ASSET_IP_STATUS_I18N_KEYS,
 ) as AccountAssetIpStatus[];
 
-export const ACCOUNT_ASSET_EMAIL_STATUS_VALUES: AccountAssetEmailStatus[] = ["normal", "banned"];
+export const ACCOUNT_ASSET_EMAIL_STATUS_VALUES: AccountAssetEmailStatus[] = [
+  "normal",
+  "banned",
+  "abnormal",
+];
 
 export function normalizeAccountAssetIpStatus(status: unknown): AccountAssetIpStatus {
   const normalized = String(status ?? "")
@@ -128,6 +147,8 @@ export function emptyAccountAssetService(): AccountAssetServiceData {
     registeredAt: "",
     plan: "",
     billingType: "",
+    rechargeChannel: "",
+    cardholderName: "",
     cardNumber: "",
     cardExpiry: "",
     cardCvv: "",
@@ -138,8 +159,14 @@ export function emptyAccountAssetService(): AccountAssetServiceData {
 export function emptyAccountAssetIp(): AccountAssetIpData {
   return {
     address: "",
+    port: "",
+    supplier: "",
+    username: "",
+    password: "",
+    country: "",
     status: "normal",
     purchasedAt: "",
+    validityDays: "",
     expiresAt: "",
   };
 }
@@ -148,6 +175,7 @@ export function emptyAccountAssetEmail(): AccountAssetEmailData {
   return {
     year: "",
     country: "",
+    purchaseChannel: "",
     status: "normal",
   };
 }

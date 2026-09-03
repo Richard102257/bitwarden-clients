@@ -37,6 +37,7 @@ import {
   LinkComponent,
 } from "@bitwarden/components";
 
+import { AccountAssetsViewComponent } from "./account-assets/account-assets-view.component";
 import { AdditionalOptionsComponent } from "./additional-options/additional-options.component";
 import { AttachmentsV2ViewComponent } from "./attachments/attachments-v2-view.component";
 import { AutofillOptionsViewComponent } from "./autofill-options/autofill-options-view.component";
@@ -74,11 +75,14 @@ import { ViewIdentitySectionsComponent } from "./view-identity-sections/view-ide
     ViewIdentitySectionsComponent,
     LoginCredentialsViewComponent,
     AutofillOptionsViewComponent,
+    AccountAssetsViewComponent,
     LinkComponent,
     TypographyModule,
   ],
 })
 export class CipherViewComponent {
+  readonly cipherType = CipherType;
+
   /**
    * The cipher to display details for
    */
@@ -237,7 +241,7 @@ export class CipherViewComponent {
     const cipher = this.cipher();
     const uris = cipher?.login?.uris.length ?? 0;
 
-    return uris > 0;
+    return uris > 0 || cipher?.login?.autofillOnPageLoad != null;
   });
 
   readonly hasSshKey = computed(() => {

@@ -10,9 +10,12 @@ import { RoutedVaultFilterService } from "./routed-vault-filter.service";
 import { Vfo1TerminologyService } from "./vfo1-terminology.service";
 
 describe("RoutedVaultFilterService", () => {
-  function setup(flagEnabled: boolean, queryParams: Record<string, string> = {}) {
+  function setup(
+    flagEnabled: boolean,
+    queryParams: Record<string, string> = {},
+    queryParamMap = new BehaviorSubject<ParamMap>(convertToParamMap(queryParams)),
+  ) {
     const paramMap = new BehaviorSubject<ParamMap>(convertToParamMap({}));
-    const queryParamMap = new BehaviorSubject<ParamMap>(convertToParamMap(queryParams));
 
     TestBed.configureTestingModule({
       providers: [
@@ -26,6 +29,18 @@ describe("RoutedVaultFilterService", () => {
   }
 
   describe("filter$ reader", () => {
+    it("does not emit again when unrelated query params change", () => {
+      const queryParamMap = new BehaviorSubject<ParamMap>(convertToParamMap({}));
+      const service = setup(false, {}, queryParamMap);
+      const filters: RoutedVaultFilterModel[] = [];
+      const subscription = service.filter$.subscribe((filter) => filters.push(filter));
+
+      queryParamMap.next(convertToParamMap({ itemId: "cipher-1", action: "view" }));
+
+      expect(filters).toHaveLength(1);
+      subscription.unsubscribe();
+    });
+
     it("reads the collection from the legacy collectionId query param", async () => {
       const service = setup(false, { collectionId: "col-legacy" });
 

@@ -38,7 +38,7 @@ const dialogSizeToWidth = {
   small: "md:tw-max-w-sm",
   default: "md:tw-max-w-xl",
   large: "md:tw-max-w-3xl",
-  "extra-large": "md:tw-max-w-7xl",
+  "extra-large": "md:tw-max-w-[calc(100vw-3rem)] 2xl:tw-max-w-[92rem]",
 } as const;
 
 const drawerSizeToWidth = {

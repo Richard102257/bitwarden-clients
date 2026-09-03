@@ -6,118 +6,186 @@
   [filters]="initialFilterValues()"
   [loading]="loading()"
   [selection]="selection"
+  [presentation]="presentation()"
   [(sort)]="sort"
   [queryParam]="filterNamespace"
   height="fill"
   (selectedChange)="selectedChange.emit($event)"
 >
   <bit-table-toolbar>
-    <bit-search class="tw-flex-1" [placeholder]="'search' | i18n"></bit-search>
+    <bit-search
+      class="tw-w-full tw-max-w-sm tw-flex-none"
+      [placeholder]="'search' | i18n"
+    ></bit-search>
+
+    <bit-filter-menu
+      [key]="filterKeys.searchField"
+      [placeholderText]="'searchAllEditableFields' | i18n"
+      [unsetLabel]="'searchAllEditableFields' | i18n"
+    >
+      <bit-filter-option value="all">{{ "searchAllEditableFields" | i18n }}</bit-filter-option>
+      <bit-filter-section [label]="'searchFieldGroupLogin' | i18n">
+        <bit-filter-option value="name">{{ "name" | i18n }}</bit-filter-option>
+        <bit-filter-option value="username">{{ "username" | i18n }}</bit-filter-option>
+        <bit-filter-option value="password">{{ "password" | i18n }}</bit-filter-option>
+        <bit-filter-option value="url">{{ "uri" | i18n }}</bit-filter-option>
+        <bit-filter-option value="totp">{{ "authenticatorKey" | i18n }}</bit-filter-option>
+        <bit-filter-option value="notes">{{ "notes" | i18n }}</bit-filter-option>
+      </bit-filter-section>
+      <bit-filter-section [label]="'searchFieldGroupAccountAssets' | i18n">
+        <bit-filter-option value="gpt">{{ "gptAccount" | i18n }}</bit-filter-option>
+        <bit-filter-option value="claude">{{ "claudeAccount" | i18n }}</bit-filter-option>
+        <bit-filter-option value="ip">{{ "ipAddress" | i18n }}</bit-filter-option>
+        <bit-filter-option value="emailAsset">{{ "emailAsset" | i18n }}</bit-filter-option>
+        <bit-filter-option value="additional">{{ "accountAssetNotes" | i18n }}</bit-filter-option>
+      </bit-filter-section>
+      <bit-filter-section [label]="'searchFieldGroupOther' | i18n">
+        <bit-filter-option value="custom">{{ "customFields" | i18n }}</bit-filter-option>
+        <bit-filter-option value="attachment">{{ "attachments" | i18n }}</bit-filter-option>
+        <bit-filter-option value="id">ID</bit-filter-option>
+      </bit-filter-section>
+    </bit-filter-menu>
+
+    <!--
+      Keep every vault filter in the table toolbar. `bit-table-toolbar` renders
+      these controls in its responsive filter row directly below the search row;
+      putting them here avoids the old footer-only filter strip.
+    -->
+    <bit-filter-menu
+      [key]="filterKeys.type"
+      [placeholderText]="'type' | i18n"
+      [unsetLabel]="'all' | i18n"
+    >
+      @for (cipherType of availableCipherTypes(); track cipherType) {
+        <bit-filter-option [value]="cipherType">
+          {{ cipherTypeLabel(cipherType) | i18n }}
+        </bit-filter-option>
+      }
+    </bit-filter-menu>
+
+    <!--
+      The pointer-events override below overrides `BaseChipDirective`'s own
+      `aria-disabled:tw-pointer-events-none` so the tooltip can fire.
+    -->
+    <bit-filter-toggle
+      [key]="filterKeys.favorites"
+      [label]="'favorites' | i18n"
+      icon="bwi-star"
+      iconActive="bwi-star-f"
+      [disabled]="noFavorites()"
+      [bitTooltip]="favoritesDisabledTooltip()"
+      [style.pointer-events]="'auto'"
+    ></bit-filter-toggle>
+
+    @if (multipleVaults()) {
+      <bit-filter-menu [key]="filterKeys.vault" [placeholderText]="'vault' | i18n" multiple>
+        @if (showMyVaultOption()) {
+          <bit-filter-option [value]="MY_VAULT">{{ "myVault" | i18n }}</bit-filter-option>
+        }
+        @for (organization of sortedOrganizations(); track organization.id) {
+          <bit-filter-option [value]="organization.id">{{ organization.name }}</bit-filter-option>
+        }
+      </bit-filter-menu>
+    }
+
+    @if (showSharedFolders()) {
+      <bit-filter-menu
+        [key]="filterKeys.sharedFolder"
+        [placeholderText]="'sharedFolders' | i18n"
+        multiple
+      >
+        @if (groupSharedFolders()) {
+          @for (group of groupedSharedFolders(); track group.organizationId) {
+            <bit-filter-section [label]="group.name" collapsible>
+              @for (collection of group.collections; track collection.id) {
+                <bit-filter-option [value]="collection.id">{{ collection.name }}</bit-filter-option>
+              }
+            </bit-filter-section>
+          }
+        } @else {
+          @for (collection of sortedCollections(); track collection.id) {
+            <bit-filter-option [value]="collection.id">{{ collection.name }}</bit-filter-option>
+          }
+        }
+      </bit-filter-menu>
+    }
+
+    <bit-filter-menu
+      [key]="filterKeys.folder"
+      [placeholderText]="'myFolders' | i18n"
+      multiple
+      [disabled]="noFolders()"
+      [bitTooltip]="foldersDisabledTooltip()"
+      [style.pointer-events]="'auto'"
+    >
+      <bit-filter-option [value]="NO_FOLDER">{{ "noneFolder" | i18n }}</bit-filter-option>
+      @for (folder of sortedFolders(); track folder.id) {
+        <bit-filter-option [value]="folder.id">{{ folder.name }}</bit-filter-option>
+      }
+    </bit-filter-menu>
+
+    <bit-filter-menu
+      [key]="filterKeys.ipStatus"
+      [placeholderText]="'ipStatus' | i18n"
+      [unsetLabel]="'all' | i18n"
+    >
+      @for (status of ipStatusFilterOptions; track status) {
+        <bit-filter-option [value]="status">{{ status | i18n }}</bit-filter-option>
+      }
+    </bit-filter-menu>
+
+    <bit-filter-menu
+      [key]="filterKeys.accountType"
+      [placeholderText]="'accountType' | i18n"
+      [unsetLabel]="'all' | i18n"
+    >
+      <bit-filter-option value="all">{{ "all" | i18n }}</bit-filter-option>
+      <bit-filter-option value="gpt">ChatGPT</bit-filter-option>
+      <bit-filter-option value="claude">Claude</bit-filter-option>
+    </bit-filter-menu>
+
+    <bit-filter-menu
+      [key]="filterKeys.accountStatus"
+      [placeholderText]="'accountStatus' | i18n"
+      [unsetLabel]="'all' | i18n"
+    >
+      <bit-filter-option value="all">{{ "all" | i18n }}</bit-filter-option>
+      @for (status of accountStatusFilterOptions; track status) {
+        <bit-filter-option [value]="status">{{ status | i18n }}</bit-filter-option>
+      }
+    </bit-filter-menu>
+
+    <bit-filter-menu
+      [key]="filterKeys.expiryStatus"
+      [placeholderText]="'expiryStatus' | i18n"
+      [unsetLabel]="'all' | i18n"
+    >
+      @for (status of expiryStatusFilterOptions; track status) {
+        <bit-filter-option [value]="status">
+          {{ (status === "expired" ? "accountAssetExpired" : "accountAssetExpiringSoon") | i18n }}
+        </bit-filter-option>
+      }
+    </bit-filter-menu>
 
     <!-- Page-level controls (Import, Add, ...) are the host's concern, not the table's. -->
     <ng-content select="[slot=toolbar]" slot="end"></ng-content>
   </bit-table-toolbar>
 
-  <!--
-    Facet controls live in the bottom-left footer so the list header remains compact. The footer
-    wraps on narrow screens while keeping the result summary and date sort control together.
-  -->
+  <!-- Stable 1-based position in the currently filtered and sorted result set. -->
+  <bit-column width="56px">
+    <bit-header-cell>{{ "serialNumber" | i18n }}</bit-header-cell>
+    <bit-cell class="jin-vault-card-serial" *bitCellDef="table.columns.serial; let row">
+      <span class="tw-w-full tw-text-center tw-tabular-nums tw-text-muted">
+        {{ vaultTable.rowNumber(row) }}
+      </span>
+    </bit-cell>
+  </bit-column>
+
+  <!-- Result summary and creation-date sort remain in the footer, separate from the filters. -->
   <div
     slot="footer"
-    class="tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-px-5 tw-py-3"
+    class="tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2 tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-px-5 tw-py-3"
   >
-    <div class="tw-flex tw-min-w-0 tw-flex-1 tw-flex-wrap tw-items-center tw-gap-2">
-      <bit-filter-menu
-        [key]="filterKeys.searchField"
-        [placeholderText]="'search' | i18n"
-        [unsetLabel]="'all' | i18n"
-      >
-        <bit-filter-option value="all">{{ "all" | i18n }}</bit-filter-option>
-        <bit-filter-option value="name">{{ "name" | i18n }}</bit-filter-option>
-        <bit-filter-option value="username">{{ "username" | i18n }}</bit-filter-option>
-        <bit-filter-option value="url">{{ "uri" | i18n }}</bit-filter-option>
-        <bit-filter-option value="notes">{{ "notes" | i18n }}</bit-filter-option>
-        <bit-filter-option value="custom">{{ "customFields" | i18n }}</bit-filter-option>
-        <bit-filter-option value="attachment">{{ "attachments" | i18n }}</bit-filter-option>
-        <bit-filter-option value="id">ID</bit-filter-option>
-      </bit-filter-menu>
-
-      <bit-filter-menu
-        [key]="filterKeys.type"
-        [placeholderText]="'type' | i18n"
-        [unsetLabel]="'all' | i18n"
-      >
-        @for (cipherType of availableCipherTypes(); track cipherType) {
-          <bit-filter-option [value]="cipherType">
-            {{ cipherTypeLabel(cipherType) | i18n }}
-          </bit-filter-option>
-        }
-      </bit-filter-menu>
-
-      <!--
-        The pointer-events override below overrides `BaseChipDirective`'s own
-        `aria-disabled:tw-pointer-events-none` so the tooltip can fire.
-      -->
-      <bit-filter-toggle
-        [key]="filterKeys.favorites"
-        [label]="'favorites' | i18n"
-        icon="bwi-star"
-        iconActive="bwi-star-f"
-        [disabled]="noFavorites()"
-        [bitTooltip]="favoritesDisabledTooltip()"
-        [style.pointer-events]="'auto'"
-      ></bit-filter-toggle>
-
-      @if (multipleVaults()) {
-        <bit-filter-menu [key]="filterKeys.vault" [placeholderText]="'vault' | i18n" multiple>
-          @if (showMyVaultOption()) {
-            <bit-filter-option [value]="MY_VAULT">{{ "myVault" | i18n }}</bit-filter-option>
-          }
-          @for (organization of sortedOrganizations(); track organization.id) {
-            <bit-filter-option [value]="organization.id">{{ organization.name }}</bit-filter-option>
-          }
-        </bit-filter-menu>
-      }
-
-      @if (showSharedFolders()) {
-        <bit-filter-menu
-          [key]="filterKeys.sharedFolder"
-          [placeholderText]="'sharedFolders' | i18n"
-          multiple
-        >
-          @if (groupSharedFolders()) {
-            @for (group of groupedSharedFolders(); track group.organizationId) {
-              <bit-filter-section [label]="group.name" collapsible>
-                @for (collection of group.collections; track collection.id) {
-                  <bit-filter-option [value]="collection.id">{{
-                    collection.name
-                  }}</bit-filter-option>
-                }
-              </bit-filter-section>
-            }
-          } @else {
-            @for (collection of sortedCollections(); track collection.id) {
-              <bit-filter-option [value]="collection.id">{{ collection.name }}</bit-filter-option>
-            }
-          }
-        </bit-filter-menu>
-      }
-
-      <bit-filter-menu
-        [key]="filterKeys.folder"
-        [placeholderText]="'myFolders' | i18n"
-        multiple
-        [disabled]="noFolders()"
-        [bitTooltip]="foldersDisabledTooltip()"
-        [style.pointer-events]="'auto'"
-      >
-        <bit-filter-option [value]="NO_FOLDER">{{ "noneFolder" | i18n }}</bit-filter-option>
-        @for (folder of sortedFolders(); track folder.id) {
-          <bit-filter-option [value]="folder.id">{{ folder.name }}</bit-filter-option>
-        }
-      </bit-filter-menu>
-    </div>
-
     <div class="tw-flex tw-shrink-0 tw-items-center tw-gap-2">
       <span class="tw-whitespace-nowrap tw-text-sm tw-tabular-nums tw-text-fg-body-subtle">
         {{ "searchResultsSummary" | i18n: filteredCount() : totalCount() }}
@@ -132,6 +200,20 @@
         (click)="toggleCreatedSort()"
       >
         {{ (createdSortDirection() === "desc" ? "createdDateNewest" : "createdDateOldest") | i18n }}
+      </button>
+      <button
+        type="button"
+        bitButton
+        buttonType="subtle"
+        size="small"
+        [startIcon]="nearestExpirySortIcon()"
+        [attr.aria-label]="'sortByNearestExpiry' | i18n"
+        (click)="toggleNearestExpirySort()"
+      >
+        {{
+          (nearestExpirySortDirection() === "asc" ? "nearestExpirySoonest" : "nearestExpiryLatest")
+            | i18n
+        }}
       </button>
     </div>
   </div>
@@ -160,9 +242,12 @@
   <bit-column sortable defaultSort="asc" width="minmax(240px, 480px)">
     <bit-header-cell>{{ "name" | i18n }}</bit-header-cell>
 
-    <bit-cell [truncate]="false" *bitCellDef="table.columns.name; let row">
-      <app-vault-icon slot="start" [cipher]="row" />
-
+    <bit-cell
+      class="jin-vault-card-name"
+      [truncate]="false"
+      *bitCellDef="table.columns.name; let row"
+    >
+      @let details = listDetails(row);
       <span class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5">
         @if (itemAction()) {
           <button
@@ -200,24 +285,19 @@
         }
       </span>
 
-      @let details = listDetails(row);
-      <span
-        slot="secondary"
-        class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-1.5 tw-break-words"
-      >
-        @if (subtitle(row)) {
-          <span class="tw-truncate">{{ subtitle(row) }}</span>
-        }
-        @for (field of details.customFields; track field.name + ":" + field.value) {
-          <span
-            class="tw-inline-flex tw-max-w-full tw-items-start tw-gap-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-secondary-100 tw-px-2 tw-py-0.5 tw-text-xs tw-break-words"
-            [title]="field.name + ': ' + field.value"
-          >
-            <span class="tw-shrink-0 tw-font-medium">{{ field.name }}:</span>
-            <span class="tw-break-all tw-font-mono">{{ field.value }}</span>
-          </span>
-        }
-      </span>
+      @if (subtitle(row)) {
+        <span slot="secondary" class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5 tw-truncate">
+          @if (details.username && details.accountAssets.email.statusKey) {
+            <span
+              class="jin-vault-email-status tw-shrink-0 tw-rounded-full tw-border tw-border-solid tw-px-1.5 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
+              [ngClass]="emailStatusClass(details.accountAssets.email.statusKey)"
+            >
+              {{ details.accountAssets.email.statusKey | i18n }}
+            </span>
+          }
+          {{ subtitle(row) }}
+        </span>
+      }
     </bit-cell>
 
     <!-- Two lines of content, so the default single-bar skeleton would under-represent it. -->
@@ -228,9 +308,13 @@
   </bit-column>
 
   <!-- IP asset -->
-  <bit-column width="minmax(280px, 340px)">
+  <bit-column width="minmax(240px, 300px)">
     <bit-header-cell>{{ "ipInformation" | i18n }}</bit-header-cell>
-    <bit-cell [truncate]="false" *bitCellDef="table.columns.ip; let row">
+    <bit-cell
+      class="jin-vault-card-ip-cell"
+      [truncate]="false"
+      *bitCellDef="table.columns.ip; let row"
+    >
       @let ip = listDetails(row).accountAssets.ip;
       <div class="jin-vault-account-card jin-vault-account-card-ip jin-vault-ip-card tw-min-w-0">
         <div
@@ -254,12 +338,21 @@
 
         <div
           class="jin-vault-account-primary-value tw-mt-2 tw-min-w-0 tw-truncate tw-font-mono tw-text-sm tw-font-semibold"
-          [title]="ip.address || ''"
+          [title]="ip.address ? (ip.port ? ip.address + ':' + ip.port : ip.address) : ''"
         >
-          {{ ip.address || "—" }}
+          {{ ip.address ? (ip.port ? ip.address + ":" + ip.port : ip.address) : "—" }}
         </div>
 
-        <dl class="jin-vault-account-dates tw-m-0 tw-mt-2 tw-grid tw-gap-1">
+        @if (ip.supplier) {
+          <div
+            class="tw-mt-0.5 tw-min-w-0 tw-truncate tw-text-xs tw-text-muted"
+            [title]="ip.supplier"
+          >
+            <span class="tw-font-medium">{{ "ipSupplier" | i18n }}:</span>{{ ip.supplier }}
+          </div>
+        }
+
+        <dl class="jin-vault-account-dates tw-m-0 tw-mt-1 tw-grid tw-gap-1">
           <div class="tw-flex tw-min-w-0 tw-items-center tw-justify-between tw-gap-2">
             <dt>{{ "assetPurchasedAtShort" | i18n }}</dt>
             <dd
@@ -284,7 +377,7 @@
         @if (ip.expiry.state === "warning" || ip.expiry.state === "expired") {
           <div
             role="status"
-            class="jin-vault-account-alert tw-mt-2 tw-flex tw-items-center tw-gap-1 tw-text-xs tw-font-semibold"
+            class="jin-vault-account-alert tw-mt-1 tw-inline-flex tw-items-center tw-gap-1 tw-align-middle tw-text-xs tw-font-semibold"
             [ngClass]="expiryAttentionClass(ip.expiry.state)"
           >
             <bit-icon name="bwi-warning" aria-hidden="true" class="tw-shrink-0" />
@@ -297,7 +390,7 @@
         @if (ip.expiry.state === "warning" && ip.expiry.countdown) {
           <span
             role="timer"
-            class="jin-vault-countdown tw-mt-1.5"
+            class="jin-vault-countdown tw-mt-1 tw-ml-1 tw-align-middle"
             [ngClass]="expiryAttentionClass(ip.expiry.state)"
             [attr.aria-label]="expiryCountdown(ip.expiry)"
             aria-live="off"
@@ -329,12 +422,16 @@
   </bit-column>
 
   <!-- Service accounts -->
-  <bit-column width="minmax(480px, 640px)">
+  <bit-column width="minmax(420px, 560px)">
     <bit-header-cell>{{ "account" | i18n }}</bit-header-cell>
-    <bit-cell [truncate]="false" *bitCellDef="table.columns.account; let row">
+    <bit-cell
+      class="jin-vault-card-account-cell"
+      [truncate]="false"
+      *bitCellDef="table.columns.account; let row"
+    >
       @let assets = listDetails(row).accountAssets;
       <div
-        class="jin-vault-account-summary jin-vault-service-summary tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-2 xl:tw-grid-cols-2"
+        class="jin-vault-account-summary jin-vault-service-summary tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-1.5 xl:tw-grid-cols-2"
       >
         @for (
           service of [
@@ -376,11 +473,11 @@
               !service.asset.registeredAt &&
               service.asset.expiry.state === "none"
             ) {
-              <p class="jin-vault-account-empty tw-mb-0 tw-mt-2">
+              <p class="jin-vault-account-empty tw-mb-0 tw-mt-1">
                 {{ "accountAssetNoRegistrationInfo" | i18n }}
               </p>
             } @else {
-              <dl class="jin-vault-account-dates tw-m-0 tw-mt-2 tw-grid tw-gap-1">
+              <dl class="jin-vault-account-dates tw-m-0 tw-mt-1 tw-grid tw-gap-1">
                 <div class="tw-flex tw-min-w-0 tw-items-center tw-justify-between tw-gap-2">
                   <dt>{{ "assetRegisteredAtShort" | i18n }}</dt>
                   <dd
@@ -407,7 +504,7 @@
               ) {
                 <div
                   role="status"
-                  class="jin-vault-account-alert tw-mt-2 tw-flex tw-items-center tw-gap-1 tw-text-xs tw-font-semibold"
+                  class="jin-vault-account-alert tw-mt-1 tw-inline-flex tw-items-center tw-gap-1 tw-align-middle tw-text-xs tw-font-semibold"
                   [ngClass]="expiryAttentionClass(service.asset.expiry.state)"
                 >
                   <bit-icon name="bwi-warning" aria-hidden="true" class="tw-shrink-0" />
@@ -422,7 +519,7 @@
               @if (service.asset.expiry.state === "warning" && service.asset.expiry.countdown) {
                 <span
                   role="timer"
-                  class="jin-vault-countdown tw-mt-1.5"
+                  class="jin-vault-countdown tw-mt-1 tw-ml-1 tw-align-middle"
                   [ngClass]="expiryAttentionClass(service.asset.expiry.state)"
                   [attr.aria-label]="expiryCountdown(service.asset.expiry)"
                   aria-live="off"
@@ -506,5 +603,11 @@
   <bit-column sortable defaultSort="desc" [sortFn]="sortByCreatedAt" width="0px">
     <bit-header-cell></bit-header-cell>
     <bit-cell *bitCellDef="table.columns.createdAt; let row"></bit-cell>
+  </bit-column>
+
+  <!-- Synthetic column used by the toolbar's nearest-expiry sort control. -->
+  <bit-column sortable [sortFn]="sortByNearestExpiry" width="0px">
+    <bit-header-cell></bit-header-cell>
+    <bit-cell *bitCellDef="table.columns.nearestExpiry; let row"></bit-cell>
   </bit-column>
 </bit-table-v2>

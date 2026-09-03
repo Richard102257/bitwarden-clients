@@ -53,6 +53,7 @@ describe("getVaultItemListDetails", () => {
           name: "ip",
           value: JSON.stringify({
             address: "192.168.0.47",
+            supplier: "Example Networks",
             purchasedAt: "2026-08-20T09:30:00",
             expiresAt: "2026-09-01T12:00:00",
           }),
@@ -77,6 +78,7 @@ describe("getVaultItemListDetails", () => {
       expect(details.accountAssets).toEqual({
         ip: {
           address: "192.168.0.47",
+          supplier: "Example Networks",
           statusKey: "ipStatusNormal",
           purchasedAt: "2026-08-20 09:30",
           expiry: {
@@ -98,6 +100,7 @@ describe("getVaultItemListDetails", () => {
           statusKey: "accountStatusUnregistered",
           expiry: { date: "2026-08-20 12:00", state: "expired" },
         },
+        email: {},
       });
     } finally {
       jest.useRealTimers();
@@ -130,6 +133,40 @@ describe("getVaultItemListDetails", () => {
     ];
     expect(getVaultItemListDetails(withoutStatus).accountAssets.ip.statusKey).toBe(
       "ipStatusNormal",
+    );
+  });
+
+  it("shows the persisted email status and defaults it to normal", () => {
+    const cipher = loginCipher();
+    cipher.fields = [
+      Object.assign(new FieldView(), {
+        name: "email_asset",
+        value: JSON.stringify({ year: "2026", status: "banned" }),
+      }),
+    ];
+
+    expect(getVaultItemListDetails(cipher).accountAssets.email.statusKey).toBe("emailStatusBanned");
+
+    const withoutStatus = loginCipher();
+    withoutStatus.fields = [
+      Object.assign(new FieldView(), {
+        name: "email_asset",
+        value: JSON.stringify({ year: "2026" }),
+      }),
+    ];
+    expect(getVaultItemListDetails(withoutStatus).accountAssets.email.statusKey).toBe(
+      "emailStatusNormal",
+    );
+
+    const abnormal = loginCipher();
+    abnormal.fields = [
+      Object.assign(new FieldView(), {
+        name: "email_asset",
+        value: JSON.stringify({ year: "2026", status: "abnormal" }),
+      }),
+    ];
+    expect(getVaultItemListDetails(abnormal).accountAssets.email.statusKey).toBe(
+      "emailStatusAbnormal",
     );
   });
 

@@ -22,6 +22,11 @@ export class PasswordLoginCredentials {
 
     /** Prefetched prelogin data. If provided, skips the prelogin API call during login. */
     public preFetchedPreloginData?: PasswordPreloginData,
+
+    /** Standalone mailbox code required by the custom web authentication flow. */
+    public emailCode?: string,
+    public emailCodeChallengeId?: string,
+    public emailCodePurpose: "login" | "registration" = "login",
   ) {}
 }
 

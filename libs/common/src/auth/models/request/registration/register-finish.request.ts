@@ -31,5 +31,10 @@ export class RegisterFinishRequest {
 
     // Open-org-invite data (only applies on web).
     public openOrgInvite?: OpenOrgInviteRequest,
+
+    // Standalone mailbox code required by the custom web registration flow.
+    public emailCodeChallengeId?: string,
+    public emailCode?: string,
+    public clientType?: string,
   ) {}
 }

@@ -1,3 +1,6 @@
+<td bitCell [ngClass]="RowHeightClass" class="tw-w-14 tw-text-center tw-tabular-nums tw-text-muted">
+  {{ rowIndex }}
+</td>
 <td bitCell [ngClass]="RowHeightClass" class="tw-min-w-fit">
   @if (this.canEditCollection || this.canDeleteCollection) {
     <input
@@ -10,18 +13,6 @@
       [attr.aria-label]="'collectionItemSelect' | vfo1I18n: 'sharedFolderItemSelect'"
     />
   }
-</td>
-<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-fit">
-  <div aria-hidden="true">
-    <bit-icon
-      fixedWidth
-      class="bwi-lg"
-      [name]="
-        (collection.type === DefaultCollectionType ? 'bwi-user' : 'bwi-collection-shared')
-          | vfo1Icon
-      "
-    />
-  </div>
 </td>
 <td bitCell [ngClass]="RowHeightClass">
   <div class="tw-flex">
@@ -54,6 +45,9 @@
     }
   </div>
 </td>
+<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-[180px]"></td>
+<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-[180px]"></td>
+<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-[180px]"></td>
 @if (showOwner) {
   <td bitCell [ngClass]="RowHeightClass" class="tw-hidden lg:tw-table-cell">
     <app-org-badge

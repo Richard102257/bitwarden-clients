@@ -21,6 +21,7 @@ import {
   LoginSuccessHandlerService,
   PasswordLoginCredentials,
 } from "@bitwarden/auth/common";
+import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { InternalPolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { DevicesApiServiceAbstraction } from "@bitwarden/common/auth/abstractions/devices-api.service.abstraction";
@@ -54,6 +55,7 @@ import {
   IconButtonModule,
   IconModule,
   LinkModule,
+  ToggleGroupModule,
   ToastService,
   TooltipDirective,
 } from "@bitwarden/components";
@@ -65,11 +67,13 @@ const BroadcasterSubscriptionId = "LoginComponent";
 // FIXME: update to use a const object instead of a typescript enum
 // eslint-disable-next-line @bitwarden/platform/no-enums
 export enum LoginUiState {
-  /** Display the email input field + continue button */
+  /** Display the complete login form */
   EMAIL_ENTRY = "EmailEntry",
   /** Display the master password input field + login submit button */
   MASTER_PASSWORD_ENTRY = "MasterPasswordEntry",
 }
+
+type LoginMode = "password" | "emailCode";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -87,6 +91,7 @@ export enum LoginUiState {
     JslibModule,
     ReactiveFormsModule,
     RouterModule,
+    ToggleGroupModule,
     TooltipDirective,
   ],
 })
@@ -104,7 +109,13 @@ export class LoginComponent implements OnInit, OnDestroy {
   LoginUiState = LoginUiState;
   isKnownDevice = false;
   loginUiState: LoginUiState = LoginUiState.EMAIL_ENTRY;
+  loginMode: LoginMode = "password";
   ssoRequired = false;
+  emailCodeChallengeId: string | null = null;
+  emailCodeSent = false;
+  emailCodeSending = false;
+  emailCodeRetryAfter = 0;
+  private emailCodeTimer: ReturnType<typeof setInterval> | undefined;
 
   formGroup = this.formBuilder.group(
     {
@@ -112,6 +123,18 @@ export class LoginComponent implements OnInit, OnDestroy {
       masterPassword: [
         "",
         [Validators.required, Validators.minLength(Utils.originalMinimumPasswordLength)],
+      ],
+      emailCode: [
+        "",
+        {
+          // The code is required only when the email-code login mode is selected.
+          // Keeping the control optional by default makes the password mode a
+          // single-submit flow while preserving the same form for both modes.
+          validators: [],
+          // The code is entered before the form's submit event (Continue), so
+          // keep this control synchronized on each input.
+          updateOn: "change",
+        },
       ],
       rememberEmail: [false],
     },
@@ -129,6 +152,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private anonLayoutWrapperDataService: AnonLayoutWrapperDataService,
     private appIdService: AppIdService,
+    private apiService: ApiService,
     private broadcasterService: BroadcasterService,
     private destroyRef: DestroyRef,
     private devicesApiService: DevicesApiServiceAbstraction,
@@ -191,6 +215,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.destroy$.next();
     this.destroy$.complete();
+    this.stopEmailCodeTimer();
   }
 
   /**
@@ -325,21 +350,37 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   submit = async (): Promise<void> => {
-    if (this.clientType === ClientType.Desktop) {
-      if (this.loginUiState !== LoginUiState.MASTER_PASSWORD_ENTRY) {
-        return;
-      }
-    }
+    const { email, masterPassword, emailCode } = this.formGroup.value;
 
-    const { email, masterPassword } = this.formGroup.value;
-
+    this.updateEmailCodeValidators();
     this.formGroup.markAllAsTouched();
     if (this.formGroup.invalid) {
       return;
     }
 
-    if (!email || !masterPassword) {
-      this.logService.error("Email and master password are required");
+    const usesEmailCode = this.loginMode === "emailCode";
+
+    if (usesEmailCode && (!this.emailCodeChallengeId || !/^\d{6}$/.test(emailCode?.trim() ?? ""))) {
+      this.formGroup.controls.emailCode.setErrors({
+        error: { message: this.i18nService.t("emailCodeRequired") },
+      });
+      return;
+    }
+
+    // Email-code login is a complete authentication method. The server
+    // validates the one-time code and the client uses its locally stored
+    // auto-unlock key to open the encrypted vault. Password mode still
+    // requires the master password as before.
+    if (!email || (!usesEmailCode && !masterPassword)) {
+      this.logService.error(
+        usesEmailCode
+          ? "Email and verification code are required"
+          : "Email and master password are required",
+      );
+      return;
+    }
+
+    if (email && !(await this.openOrgInviteDomainAllowed(email))) {
       return;
     }
 
@@ -353,20 +394,23 @@ export class LoginComponent implements OnInit, OnDestroy {
     const orgMasterPasswordPolicyOptions =
       this.orgPoliciesFromInvite?.enforcedPasswordPolicyOptions;
 
-    // This was kicked off when the user hit continue to the MP entry
-    // so await the result before continuing to login to ensure we
-    // don't call to get password prelogin data twice.
-    // Other MP login flows in the app don't prefetch this data.
-    const preFetchedPreloginData = await firstValueFrom(
-      this.passwordPreloginService.getPreloginData$(email),
-    );
+    // Password mode uses the normal pre-login KDF data. Email-code mode does
+    // not need the user's password; the strategy derives a throwaway value
+    // only to satisfy the legacy token shape while the server authenticates
+    // the one-time code.
+    const preFetchedPreloginData = usesEmailCode
+      ? undefined
+      : await firstValueFrom(this.passwordPreloginService.getPreloginData$(email));
 
     const credentials = new PasswordLoginCredentials(
       email,
-      masterPassword,
+      masterPassword ?? "",
       undefined,
       orgMasterPasswordPolicyOptions,
       preFetchedPreloginData,
+      usesEmailCode ? emailCode : undefined,
+      usesEmailCode ? (this.emailCodeChallengeId ?? undefined) : undefined,
+      "login",
     );
 
     try {
@@ -396,6 +440,14 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.formGroup.controls.masterPassword.setErrors({
               error: {
                 message: this.i18nService.t("invalidMasterPasswordConfirmEmailAndHost", host),
+              },
+            });
+          } else if (error.message?.toLowerCase().includes("email verification code")) {
+            this.formGroup.controls.emailCode.setErrors({
+              error: {
+                message: error.message.toLowerCase().includes("required")
+                  ? this.i18nService.t("emailCodeRequired")
+                  : this.i18nService.t("invalidEmailCode"),
               },
             });
           } else {
@@ -537,12 +589,66 @@ export class LoginComponent implements OnInit, OnDestroy {
   protected async startAuthRequestLogin(): Promise<void> {
     this.formGroup.get("masterPassword")?.clearValidators();
     this.formGroup.get("masterPassword")?.updateValueAndValidity();
+    this.formGroup.get("emailCode")?.clearValidators();
+    this.formGroup.get("emailCode")?.updateValueAndValidity();
 
     if (!this.formGroup.valid) {
       return;
     }
 
     await this.router.navigate(["/login-with-device"]);
+  }
+
+  /**
+   * Switch between the regular password login and the optional mailbox-code
+   * login. A password typed in password mode is cleared when switching to the
+   * code flow so it cannot be submitted invisibly in the first step.
+   */
+  protected setLoginMode(mode: LoginMode): void {
+    if (this.loginMode === mode) {
+      return;
+    }
+
+    this.loginMode = mode;
+    this.formGroup.controls.emailCode.reset();
+    this.formGroup.controls.emailCode.setErrors(null);
+    this.emailCodeChallengeId = null;
+    this.emailCodeSent = false;
+    if (mode === "emailCode") {
+      // Do not accidentally submit a password that was typed while the user
+      // was in password mode. It will be requested explicitly in step two.
+      this.formGroup.controls.masterPassword.reset();
+    }
+    this.stopEmailCodeTimer();
+    this.updateEmailCodeValidators();
+  }
+
+  private updateEmailCodeValidators(): void {
+    const emailCodeControl = this.formGroup.controls.emailCode;
+    if (this.loginMode === "emailCode") {
+      emailCodeControl.setValidators([Validators.required, Validators.pattern(/^\d{6}$/)]);
+    } else {
+      emailCodeControl.clearValidators();
+      emailCodeControl.setErrors(null);
+    }
+    emailCodeControl.updateValueAndValidity({ emitEvent: false });
+    this.updateMasterPasswordValidators();
+  }
+
+  private updateMasterPasswordValidators(): void {
+    const masterPasswordControl = this.formGroup.controls.masterPassword;
+    const requiresMasterPassword = this.loginMode === "password";
+
+    if (requiresMasterPassword) {
+      masterPasswordControl.setValidators([
+        Validators.required,
+        Validators.minLength(Utils.originalMinimumPasswordLength),
+      ]);
+    } else {
+      masterPasswordControl.clearValidators();
+      masterPasswordControl.setErrors(null);
+    }
+    masterPasswordControl.updateValueAndValidity({ emitEvent: false });
   }
 
   protected async toggleLoginUiState(
@@ -644,6 +750,64 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.prefetchPasswordPreloginData();
     await this.toggleLoginUiState(LoginUiState.MASTER_PASSWORD_ENTRY, override);
+  }
+
+  protected async sendEmailCode(): Promise<void> {
+    if (this.emailCodeSending || this.emailCodeRetryAfter > 0) {
+      return;
+    }
+
+    const email = this.emailFormControl.value?.trim();
+    if (!email) {
+      return;
+    }
+
+    if (!this.validateEmail()) {
+      return;
+    }
+
+    this.emailCodeSending = true;
+    try {
+      const env = await firstValueFrom(this.environmentService.environment$);
+      const response = await this.apiService.send(
+        "POST",
+        "/accounts/email-code/send",
+        { email, purpose: "login" },
+        false,
+        true,
+        env.getIdentityUrl(),
+      );
+      this.emailCodeChallengeId = response?.challengeId ?? null;
+      this.emailCodeSent = true;
+      this.startEmailCodeTimer(Number(response?.retryAfter ?? 60));
+    } catch (error) {
+      this.validationService.showError(error);
+    } finally {
+      this.emailCodeSending = false;
+    }
+  }
+
+  private startEmailCodeTimer(seconds: number): void {
+    this.stopEmailCodeTimer();
+    this.emailCodeRetryAfter = Math.max(0, seconds);
+    if (this.emailCodeRetryAfter === 0) {
+      return;
+    }
+    this.emailCodeTimer = setInterval(() => {
+      this.ngZone.run(() => {
+        this.emailCodeRetryAfter = Math.max(0, this.emailCodeRetryAfter - 1);
+        if (this.emailCodeRetryAfter === 0) {
+          this.stopEmailCodeTimer();
+        }
+      });
+    }, 1000);
+  }
+
+  private stopEmailCodeTimer(): void {
+    if (this.emailCodeTimer != null) {
+      clearInterval(this.emailCodeTimer);
+      this.emailCodeTimer = undefined;
+    }
   }
 
   /**
@@ -919,7 +1083,19 @@ export class LoginComponent implements OnInit, OnDestroy {
    */
   async onEmailInput(event: Event) {
     const emailInput = event.target as HTMLInputElement;
+    const previousEmail = this.emailFormControl.value?.trim().toLowerCase();
+    const nextEmail = emailInput.value.trim().toLowerCase();
     this.formGroup.controls.email.setValue(emailInput.value);
+    if (previousEmail !== nextEmail) {
+      // A challenge is bound to the normalized email address. Never allow a
+      // code issued for one mailbox to be submitted for another mailbox.
+      this.formGroup.controls.emailCode.reset();
+      this.emailCodeChallengeId = null;
+      this.emailCodeSent = false;
+      this.formGroup.controls.masterPassword.reset();
+      this.stopEmailCodeTimer();
+      this.updateMasterPasswordValidators();
+    }
     await this.persistEmailIfValid();
   }
 

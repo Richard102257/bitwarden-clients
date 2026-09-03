@@ -609,11 +609,104 @@
   "accountAssetsHint": {
     "message": "Keep email, GPT, Claude, IP and related account details together in this login."
   },
+  "accountAssetsProtected": {
+    "message": "Encrypted in your vault"
+  },
+  "accountAssetNotes": {
+    "message": "Additional details"
+  },
+  "searchAllEditableFields": {
+    "message": "All editable fields"
+  },
+  "searchFieldGroupLogin": {
+    "message": "Login information"
+  },
+  "searchFieldGroupAccountAssets": {
+    "message": "Account assets"
+  },
+  "searchFieldGroupOther": {
+    "message": "Other information"
+  },
+  "dateTimeUseCurrent": {
+    "message": "Current time"
+  },
+  "dateTimeInputPlaceholder": {
+    "message": "Type or paste a date and time, e.g. 2026-09-01 14:30"
+  },
+  "dateTimeFormatError": {
+    "message": "Enter a valid date and time."
+  },
+  "jinvaultJsonEditor": {
+    "message": "JSON quick edit"
+  },
+  "jinvaultJsonEditorHint": {
+    "message": "Export or paste the complete item as JSON. You can edit any field, including custom account-asset fields. Applying JSON only changes the draft; use Save to persist it."
+  },
+  "jinvaultJsonContent": {
+    "message": "Item JSON"
+  },
+  "jinvaultJsonApply": {
+    "message": "Apply JSON"
+  },
+  "jinvaultJsonChooseFile": {
+    "message": "Choose JSON file"
+  },
+  "jinvaultJsonDownload": {
+    "message": "Download JSON"
+  },
+  "jinvaultJsonCopy": {
+    "message": "Copy JSON"
+  },
+  "jinvaultJsonReset": {
+    "message": "Reset to current"
+  },
+  "jinvaultJsonSensitiveWarning": {
+    "message": "This JSON contains plaintext passwords, OTPs, card numbers, CVVs, and custom fields. Keep it secure and delete it when finished."
+  },
+  "jinvaultJsonExported": {
+    "message": "JSON downloaded"
+  },
+  "jinvaultJsonCopied": {
+    "message": "JSON copied"
+  },
+  "jinvaultJsonCopyError": {
+    "message": "Could not copy JSON. Check browser clipboard permissions."
+  },
+  "jinvaultJsonReadError": {
+    "message": "Could not read the JSON file."
+  },
+  "jinvaultJsonApplied": {
+    "message": "JSON applied to the draft. Review it and click Save."
+  },
+  "jinvaultJsonInvalidError": {
+    "message": "Invalid JSON or unsupported item format."
+  },
+  "jinvaultJsonEncryptedError": {
+    "message": "Encrypted exports cannot be edited here. Use an unencrypted JSON export after unlocking your vault."
+  },
+  "jinvaultJsonMultipleItemsError": {
+    "message": "The JSON contains multiple items. Include only one item or an item with the current ID."
+  },
+  "jinvaultJsonIdMismatchError": {
+    "message": "The JSON item ID does not match the item being edited."
+  },
+  "jinvaultJsonInvalidTypeError": {
+    "message": "The JSON item type is invalid."
+  },
+  "jinvaultJsonTypeMismatchError": {
+    "message": "The JSON item type does not match the item being edited."
+  },
+  "jinvaultJsonObjectError": {
+    "message": "The JSON root must be an item object or a single-item export."
+  },
   "gptAccount": {
     "message": "GPT account"
   },
   "claudeAccount": {
     "message": "Claude account"
+  },
+  "accountType": {
+    "message": "Account type"
   },
   "accountStatus": {
     "message": "Account status"
@@ -668,6 +761,12 @@
   },
   "accountBillingType": {
     "message": "Billing type"
+  },
+  "accountRechargeChannel": {
+    "message": "Recharge channel"
+  },
+  "accountRechargeChannelPlaceholder": {
+    "message": "Enter the recharge channel"
   },
   "selectBillingType": {
     "message": "Select billing type"
@@ -738,6 +837,16 @@
   "ipStatusBanned": {
     "message": "Banned"
   },
+  "expiryStatus": {
+    "message": "Expiry status"
+  },
+  "ipValidityDays": {
+    "message": "Validity (days)",
+    "description": "Validity duration for the IP asset, in days"
+  },
+  "ipValidityDaysPlaceholder": {
+    "message": "Enter number of days"
+  },
   "ipInformation": {
     "message": "IP details"
   },
@@ -759,6 +868,15 @@
   "selectEmailCountry": {
     "message": "Select a country or region"
   },
+  "emailCountryPlaceholder": {
+    "message": "Enter a country or region name"
+  },
+  "emailPurchaseChannel": {
+    "message": "Purchase channel"
+  },
+  "emailPurchaseChannelPlaceholder": {
+    "message": "Enter the purchase channel"
+  },
   "emailStatus": {
     "message": "Email status"
   },
@@ -767,6 +885,9 @@
   },
   "emailStatusBanned": {
     "message": "Banned"
+  },
+  "emailStatusAbnormal": {
+    "message": "Abnormal"
   },
   "emailCountryChina": { "message": "China" },
   "emailCountryUnitedStates": { "message": "United States" },
@@ -967,6 +1088,9 @@
   },
   "number": {
     "message": "Number"
+  },
+  "serialNumber": {
+    "message": "No."
   },
   "brand": {
     "message": "Brand"
@@ -6775,6 +6899,30 @@
   "ipAddress": {
     "message": "IP Address"
   },
+  "ipPort": {
+    "message": "Port"
+  },
+  "ipPortPlaceholder": {
+    "message": "Enter port"
+  },
+  "ipSupplier": {
+    "message": "Supplier"
+  },
+  "ipUsername": {
+    "message": "IP username"
+  },
+  "ipPassword": {
+    "message": "IP password"
+  },
+  "ipCountry": {
+    "message": "IP country or region"
+  },
+  "ipCountryPlaceholder": {
+    "message": "Enter an IP country or region name"
+  },
+  "selectIpCountry": {
+    "message": "Select an IP country or region"
+  },
   "confirmLogIn": {
     "message": "Confirm login"
   },
@@ -12018,6 +12166,15 @@
   },
   "sortByCreatedDate": {
     "message": "Sort by created date"
+  },
+  "nearestExpirySoonest": {
+    "message": "Soonest expiry first"
+  },
+  "nearestExpiryLatest": {
+    "message": "Latest expiry first"
+  },
+  "sortByNearestExpiry": {
+    "message": "Sort by nearest expiry"
   },
   "searchResultsSummary": {
     "message": "Showing $MATCHED$ of $TOTAL$ items",
@@ -17803,5 +17960,26 @@
         "example": "Login"
       }
     }
+  },
+  "emailCodeRequired": {
+    "message": "Enter the 6-digit email verification code."
+  },
+  "invalidEmailCode": {
+    "message": "The email verification code is invalid or expired."
+  },
+  "emailCodeSentHint": {
+    "message": "Check your email and enter the 6-digit code to continue."
+  },
+  "emailCodeUnlockHint": {
+    "message": "The email code is ready. Enter your master password to unlock your encrypted vault."
+  },
+  "loginMethod": {
+    "message": "Login method"
+  },
+  "loginWithMasterPassword": {
+    "message": "Master password"
+  },
+  "loginWithEmailCode": {
+    "message": "Email code"
   }
 }

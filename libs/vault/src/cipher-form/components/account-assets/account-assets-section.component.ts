@@ -1,7 +1,14 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   AbstractControl,
@@ -16,15 +23,21 @@ import { CipherType, FieldType } from "@bitwarden/common/vault/enums";
 import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
 import {
   CardComponent,
+  ButtonModule,
   FormFieldModule,
-  SectionHeaderComponent,
+  IconModule,
   SelectModule,
   TypographyModule,
 } from "@bitwarden/components";
+import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { CipherFormContainer } from "../../cipher-form-container";
 
+import {
+  AccountAssetDateTimePickerComponent,
+  normalizeAccountAssetDateTime,
+} from "./account-asset-date-time-picker.component";
 import {
   AccountAssetEmailData,
   AccountAssetEmailStatus,
@@ -62,11 +75,13 @@ const EARLIEST_EMAIL_YEAR = 1990;
     CommonModule,
     ReactiveFormsModule,
     CardComponent,
+    ButtonModule,
     FormFieldModule,
-    SectionHeaderComponent,
+    IconModule,
     SelectModule,
     TypographyModule,
     I18nPipe,
+    AccountAssetDateTimePickerComponent,
   ],
 })
 export class AccountAssetsSectionComponent implements OnInit {
@@ -75,13 +90,20 @@ export class AccountAssetsSectionComponent implements OnInit {
     claude: this.createServiceForm(),
     ip: this.formBuilder.group({
       address: [""],
+      port: [""],
+      supplier: [""],
+      username: [""],
+      password: [""],
+      country: [""],
       status: ["normal" as AccountAssetIpStatus],
       purchasedAt: [""],
+      validityDays: [""],
       expiresAt: [""],
     }),
     email: this.formBuilder.group({
       year: [""],
       country: [""],
+      purchaseChannel: [""],
       status: ["normal" as AccountAssetEmailStatus],
     }),
     secondaryEmailInfo: [""],
@@ -120,7 +142,11 @@ export class AccountAssetsSectionComponent implements OnInit {
   readonly emailStatusOptions: { value: AccountAssetEmailStatus; label: string }[] = [
     { value: "normal", label: "emailStatusNormal" },
     { value: "banned", label: "emailStatusBanned" },
+    { value: "abnormal", label: "emailStatusAbnormal" },
   ];
+
+  /** The last password returned by the inline auxiliary-email generator. */
+  readonly generatedSecondaryEmailPassword = signal("");
 
   readonly statusOptions = [
     { value: 0, label: "accountStatusUnregistered" },
@@ -165,6 +191,7 @@ export class AccountAssetsSectionComponent implements OnInit {
     private readonly cipherFormContainer: CipherFormContainer,
     private readonly formBuilder: FormBuilder,
     private readonly i18nService: I18nService,
+    private readonly passwordGenerationService: PasswordGenerationServiceAbstraction,
   ) {
     this.cipherFormContainer.registerChildForm("accountAssets", this.accountAssetsForm);
 
@@ -172,6 +199,8 @@ export class AccountAssetsSectionComponent implements OnInit {
       this.setupNumericFilter(this.serviceForm(serviceName).controls.cardNumber, 19);
       this.setupNumericFilter(this.serviceForm(serviceName).controls.cardCvv, 3);
     }
+    this.setupNumericFilter(this.accountAssetsForm.controls.ip.controls.validityDays, 6);
+    this.setupNumericFilter(this.accountAssetsForm.controls.ip.controls.port, 5);
 
     this.accountAssetsForm.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -185,6 +214,7 @@ export class AccountAssetsSectionComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.generatedSecondaryEmailPassword.set("");
     const prefillCipher = this.cipherFormContainer.getInitialCipherView();
     if (prefillCipher && prefillCipher.type !== CipherType.Login) {
       return;
@@ -212,6 +242,36 @@ export class AccountAssetsSectionComponent implements OnInit {
     return this.accountAssetsForm.controls[serviceName] as FormGroup;
   }
 
+  async generateSecondaryEmailPassword() {
+    const [options] = await this.passwordGenerationService.getOptions();
+    const password = await this.passwordGenerationService.generatePassword(options);
+    if (password) {
+      this.generatedSecondaryEmailPassword.set(password);
+    }
+  }
+
+  /**
+   * Accept the common proxy-style shorthand `ip:port:username:password` when
+   * it is pasted into the IP address field. Extra colons are kept in the
+   * password segment so passwords containing a colon are not truncated.
+   */
+  onIpAddressPaste(event: ClipboardEvent): void {
+    const pasted = event.clipboardData?.getData("text")?.trim() ?? "";
+    if (!pasted.includes(":")) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const [address = "", port = "", username = "", ...passwordParts] = pasted.split(":");
+    this.accountAssetsForm.controls.ip.patchValue({
+      address: address.trim(),
+      port: this.normalizeNumericValue(port, 5),
+      username: username.trim(),
+      password: passwordParts.join(":").trim(),
+    });
+  }
+
   /**
    * Payment details are relevant only after the account has been paid for. A banned
    * account can still have payment details, while an account banned before activation
@@ -228,6 +288,8 @@ export class AccountAssetsSectionComponent implements OnInit {
       registeredAt: [""],
       plan: [""],
       billingType: [""],
+      rechargeChannel: [""],
+      cardholderName: [""],
       cardNumber: [""],
       cardExpiry: [""],
       cardCvv: [""],
@@ -255,6 +317,8 @@ export class AccountAssetsSectionComponent implements OnInit {
           registeredAt: this.toDateTimeLocal(service.registeredAt),
           plan: service.plan ?? "",
           billingType: service.billingType ?? "",
+          rechargeChannel: service.rechargeChannel ?? "",
+          cardholderName: service.cardholderName ?? "",
           cardNumber: service.cardNumber ?? "",
           cardExpiry: service.cardExpiry ?? "",
           cardCvv: service.cardCvv ?? "",
@@ -272,8 +336,16 @@ export class AccountAssetsSectionComponent implements OnInit {
     this.accountAssetsForm.controls.ip.patchValue(
       {
         address: ip.address ?? "",
+        port: this.normalizeNumericValue(ip.port, 5),
+        supplier: ip.supplier ?? "",
+        username: ip.username ?? "",
+        password: ip.password ?? "",
+        // Convert legacy ISO country codes to a localized country name while loading. The
+        // resulting text is persisted by buildFields() after the user saves the item.
+        country: this.countryNameFromCode(ip.country),
         status: normalizeAccountAssetIpStatus(ip.status),
         purchasedAt: this.toDateTimeLocal(ip.purchasedAt),
+        validityDays: this.normalizeNumericValue(ip.validityDays),
         expiresAt: this.toDateTimeLocal(ip.expiresAt),
       },
       { emitEvent: false },
@@ -286,9 +358,11 @@ export class AccountAssetsSectionComponent implements OnInit {
     this.accountAssetsForm.controls.email.patchValue(
       {
         year: String(email.year ?? ""),
-        country: String(email.country ?? "")
-          .trim()
-          .toUpperCase(),
+        // Convert legacy ISO country codes to the localized country name while loading. The
+        // resulting text is then persisted by buildFields(), so existing records migrate the
+        // next time they are opened or saved.
+        country: this.countryNameFromCode(email.country),
+        purchaseChannel: email.purchaseChannel ?? "",
         status: normalizeAccountAssetEmailStatus(email.status),
       },
       { emitEvent: false },
@@ -305,32 +379,31 @@ export class AccountAssetsSectionComponent implements OnInit {
 
   private updateServiceValidators(service: FormGroup) {
     const isActive = Number(service.controls.status.value) === 3;
-    const requiredFields = [
-      "plan",
-      "billingType",
-      "cardNumber",
-      "cardExpiry",
-      "cardCvv",
-      "expiresAt",
-    ];
+    // Card details are optional. Keep the account-level payment fields required for an
+    // activated account, while allowing the card number, expiry, CVV, and cardholder name
+    // to be left blank. Non-empty card values still receive their format validation below.
+    const requiredFields = ["plan", "billingType", "expiresAt"];
 
     for (const fieldName of requiredFields) {
       const control = service.controls[fieldName];
-      const validators = isActive ? [Validators.required] : [];
-
-      if (fieldName === "cardNumber") {
-        validators.push(this.formatValidator(/^\d{12,19}$/, "cardNumberFormatError"));
-      }
-      if (fieldName === "cardExpiry") {
-        validators.push(this.formatValidator(/^(0[1-9]|1[0-2])\/\d{2}$/, "cardExpiryFormatError"));
-      }
-      if (fieldName === "cardCvv") {
-        validators.push(this.formatValidator(/^\d{3}$/, "cardCvvFormatError"));
-      }
-
-      control.setValidators(validators);
+      control.setValidators(isActive ? [Validators.required] : []);
       control.updateValueAndValidity({ emitEvent: false });
     }
+
+    // Keep validating a card field when it is provided, but do not require it.
+    const optionalCardValidators: Record<string, [RegExp, string]> = {
+      cardNumber: [/^\d{12,19}$/, "cardNumberFormatError"],
+      cardExpiry: [/^(0[1-9]|1[0-2])\/\d{2}$/, "cardExpiryFormatError"],
+      cardCvv: [/^\d{3}$/, "cardCvvFormatError"],
+    };
+
+    for (const [fieldName, [pattern, messageKey]] of Object.entries(optionalCardValidators)) {
+      const control = service.controls[fieldName];
+      control.setValidators([this.formatValidator(pattern, messageKey)]);
+      control.updateValueAndValidity({ emitEvent: false });
+    }
+
+    // cardholderName intentionally has no validators and remains optional.
   }
 
   private formatValidator(pattern: RegExp, messageKey: string) {
@@ -345,11 +418,18 @@ export class AccountAssetsSectionComponent implements OnInit {
 
   private setupNumericFilter(control: AbstractControl, maxLength: number) {
     control.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value: string) => {
-      const filtered = (value ?? "").replace(/\D/g, "").slice(0, maxLength);
-      if (filtered !== value) {
+      const original = value == null ? "" : String(value);
+      const filtered = this.normalizeNumericValue(original, maxLength);
+      if (filtered !== original) {
         control.setValue(filtered, { emitEvent: false });
       }
     });
+  }
+
+  private normalizeNumericValue(value: unknown, maxLength = 6): string {
+    return String(value ?? "")
+      .replace(/\D/g, "")
+      .slice(0, maxLength);
   }
 
   private updateCipher() {
@@ -389,6 +469,8 @@ export class AccountAssetsSectionComponent implements OnInit {
         service.registeredAt,
         service.plan,
         service.billingType,
+        service.rechargeChannel,
+        service.cardholderName,
         service.cardNumber,
         service.cardExpiry,
         service.cardCvv,
@@ -408,6 +490,8 @@ export class AccountAssetsSectionComponent implements OnInit {
         registeredAt: this.fromDateTimeLocal(service.registeredAt),
         plan: service.plan,
         billingType: service.billingType,
+        rechargeChannel: service.rechargeChannel,
+        cardholderName: service.cardholderName,
         cardNumber: service.cardNumber,
         cardExpiry: service.cardExpiry,
         cardCvv: service.cardCvv,
@@ -419,16 +503,39 @@ export class AccountAssetsSectionComponent implements OnInit {
     addServiceField("claude", raw.claude as AccountAssetServiceData);
     const ip = raw.ip as AccountAssetIpData;
     const ipAddress = ip.address?.trim() ?? "";
+    const ipPort = this.normalizeNumericValue(ip.port, 5);
+    const ipSupplier = ip.supplier?.trim() ?? "";
+    const ipUsername = ip.username?.trim() ?? "";
+    const ipPassword = ip.password ?? "";
+    const ipCountry = ip.country?.trim() ?? "";
     const ipPurchasedAt = this.fromDateTimeLocal(ip.purchasedAt);
+    const ipValidityDays = this.normalizeNumericValue(ip.validityDays);
     const ipExpiresAt = this.fromDateTimeLocal(ip.expiresAt);
     const ipStatus = normalizeAccountAssetIpStatus(ip.status);
     // Do not create an IP asset field merely because the status control defaults to “normal”.
     // This keeps ordinary login items free of empty account-asset columns.
-    if (ipAddress || ipPurchasedAt || ipExpiresAt || ipStatus !== "normal") {
+    if (
+      ipAddress ||
+      ipPort ||
+      ipSupplier ||
+      ipUsername ||
+      ipPassword ||
+      ipCountry ||
+      ipPurchasedAt ||
+      ipValidityDays ||
+      ipExpiresAt ||
+      ipStatus !== "normal"
+    ) {
       addJsonField("ip", {
         address: ipAddress,
+        port: ipPort,
+        supplier: ipSupplier,
+        username: ipUsername,
+        password: ipPassword,
+        country: ipCountry,
         status: ipStatus,
         purchasedAt: ipPurchasedAt,
+        validityDays: ipValidityDays,
         expiresAt: ipExpiresAt,
       });
     }
@@ -436,12 +543,14 @@ export class AccountAssetsSectionComponent implements OnInit {
     const email = raw.email as AccountAssetEmailData;
     const emailYear = email.year?.trim() ?? "";
     const emailCountry = email.country?.trim() ?? "";
+    const emailPurchaseChannel = email.purchaseChannel?.trim() ?? "";
     const emailStatus = normalizeAccountAssetEmailStatus(email.status);
     // Avoid creating an empty encrypted field solely because the status defaults to “normal”.
-    if (emailYear || emailCountry || emailStatus !== "normal") {
+    if (emailYear || emailCountry || emailPurchaseChannel || emailStatus !== "normal") {
       addJsonField("email_asset", {
         year: emailYear,
         country: emailCountry,
+        purchaseChannel: emailPurchaseChannel,
         status: emailStatus,
       });
     }
@@ -478,20 +587,21 @@ export class AccountAssetsSectionComponent implements OnInit {
     return [0, 1, 2, 3, 4].includes(numericStatus) ? numericStatus : null;
   }
 
-  private toDateTimeLocal(value: string | null | undefined): string {
-    if (!value) {
+  private countryNameFromCode(value: unknown): string {
+    const country = String(value ?? "").trim();
+    if (!country) {
       return "";
     }
 
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) {
-      return value.length >= 16 ? value.slice(0, 19) : value;
-    }
+    const option = this.emailCountryOptions.find(
+      ({ value: code }) => code.toLowerCase() === country.toLowerCase(),
+    );
+    return option ? this.i18nService.t(option.label) : country;
+  }
 
-    const pad = (part: number) => String(part).padStart(2, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-      date.getHours(),
-    )}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  private toDateTimeLocal(value: string | null | undefined): string {
+    const normalized = normalizeAccountAssetDateTime(value);
+    return normalized ?? value?.trim() ?? "";
   }
 
   private fromDateTimeLocal(value: string | null | undefined): string {

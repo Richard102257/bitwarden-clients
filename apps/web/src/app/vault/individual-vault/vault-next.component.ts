@@ -43,14 +43,14 @@ import { ImportDialogComponent } from "../../tools/import/import-dialog.componen
 import { WebVaultItemActionsService } from "../services/vault-item-actions.service";
 
 import { VaultBannersComponent } from "./vault-banners/vault-banners.component";
-import { VaultOnboardingComponent } from "./vault-onboarding/vault-onboarding.component";
 
 /**
- * The web individual vault built on the shared {@link VaultItemsTableComponent}, which owns its own
- * search, filter chips, and sorting — so this page has no filter sidebar.
+ * The VFO1 web individual vault built on the shared {@link VaultItemsTableComponent}, which owns
+ * its own search, filter chips, and sorting. Self-hosted JinVault routes use the legacy vault
+ * component so the multi-row filter panel remains available there.
  *
- * Every side-nav destination renders this one component, scoped by the `:vaultId` route segment —
- * see `VaultScope`.
+ * VFO1 side-nav destinations render this component, scoped by the `:vaultId` route segment — see
+ * `VaultScope`.
  *
  * Not yet wired: the `?itemId=&action=` deep link that opens an item on load. The archive's
  * "premium subscription ended" callout has nowhere to surface yet.
@@ -69,7 +69,6 @@ import { VaultOnboardingComponent } from "./vault-onboarding/vault-onboarding.co
     NewCipherMenuComponent,
     VaultBannersComponent,
     VaultItemsTableComponent,
-    VaultOnboardingComponent,
     VaultOrganizationUserNotificationsComponent,
   ],
   providers: [
@@ -134,15 +133,6 @@ export class VaultNextComponent {
   private readonly loadedCiphers = toSignal(this.allCiphers$);
 
   private readonly allCiphers = computed<CipherViewLike[]>(() => this.loadedCiphers() ?? []);
-
-  /**
-   * Every item in the account's active vaults. The banners and onboarding speak to the account as
-   * a whole rather than to the page, so they read this instead of the scoped rows — an empty My
-   * vault should not make an account that has organization items look brand new.
-   */
-  protected readonly activeCiphers = computed<CipherViewLike[]>(() =>
-    this.allCiphers().filter((cipher) => cipherInScope(cipher, ALL_ITEMS_SCOPE)),
-  );
 
   /** The rows for the table: {@link allCiphers} narrowed to the scope. */
   protected readonly ciphers = computed<CipherViewLike[]>(() => {

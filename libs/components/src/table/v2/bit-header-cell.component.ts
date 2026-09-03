@@ -61,12 +61,15 @@ export class BitHeaderCellComponent {
 
   /**
    * Whether to render the sort affordance. The column must opt in via `sortable`,
-   * and the table must be in `table` presentation — `list` presentation hides the
+   * and the table must be in `table` presentation — list/card presentations hide the
    * header visually, so a sort button there would be a focusable, invisible
-   * control. (Until a list-mode sort control exists, list mode is unsortable.)
+   * control. (Until list/card sort controls exist, those presentations are unsortable.)
    */
   protected readonly sortable = computed(
-    () => (this.column?.sortable() ?? false) && this.table?.presentation() !== "list",
+    () =>
+      (this.column?.sortable() ?? false) &&
+      this.table?.presentation() !== "list" &&
+      this.table?.presentation() !== "cards",
   );
 
   protected readonly active = computed(() => {

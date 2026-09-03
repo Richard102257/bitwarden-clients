@@ -6,6 +6,7 @@ import {
   debounceTime,
   distinctUntilChanged,
   filter,
+  firstValueFrom,
   from,
   of,
   switchMap,
@@ -15,13 +16,18 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getOptionalUserId } from "@bitwarden/common/auth/services/account.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import {
   formatSearchQuery,
   SearchField,
   SearchTextDebounceInterval,
 } from "@bitwarden/common/vault/services/search.service";
-import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
+import {
+  CipherViewLike,
+  CipherViewLikeUtils,
+} from "@bitwarden/common/vault/utils/cipher-view-like-utils";
+import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
 
 /**
  * The ids of the ciphers matching the active search term, or `undefined` when no searchable term is
@@ -63,6 +69,7 @@ export function cipherSearchMatches<C extends CipherViewLike>(
   searchField: Signal<SearchField> = signal<SearchField>("all"),
 ): Signal<CipherSearchMatches> {
   const searchService = inject(SearchService);
+  const cipherService = inject(CipherService);
   const accountService = inject(AccountService);
   const logService = inject(LogService, { optional: true });
 
@@ -81,7 +88,17 @@ export function cipherSearchMatches<C extends CipherViewLike>(
   ]).pipe(
     // `switchMap` so a newer keystroke abandons the search already in flight for the previous one.
     switchMap(([rows, searchTerm, organization, field, userId]) =>
-      from(runSearch(searchService, userId, organization ?? null, searchTerm, rows, field)).pipe(
+      from(
+        runSearch(
+          searchService,
+          cipherService,
+          userId,
+          organization ?? null,
+          searchTerm,
+          rows,
+          field,
+        ),
+      ).pipe(
         // Catch any errors so we don't break the toSignal below
         catchError((error: unknown) => {
           logService?.error(error);
@@ -96,6 +113,7 @@ export function cipherSearchMatches<C extends CipherViewLike>(
 
 async function runSearch<C extends CipherViewLike>(
   searchService: SearchService,
+  cipherService: CipherService,
   userId: UserId,
   organizationId: OrganizationId | null,
   term: string,
@@ -105,11 +123,28 @@ async function runSearch<C extends CipherViewLike>(
   if (!(await searchService.isSearchable(term))) {
     return undefined;
   }
+  const searchableCiphers = await getFullySearchableCiphers(cipherService, userId, ciphers);
   const results = await searchService.searchCiphers(
     userId,
     organizationId,
     formatSearchQuery(field, term),
-    ciphers,
+    searchableCiphers,
   );
   return new Set(results.map((cipher) => String(cipher.id)));
+}
+
+async function getFullySearchableCiphers<C extends CipherViewLike>(
+  cipherService: CipherService,
+  userId: UserId,
+  scopedCiphers: C[],
+): Promise<CipherViewLike[]> {
+  if (!scopedCiphers.some(CipherViewLikeUtils.isCipherListView)) {
+    return scopedCiphers;
+  }
+
+  const scopedIds = new Set(scopedCiphers.map((cipher) => String(cipher.id)));
+  const fullCiphers = await firstValueFrom(
+    cipherService.cipherViews$(userId).pipe(filterOutNullish()),
+  );
+  return fullCiphers.filter((cipher) => scopedIds.has(String(cipher.id)));
 }

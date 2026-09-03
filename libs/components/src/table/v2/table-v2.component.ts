@@ -203,6 +203,7 @@ type RenderItem<T> =
     "[class.tw-flex-col]": "isFill()",
     "[class.tw-flex-1]": "isFill()",
     "[class.tw-min-h-0]": "isFill()",
+    "[attr.data-presentation]": "presentation()",
   },
 })
 export class BitTableV2Component<T = unknown, S extends string = never, F = Record<string, unknown>>
@@ -227,9 +228,10 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   /**
    * Render style. `"table"` (default) draws the bordered column grid; `"list"`
    * drops the table chrome and renders each row as a standalone `bit-item`-style
-   * card. The data, filtering, sort, and selection engine is identical in both.
+   * row; `"cards"` renders rows in a responsive card grid. The data, filtering,
+   * sort, pagination, and selection engine is identical in every presentation.
    */
-  readonly presentation = input<"table" | "list">("table");
+  readonly presentation = input<"table" | "list" | "cards">("table");
 
   /** Active sort (`{ column, direction }`). Two-way — header clicks cycle it; bind `[(sort)]` to persist. */
   readonly sort = model<SortState<ColumnName<T, S>>>({ direction: "asc" });
@@ -628,6 +630,11 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     if (cols.length === 0) {
       return undefined;
     }
+    // Card rows stack their projected cells vertically. Keeping one explicit track avoids
+    // implicit columns when the row also contains selection and action cells.
+    if (this.presentation() === "cards") {
+      return "minmax(0, 1fr)";
+    }
     const parts: string[] = [];
     if (this.selectionModel()) {
       parts.push(SELECTION_COLUMN_WIDTH);
@@ -670,7 +677,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   /** Outer container chrome: border, rounded corners, subtle shadow. Dropped in `list` presentation so rows float as cards. Becomes a fill flex column when {@link height} is `"fill"`. */
   protected readonly containerClass = computed(() => [
-    ...(this.presentation() === "list"
+    ...(this.presentation() === "list" || this.presentation() === "cards"
       ? []
       : [
           "tw-bg-bg-primary",
@@ -707,6 +714,12 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     }
     return sorted;
   });
+
+  /** Returns the 1-based position of a row in the currently displayed result set. */
+  rowNumber(row: T): number {
+    const index = this.rows().indexOf(row);
+    return index < 0 ? 0 : index + 1;
+  }
 
   /**
    * The non-virtualized body's render list: {@link rows} as-is when ungrouped, or

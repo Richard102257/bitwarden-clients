@@ -24,7 +24,7 @@
 <ng-template #bodyCells let-row>
   @if (selectionModel(); as sel) {
     <!-- A `label` so the whole cell, not just the box, toggles the checkbox. -->
-    <label bit-cell class="tw-cursor-pointer">
+    <label bit-cell class="tw-cursor-pointer bit-table-selection-cell">
       @if (sel.isSelectable(row)) {
         <!-- `data-selection-input` is what `bit-row` keys its selected style off. -->
         <input
@@ -153,14 +153,14 @@
         the overflow. Its scrollbar is hidden — the body owns the visible one.
       -->
       <!--
-        In `list` presentation the header is visually hidden but kept in the
+        In `list` and `cards` presentations the header is visually hidden but kept in the
         accessibility tree (`tw-sr-only`), so assistive tech still announces the
         column labels for each cell even though a list shows no header row.
       -->
       <bit-header-row
         data-hide-scrollbar
         class="tw-overflow-x-auto tw-overscroll-x-none"
-        [class.tw-sr-only]="presentation() === 'list'"
+        [class.tw-sr-only]="presentation() === 'list' || presentation() === 'cards'"
         [(bitSyncScrollLeft)]="horizontalScroll"
       >
         <ng-container *ngTemplateOutlet="headerCells"></ng-container>
@@ -229,7 +229,13 @@
           [(bitSyncScrollLeft)]="horizontalScroll"
         >
           <!-- Sizes to the scrolled content, so row borders and fills span the full row width. -->
-          <div class="tw-w-fit tw-min-w-full">
+          <div
+            [class]="
+              presentation() === 'cards'
+                ? 'jin-vault-table-card-grid tw-grid tw-w-full tw-min-w-0 tw-grid-cols-1 tw-gap-4 tw-p-4 md:tw-grid-cols-2 xl:tw-grid-cols-3'
+                : 'tw-w-fit tw-min-w-full'
+            "
+          >
             @for (item of renderItems(); track trackRenderItem($index, item)) {
               <ng-container
                 *ngTemplateOutlet="renderItemTpl; context: { item: item, forceHeight: false }"

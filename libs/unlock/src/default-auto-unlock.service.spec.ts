@@ -67,6 +67,18 @@ describe("DefaultAutoUnlockService", () => {
       });
     });
 
+    it("stores the key for self-hosted deployments without reading the vault timeout", async () => {
+      platformUtilsService.isSelfHost.mockReturnValue(true);
+      stateProvider.getUserState$.mockReturnValue(of(60));
+
+      await sut.setAutoUnlockKey(mockUserId, mockUserKey);
+
+      expect(stateProvider.getUserState$).not.toHaveBeenCalled();
+      expect(stateService.setUserKeyAutoUnlock).toHaveBeenCalledWith(mockUserKey.toBase64(), {
+        userId: mockUserId,
+      });
+    });
+
     it.each([60, VaultTimeoutStringType.OnRestart, VaultTimeoutStringType.OnLocked])(
       "clears the key when the vault timeout is %s",
       async (timeout) => {

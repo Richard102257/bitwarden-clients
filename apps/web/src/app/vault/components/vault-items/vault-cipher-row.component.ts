@@ -158,6 +158,10 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() checked: boolean;
+  // The 1-based position in the currently displayed list.
+  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
+  // eslint-disable-next-line @angular-eslint/prefer-signals
+  @Input() rowIndex = 0;
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() checkedToggled = new EventEmitter<void>();
@@ -295,6 +299,17 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
         return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
       default:
         return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+    }
+  }
+
+  protected emailStatusClass(statusKey: string): string {
+    switch (statusKey) {
+      case "emailStatusBanned":
+        return "tw-bg-bg-danger-soft tw-border-border-danger-soft tw-text-fg-danger-strong";
+      case "emailStatusAbnormal":
+        return "tw-bg-bg-warning-soft tw-border-border-warning-soft tw-text-fg-warning-strong";
+      default:
+        return "tw-bg-bg-success-soft tw-border-border-success-soft tw-text-fg-success-strong";
     }
   }
 
