@@ -85,6 +85,54 @@ const ACCOUNT_STATUS_I18N_KEYS: Record<string, string> = {
 const EXPIRY_WARNING_MS = 3 * 24 * 60 * 60 * 1000;
 const ACCOUNT_ASSET_LIST_FIELD_NAMES = new Set(["gpt", "claude", "ip"]);
 
+// Before the structured `email_asset` field was introduced, email metadata was commonly stored
+// as ordinary custom fields. Keep those fields in the custom-field area, but use their presence to
+// infer the default email status for the list badge. This avoids making old rows look different
+// merely because the newer status field has not been created yet.
+const LEGACY_EMAIL_INDICATOR_NAMES = new Set([
+  "辅助邮箱",
+  "辅助邮箱信息",
+  "辅助邮箱地址",
+  "邮箱",
+  "邮箱信息",
+  "邮箱地址",
+  "email",
+  "emailaddress",
+]);
+const LEGACY_EMAIL_STATUS_NAMES = new Set(["邮箱状态", "邮件状态", "emailstatus", "email_status"]);
+const LEGACY_EMAIL_YEAR_NAMES = new Set([
+  "年份",
+  "账户年份",
+  "邮箱年份",
+  "emailyear",
+  "email_year",
+]);
+const LEGACY_EMAIL_COUNTRY_NAMES = new Set([
+  "国家",
+  "国家或地区",
+  "邮箱国家",
+  "emailcountry",
+  "email_country",
+]);
+const LEGACY_EMAIL_PURCHASE_CHANNEL_NAMES = new Set([
+  "购买渠道",
+  "邮箱购买渠道",
+  "emailpurchasechannel",
+  "email_purchase_channel",
+]);
+const LEGACY_EMAIL_STATUS_VALUES: Record<string, AccountAssetEmailData["status"]> = {
+  normal: "normal",
+  active: "normal",
+  ok: "normal",
+  正常: "normal",
+  banned: "banned",
+  ban: "banned",
+  封号: "banned",
+  abnormal: "abnormal",
+  invalid: "abnormal",
+  异常: "abnormal",
+};
+
 /**
  * Build the compact, safe-to-scan metadata shown in a vault list row.
  *
@@ -111,7 +159,7 @@ export function getVaultItemListDetails(
     .find((value): value is string => value != null);
 
   const fields = CipherViewLikeUtils.getFields(cipher) ?? [];
-  const accountAssets = parseAccountAssets(fields, now);
+  const accountAssets = parseAccountAssets(fields, now, username);
   const allCustomFields = fields.flatMap((field) => {
     if (isAccountAssetField(field.name, field.value)) {
       return [];
@@ -155,6 +203,7 @@ export function getVaultItemListDetails(
 function parseAccountAssets(
   fields: { name?: string | null; value?: string | undefined }[],
   now = Date.now(),
+  username?: string,
 ): VaultItemListAccountAssets {
   const values = new Map(
     fields
@@ -165,7 +214,9 @@ function parseAccountAssets(
   const rawIp = values.get("ip");
   const rawEmail = values.get("email_asset");
   const hasIpField = Boolean(clean(rawIp));
-  const hasEmailField = Boolean(clean(rawEmail));
+  const legacyEmailStatus = parseLegacyEmailStatus(fields);
+  const hasEmailField =
+    Boolean(clean(rawEmail)) || hasLegacyEmailInfo(fields) || looksLikeEmailAddress(username);
   const ip = parseAccountAssetValue<AccountAssetIpData>(rawIp, {
     address: "",
     port: "",
@@ -181,7 +232,9 @@ function parseAccountAssets(
   const ipSupplier = clean(ip.supplier);
   const ipPurchasedAt = parseAssetDate(ip.purchasedAt);
   const email = parseAccountAssetValue<AccountAssetEmailData>(rawEmail, emptyAccountAssetEmail());
-  const emailStatus = normalizeAccountAssetEmailStatus(email.status);
+  const emailStatus = rawEmail
+    ? normalizeAccountAssetEmailStatus(email.status)
+    : (legacyEmailStatus ?? "normal");
 
   return {
     ip: {
@@ -202,6 +255,63 @@ function parseAccountAssets(
         }
       : {},
   };
+}
+
+function hasLegacyEmailInfo(
+  fields: { name?: string | null; value?: string | undefined }[],
+): boolean {
+  const names = new Set(
+    fields
+      .map((field) => normalizeLegacyEmailFieldName(field.name))
+      .filter((name): name is string => Boolean(name)),
+  );
+
+  if (
+    [
+      ...LEGACY_EMAIL_INDICATOR_NAMES,
+      ...LEGACY_EMAIL_STATUS_NAMES,
+      ...LEGACY_EMAIL_PURCHASE_CHANNEL_NAMES,
+    ].some((name) => names.has(normalizeLegacyEmailFieldName(name)))
+  ) {
+    return true;
+  }
+
+  // A year + country pair is the other legacy shape used by imported mailbox records. Require
+  // both names so a generic custom field such as “国家” alone does not add a misleading badge.
+  return (
+    [...LEGACY_EMAIL_YEAR_NAMES].some((name) => names.has(normalizeLegacyEmailFieldName(name))) &&
+    [...LEGACY_EMAIL_COUNTRY_NAMES].some((name) => names.has(normalizeLegacyEmailFieldName(name)))
+  );
+}
+
+function parseLegacyEmailStatus(
+  fields: { name?: string | null; value?: string | undefined }[],
+): AccountAssetEmailData["status"] | undefined {
+  const statusField = fields.find((field) =>
+    LEGACY_EMAIL_STATUS_NAMES.has(normalizeLegacyEmailFieldName(field.name)),
+  );
+  const value = clean(statusField?.value)?.toLowerCase();
+  if (!value) {
+    return undefined;
+  }
+
+  return LEGACY_EMAIL_STATUS_VALUES[value];
+}
+
+function normalizeLegacyEmailFieldName(name?: string | null): string {
+  return String(name ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "");
+}
+
+/**
+ * Imported login records often have no dedicated email fields at all, but their username is an
+ * email address. Treat those rows as email assets so the default “正常” badge remains visible.
+ * This is display-only; no field is created or changed in the encrypted record.
+ */
+function looksLikeEmailAddress(value?: string): boolean {
+  return /[^@\s]+@[^@\s]+/.test(value ?? "");
 }
 
 function parseService(value?: string, now = Date.now()): VaultItemListServiceDetails {

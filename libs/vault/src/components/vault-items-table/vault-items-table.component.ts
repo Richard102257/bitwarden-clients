@@ -93,6 +93,7 @@ export const VAULT_FILTER_KEYS = Object.freeze({
   sharedFolder: "sharedFolder",
   folder: "folder",
   ipStatus: "ipStatus",
+  emailStatus: "emailStatus",
   /** Account type selected by the account-status filter. */
   accountType: "accountType",
   /** Status selected for the account type. */
@@ -154,6 +155,8 @@ export type VaultItemsTableFilters = {
   accountType?: "all" | "gpt" | "claude";
   accountStatus?: string;
   ipStatus?: string;
+  /** Email status, including the inferred default for legacy email records. */
+  emailStatus?: string;
   /** @deprecated Legacy per-service filters; use accountType + accountStatus. */
   gptStatus?: string;
   /** @deprecated Legacy per-service filters; use accountType + accountStatus. */
@@ -203,6 +206,12 @@ const IP_STATUS_FILTER_OPTIONS = [
   "ipStatusExpired",
   "ipStatusVoid",
   "ipStatusBanned",
+] as const;
+
+const EMAIL_STATUS_FILTER_OPTIONS = [
+  "emailStatusNormal",
+  "emailStatusAbnormal",
+  "emailStatusBanned",
 ] as const;
 
 const EXPIRY_STATUS_FILTER_OPTIONS = [
@@ -441,6 +450,7 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
 
   protected readonly accountStatusFilterOptions = ACCOUNT_STATUS_FILTER_OPTIONS;
   protected readonly ipStatusFilterOptions = IP_STATUS_FILTER_OPTIONS;
+  protected readonly emailStatusFilterOptions = EMAIL_STATUS_FILTER_OPTIONS;
   protected readonly expiryStatusFilterOptions = EXPIRY_STATUS_FILTER_OPTIONS;
 
   /**
@@ -894,6 +904,7 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     this.matchesSharedFolder(cipher, values.sharedFolder) &&
     this.matchesFolder(cipher, values.folder) &&
     this.matchesIpStatus(cipher, values.ipStatus) &&
+    this.matchesEmailStatus(cipher, values.emailStatus) &&
     this.matchesAccountStatus(cipher, values.accountType, values.accountStatus) &&
     // Keep old deep links and callers working while they migrate to the combined controls.
     this.matchesServiceStatus(cipher, "gpt", values.gptStatus) &&
@@ -968,6 +979,18 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
       return true;
     }
     return this.listDetails(cipher).accountAssets.ip.statusKey === status;
+  }
+
+  /**
+   * Matches the email status badge shown beside a login username. The list-details parser supplies
+   * the default “正常” state for structured records without a status, legacy custom email fields,
+   * and usernames that are email addresses, so the filter behaves consistently across imports.
+   */
+  private matchesEmailStatus(cipher: C, status: string | undefined): boolean {
+    if (!status || status === "all") {
+      return true;
+    }
+    return this.listDetails(cipher).accountAssets.email.statusKey === status;
   }
 
   /**

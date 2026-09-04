@@ -62,7 +62,7 @@
       }
     </div>
 
-    @if (details.username || details.uri) {
+    @if (details.username || details.uri || details.accountAssets.email.statusKey) {
       <div
         class="tw-flex tw-min-w-0 tw-items-center tw-gap-x-3 tw-overflow-hidden tw-text-sm tw-text-muted"
         appStopProp
@@ -82,6 +82,15 @@
             }
             <i class="bwi bwi-user tw-shrink-0" aria-hidden="true"></i>
             <span class="tw-truncate">{{ details.username }}</span>
+          </span>
+        } @else if (details.accountAssets.email.statusKey) {
+          <span class="tw-inline-flex tw-shrink-0 tw-items-center tw-gap-1.5">
+            <span
+              class="jin-vault-email-status tw-shrink-0 tw-rounded-full tw-border tw-border-solid tw-px-1.5 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
+              [ngClass]="emailStatusClass(details.accountAssets.email.statusKey)"
+            >
+              {{ details.accountAssets.email.statusKey | i18n }}
+            </span>
           </span>
         }
         @if (details.uri) {

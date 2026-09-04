@@ -170,6 +170,42 @@ describe("getVaultItemListDetails", () => {
     );
   });
 
+  it("shows normal status for legacy mailbox fields without moving them out of custom fields", () => {
+    const cipher = loginCipher();
+    cipher.fields = [
+      Object.assign(new FieldView(), { name: "辅助邮箱", value: "backup@example.test" }),
+      Object.assign(new FieldView(), { name: "年份", value: "2021" }),
+      Object.assign(new FieldView(), { name: "国家", value: "Canada" }),
+    ];
+
+    const details = getVaultItemListDetails(cipher);
+
+    expect(details.accountAssets.email.statusKey).toBe("emailStatusNormal");
+    expect(details.customFields).toEqual([
+      { name: "辅助邮箱", value: "backup@example.test" },
+      { name: "年份", value: "2021" },
+      { name: "国家", value: "Canada" },
+    ]);
+  });
+
+  it.each([
+    ["正常", "emailStatusNormal"],
+    ["封号", "emailStatusBanned"],
+    ["异常", "emailStatusAbnormal"],
+  ])("recognizes legacy email status %s", (status, statusKey) => {
+    const cipher = loginCipher();
+    cipher.fields = [Object.assign(new FieldView(), { name: "邮箱状态", value: status })];
+
+    expect(getVaultItemListDetails(cipher).accountAssets.email.statusKey).toBe(statusKey);
+  });
+
+  it("defaults email usernames without structured fields to normal", () => {
+    const cipher = loginCipher();
+    cipher.login.username = "account@example.test";
+
+    expect(getVaultItemListDetails(cipher).accountAssets.email.statusKey).toBe("emailStatusNormal");
+  });
+
   it("keeps legacy plain-text IP values in ordinary custom fields", () => {
     const cipher = loginCipher();
     cipher.fields = [Object.assign(new FieldView(), { name: "ip", value: "192.168.0.47" })];

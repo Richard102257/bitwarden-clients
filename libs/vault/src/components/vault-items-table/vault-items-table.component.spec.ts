@@ -445,6 +445,28 @@ describe("VaultItemsTableComponent", () => {
         expect(applyFilter(normal, {})).toBe(true);
       });
 
+      it("filters by email status and includes legacy normal values", () => {
+        const normal = accountAsset({
+          email_asset: { status: "normal" },
+        });
+        const abnormal = accountAsset({
+          email_asset: { status: "abnormal" },
+        });
+        const banned = accountAsset({
+          email_asset: { status: "banned" },
+        });
+        const legacyNormal = cipherView({
+          fields: [{ name: "邮箱状态", value: "正常" }] as any,
+        });
+
+        expect(applyFilter(normal, { emailStatus: "emailStatusNormal" })).toBe(true);
+        expect(applyFilter(normal, { emailStatus: "emailStatusAbnormal" })).toBe(false);
+        expect(applyFilter(abnormal, { emailStatus: "emailStatusAbnormal" })).toBe(true);
+        expect(applyFilter(banned, { emailStatus: "emailStatusBanned" })).toBe(true);
+        expect(applyFilter(legacyNormal, { emailStatus: "emailStatusNormal" })).toBe(true);
+        expect(applyFilter(normal, { emailStatus: "all" })).toBe(true);
+      });
+
       it("filters ChatGPT and Claude independently", () => {
         const cipher = accountAsset({
           gpt: { status: 3 },

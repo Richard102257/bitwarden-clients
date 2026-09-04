@@ -135,6 +135,16 @@
     </bit-filter-menu>
 
     <bit-filter-menu
+      [key]="filterKeys.emailStatus"
+      [placeholderText]="'emailStatus' | i18n"
+      [unsetLabel]="'all' | i18n"
+    >
+      @for (status of emailStatusFilterOptions; track status) {
+        <bit-filter-option [value]="status">{{ status | i18n }}</bit-filter-option>
+      }
+    </bit-filter-menu>
+
+    <bit-filter-menu
       [key]="filterKeys.accountType"
       [placeholderText]="'accountType' | i18n"
       [unsetLabel]="'all' | i18n"
@@ -285,9 +295,9 @@
         }
       </span>
 
-      @if (subtitle(row)) {
+      @if (subtitle(row) || details.accountAssets.email.statusKey) {
         <span slot="secondary" class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5 tw-truncate">
-          @if (details.username && details.accountAssets.email.statusKey) {
+          @if (details.accountAssets.email.statusKey) {
             <span
               class="jin-vault-email-status tw-shrink-0 tw-rounded-full tw-border tw-border-solid tw-px-1.5 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
               [ngClass]="emailStatusClass(details.accountAssets.email.statusKey)"
@@ -295,7 +305,9 @@
               {{ details.accountAssets.email.statusKey | i18n }}
             </span>
           }
-          {{ subtitle(row) }}
+          @if (subtitle(row)) {
+            {{ subtitle(row) }}
+          }
         </span>
       }
     </bit-cell>
