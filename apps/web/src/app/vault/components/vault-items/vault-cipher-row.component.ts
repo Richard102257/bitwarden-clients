@@ -53,7 +53,7 @@ import { RowHeightClass } from "./vault-items.component";
   selector: "tr[appVaultCipherRow]",
   templateUrl: "vault-cipher-row.component.html",
   standalone: false,
-  host: { class: "tw-group/cipher-row" },
+  host: { class: "jin-vault-row tw-group/cipher-row" },
 })
 export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit {
   private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);

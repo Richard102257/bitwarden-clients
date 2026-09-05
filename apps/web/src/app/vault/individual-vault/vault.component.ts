@@ -150,7 +150,10 @@ import { SharedModule } from "../../shared/shared.module";
 import { AssignCollectionsWebComponent } from "../components/assign-collections";
 import { AssignCollectionsWebDialogAdapter } from "../components/assign-collections/assign-collections-web-dialog.adapter";
 import { VaultItemEvent } from "../components/vault-items/vault-item-event";
-import { VaultItemsComponent } from "../components/vault-items/vault-items.component";
+import {
+  VaultItemsComponent,
+  VaultItemsSortOption,
+} from "../components/vault-items/vault-items.component";
 import { VaultItemsModule } from "../components/vault-items/vault-items.module";
 import { WebVaultPromptService } from "../services/web-vault-prompt.service";
 
@@ -172,14 +175,20 @@ const ACCOUNT_STATUS_FILTER_OPTIONS = [
   "accountStatusBanned",
 ] as const;
 
+const EMAIL_STATUS_FILTER_OPTIONS = [
+  "emailStatusNormal",
+  "emailStatusAbnormal",
+  "emailStatusBanned",
+] as const;
+type EmailStatusFilter = (typeof EMAIL_STATUS_FILTER_OPTIONS)[number];
+
 /** Date-based account-asset filters. A row matches when any of its IP, ChatGPT, or Claude
  * expiration dates is in the selected state. */
 const EXPIRY_STATUS_FILTER_OPTIONS = ["expired", "warning"] as const;
 type ExpiryStatusFilter = (typeof EXPIRY_STATUS_FILTER_OPTIONS)[number];
 
 /** Account asset service used by the status filter. */
-const ACCOUNT_ASSET_TYPE_FILTER_OPTIONS = ["all", "gpt", "claude"] as const;
-type AccountAssetTypeFilter = (typeof ACCOUNT_ASSET_TYPE_FILTER_OPTIONS)[number];
+type AccountAssetTypeFilter = "all" | "gpt" | "claude";
 
 type EmptyStateType = "trash" | "favorites" | "archive";
 
@@ -255,6 +264,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   );
   private searchText$ = new Subject<string>();
   private searchField$ = new BehaviorSubject<SearchField>("all");
+  private emailStatus$ = new BehaviorSubject<EmailStatusFilter | undefined>(undefined);
   private accountAssetType$ = new BehaviorSubject<AccountAssetTypeFilter>("all");
   private accountStatus$ = new BehaviorSubject<string | undefined>(undefined);
   private expiryStatus$ = new BehaviorSubject<ExpiryStatusFilter | undefined>(undefined);
@@ -265,11 +275,13 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
 
   protected showAddCipherBtn: boolean = false;
   protected searchField: SearchField = "all";
-  /** Creation-date sort for the legacy list; newest items are shown first by default. */
-  protected createdDateSortDirection: "asc" | "desc" = "desc";
+  /** Unified list ordering; newest items are shown first by default. */
+  protected sortOption: VaultItemsSortOption = "createdDesc";
+  protected emailStatusFilter: EmailStatusFilter | undefined;
   protected accountAssetTypeFilter: AccountAssetTypeFilter = "all";
   protected accountStatusFilter: string | undefined;
   protected expiryStatusFilter: ExpiryStatusFilter | undefined;
+  protected readonly emailStatusFilterOptions = EMAIL_STATUS_FILTER_OPTIONS;
   protected readonly accountStatusFilterOptions = ACCOUNT_STATUS_FILTER_OPTIONS;
   protected readonly expiryStatusFilterOptions = EXPIRY_STATUS_FILTER_OPTIONS;
   protected readonly searchFieldGroups: {
@@ -355,14 +367,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     }
 
     return "searchVault";
-  }
-
-  protected get createdDateSortIcon(): "bwi-down-solid" | "bwi-up-solid" {
-    return this.createdDateSortDirection === "desc" ? "bwi-down-solid" : "bwi-up-solid";
-  }
-
-  protected toggleCreatedDateSort(): void {
-    this.createdDateSortDirection = this.createdDateSortDirection === "desc" ? "asc" : "desc";
   }
 
   protected readonly vaultBatchBarFeatureFlag = toSignal(
@@ -612,6 +616,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       scopedCiphers$,
       this.currentSearchText$,
       this.searchField$,
+      this.emailStatus$,
       this.accountAssetType$,
       this.accountStatus$,
       this.expiryStatus$,
@@ -621,6 +626,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
           allCiphers,
           searchText,
           searchField,
+          emailStatus,
           accountAssetType,
           accountStatus,
           expiryStatus,
@@ -647,7 +653,13 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
           }
 
           return matchingCiphers.filter((cipher) =>
-            this.matchesAccountAssetStatuses(cipher, accountAssetType, accountStatus, expiryStatus),
+            this.matchesAccountAssetStatuses(
+              cipher,
+              accountAssetType,
+              accountStatus,
+              expiryStatus,
+              emailStatus,
+            ),
           );
         },
       ),
@@ -1090,6 +1102,11 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     this.searchField$.next(searchField);
   }
 
+  filterEmailStatus(status: EmailStatusFilter | undefined) {
+    this.emailStatusFilter = status;
+    this.emailStatus$.next(status);
+  }
+
   filterAccountAssetType(type: AccountAssetTypeFilter) {
     this.accountAssetTypeFilter = type;
     this.accountAssetType$.next(type);
@@ -1105,17 +1122,42 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     this.expiryStatus$.next(status);
   }
 
+  protected clearSearchFilters(): void {
+    this.searchField = "all";
+    this.searchField$.next("all");
+    this.emailStatusFilter = undefined;
+    this.emailStatus$.next(undefined);
+    this.accountAssetTypeFilter = "all";
+    this.accountAssetType$.next("all");
+    this.accountStatusFilter = undefined;
+    this.accountStatus$.next(undefined);
+    this.expiryStatusFilter = undefined;
+    this.expiryStatus$.next(undefined);
+    this.sortOption = "createdDesc";
+    this.filterSearchText("");
+  }
+
+  protected async showAllItems(): Promise<void> {
+    this.clearSearchFilters();
+    await this.router.navigate(["/vault"], { replaceUrl: true });
+  }
+
   private matchesAccountAssetStatuses(
     cipher: C,
     accountAssetType: AccountAssetTypeFilter,
     accountStatus: string | undefined,
     expiryStatus: ExpiryStatusFilter | undefined,
+    emailStatus?: EmailStatusFilter,
   ): boolean {
-    if (!accountStatus && !expiryStatus) {
+    if (!accountStatus && !expiryStatus && !emailStatus) {
       return true;
     }
 
     const details = getVaultItemListDetails(cipher);
+
+    if (emailStatus && details.accountAssets.email.statusKey !== emailStatus) {
+      return false;
+    }
 
     if (
       expiryStatus &&

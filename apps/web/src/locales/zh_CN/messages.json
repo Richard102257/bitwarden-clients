@@ -819,6 +819,12 @@
   "assetExpiresAtShort": {
     "message": "到期"
   },
+  "assetNotConfigured": {
+    "message": "未配置"
+  },
+  "assetExpiryNotSet": {
+    "message": "未设置到期时间"
+  },
   "ipExpiresAt": {
     "message": "IP 到期时间"
   },
@@ -12126,6 +12132,15 @@
   },
   "nearestExpiryLatest": {
     "message": "最晚到期优先"
+  },
+  "nameAscending": {
+    "message": "名称：A 到 Z"
+  },
+  "nameDescending": {
+    "message": "名称：Z 到 A"
+  },
+  "sortItems": {
+    "message": "项目排序"
   },
   "sortByNearestExpiry": {
     "message": "按最近到期时间排序"

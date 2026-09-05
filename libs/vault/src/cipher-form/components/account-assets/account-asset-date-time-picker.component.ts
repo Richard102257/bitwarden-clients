@@ -7,16 +7,18 @@ import {
   ValidationErrors,
   Validator,
 } from "@angular/forms";
+import { BrnFieldImports } from "@spartan-ng/brain/field";
+import { BrnInputImports } from "@spartan-ng/brain/input";
+import { BrnLabelImports } from "@spartan-ng/brain/label";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { FormFieldModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 @Component({
   selector: "vault-account-asset-date-time-picker",
   templateUrl: "./account-asset-date-time-picker.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormFieldModule, I18nPipe],
+  imports: [BrnFieldImports, BrnInputImports, BrnLabelImports, I18nPipe],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

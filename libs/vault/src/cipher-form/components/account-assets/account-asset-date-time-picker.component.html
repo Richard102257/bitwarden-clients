@@ -1,10 +1,10 @@
-<bit-form-field>
-  <bit-label>{{ labelKey() | i18n }}</bit-label>
+<div brnField class="jv-spartan-field">
+  <label brnLabel class="jv-spartan-label">{{ labelKey() | i18n }}</label>
   <input
-    bitInput
+    brnInput
     type="text"
     autocomplete="off"
-    class="jin-vault-datetime-input tw-w-full tw-tabular-nums"
+    class="jv-spartan-control jin-vault-datetime-input tw-w-full tw-tabular-nums"
     [value]="value()"
     [disabled]="disabled()"
     [placeholder]="'dateTimeInputPlaceholder' | i18n"
@@ -13,4 +13,4 @@
     (keydown.enter)="$event.preventDefault(); normalizeValue()"
     (blur)="markTouched()"
   />
-</bit-form-field>
+</div>

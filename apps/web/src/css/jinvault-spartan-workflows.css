@@ -1,0 +1,307 @@
+/*
+ * JinVault Spartan workflow surfaces
+ *
+ * Phase two applies the foundation tokens to the highest-frequency workflows: vault filtering,
+ * the virtualized asset register, authentication, and the item editor. Business behavior stays in
+ * the existing Angular and Bitwarden components.
+ */
+
+/* Vault command bar */
+.jv-vault-command-bar {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  border-color: color-mix(in srgb, var(--color-border-brand) 18%, var(--color-border-base));
+  border-radius: var(--jv-radius-card);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-bg-brand-softer) 24%, var(--color-bg-primary)),
+    var(--color-bg-primary) 46%
+  );
+  padding: 0.625rem;
+  box-shadow: var(--jv-shadow-card);
+}
+
+.jv-vault-command-bar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 2px;
+  border-radius: var(--jv-radius-card) var(--jv-radius-card) 0 0;
+  background: linear-gradient(
+    90deg,
+    var(--color-border-brand),
+    color-mix(in srgb, var(--color-fg-accent-primary) 72%, var(--color-border-brand)),
+    transparent 82%
+  );
+  content: "";
+}
+
+.jv-vault-command-primary {
+  flex-wrap: wrap;
+}
+
+.jv-vault-command-primary .jv-vault-search {
+  max-width: none;
+  flex: 1 1 20rem;
+}
+
+.jv-vault-command-primary .jv-vault-search [bitFieldContainer] {
+  border-color: color-mix(in srgb, var(--color-border-brand) 28%, var(--color-border-base));
+  background: var(--color-bg-primary);
+}
+
+.jv-vault-filter-control {
+  box-sizing: border-box;
+  min-height: var(--jv-control-height);
+  flex: 0 1 12rem;
+  border: 1px solid var(--color-border-base);
+  border-radius: var(--jv-radius-control);
+  outline: none;
+  background-color: var(--color-bg-primary);
+  padding-inline: 0.75rem 2rem;
+  color: var(--color-fg-heading);
+  box-shadow: var(--jv-shadow-control);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  transition:
+    border-color var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease,
+    box-shadow var(--jv-motion-fast) ease;
+}
+
+.jv-vault-filter-control:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--color-border-brand) 42%, var(--color-border-base));
+  background-color: color-mix(in srgb, var(--color-bg-quaternary) 42%, var(--color-bg-primary));
+}
+
+.jv-vault-filter-control:focus-visible {
+  border-color: var(--color-border-brand);
+  box-shadow: 0 0 0 var(--jv-focus-ring-size)
+    color-mix(in srgb, var(--color-border-brand) 18%, transparent);
+}
+
+.jv-vault-filter-control:disabled {
+  cursor: not-allowed;
+  background-color: var(--color-bg-inactive);
+  color: var(--color-fg-inactive);
+}
+
+.jv-vault-filter-strip {
+  min-height: 2.75rem;
+  border-color: color-mix(in srgb, var(--color-border-base) 72%, transparent);
+}
+
+.jv-vault-filter-strip .jv-vault-filter-control {
+  flex-basis: 9.5rem;
+}
+
+.jv-vault-result-count {
+  display: inline-flex;
+  min-height: var(--jv-control-height-sm);
+  align-items: center;
+  border: 1px solid var(--color-border-base);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-bg-secondary) 66%, var(--color-bg-primary));
+  padding: 0.25rem 0.625rem;
+  color: var(--color-fg-body);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+/* Virtualized account register */
+.jv-vault-table-viewport {
+  box-sizing: border-box;
+  overflow: auto;
+  border: 1px solid var(--color-border-base);
+  border-radius: var(--jv-radius-card);
+  background: color-mix(in srgb, var(--color-bg-primary) 92%, transparent);
+  box-shadow: var(--jv-shadow-card);
+  scrollbar-gutter: stable;
+}
+
+.jv-vault-table {
+  display: block;
+  min-width: 62rem;
+}
+
+.jv-vault-table > table {
+  background: transparent;
+}
+
+.jv-vault-table thead {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  border-bottom-width: 1px;
+  border-color: var(--color-border-base);
+  background: color-mix(in srgb, var(--color-bg-secondary) 92%, var(--color-bg-primary));
+  box-shadow: 0 1px 0 var(--color-border-base);
+}
+
+.jv-vault-table thead th {
+  height: 2.75rem;
+  padding-block: 0.5rem;
+  color: var(--color-fg-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
+
+.jv-vault-table tbody tr {
+  background: color-mix(in srgb, var(--color-bg-primary) 96%, transparent);
+  transition: background-color var(--jv-motion-fast) ease;
+}
+
+.jv-vault-table tbody tr:hover,
+.jv-vault-table tbody tr:focus-within {
+  background: color-mix(in srgb, var(--color-bg-brand-softer) 22%, var(--color-bg-primary));
+}
+
+.jv-vault-table tbody td {
+  padding-block: 0.5rem;
+  padding-inline: 0.625rem;
+}
+
+.jv-vault-table .jin-vault-row-identity,
+.jv-vault-table .jin-vault-asset-compact {
+  border-radius: var(--jv-radius-control);
+  background: color-mix(in srgb, var(--color-bg-secondary) 34%, var(--color-bg-primary));
+  box-shadow: none;
+}
+
+.jv-vault-table .jin-vault-row:hover .jin-vault-row-identity,
+.jv-vault-table .jin-vault-row:hover .jin-vault-asset-compact {
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-fg-heading) 7%, transparent);
+}
+
+.jv-vault-table .jin-vault-row-title:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Authentication surface */
+.jv-spartan-app bit-landing-card:has(.jv-login-form) bit-base-card {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-border-brand) 18%, var(--color-border-base));
+  border-radius: var(--jv-radius-dialog);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-bg-brand-softer) 16%, var(--color-bg-primary)),
+    var(--color-bg-primary) 36%
+  );
+  box-shadow: var(--jv-shadow-dialog);
+}
+
+.jv-spartan-app bit-landing-card:has(.jv-login-form) bit-base-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--color-border-brand),
+    var(--color-fg-accent-primary),
+    transparent 88%
+  );
+  content: "";
+}
+
+.jv-login-form {
+  display: block;
+}
+
+.jv-login-form bit-form-control {
+  display: block;
+  margin-block: 0.25rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-border-base) 72%, transparent);
+  border-radius: var(--jv-radius-control);
+  background: color-mix(in srgb, var(--color-bg-secondary) 52%, var(--color-bg-primary));
+  padding: 0.5rem 0.625rem;
+}
+
+.jv-login-form [data-testid="login-submit-button"] {
+  margin-top: 0.25rem;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-bg-brand) 22%, transparent);
+}
+
+.jv-login-form a[bitLink] {
+  font-size: 0.8125rem;
+}
+
+/* Vault item view and edit dialog */
+.jv-vault-item-dialog > section {
+  outline: 1px solid color-mix(in srgb, var(--color-border-brand) 9%, transparent);
+  outline-offset: -1px;
+}
+
+.jv-vault-item-dialog > section > header {
+  border-bottom-color: var(--color-border-base);
+}
+
+.jv-vault-item-dialog [bitDialogTitle] {
+  color: var(--color-fg-heading);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.jv-vault-item-dialog [bitDialogContent] {
+  min-width: 0;
+}
+
+.jv-vault-item-dialog > section > footer {
+  border-top: 1px solid var(--color-border-base);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--color-fg-heading) 4%, transparent);
+}
+
+@media (max-width: 1100px) {
+  .jv-vault-command-primary .jv-vault-search {
+    flex-basis: 100%;
+  }
+
+  .jv-vault-command-primary .jv-vault-filter-control {
+    flex: 1 1 10rem;
+  }
+
+  .jv-vault-filter-strip .jv-vault-filter-control {
+    flex: 1 1 8.5rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .jv-vault-command-bar {
+    padding: 0.5rem;
+  }
+
+  .jv-vault-command-primary .jv-vault-filter-control,
+  .jv-vault-filter-strip .jv-vault-filter-control {
+    flex-basis: 100%;
+  }
+
+  .jv-vault-all-items {
+    width: 100%;
+  }
+
+  .jv-vault-result-count {
+    width: 100%;
+    justify-content: center;
+    margin-inline-start: 0;
+  }
+
+  .jv-spartan-app bit-landing-card:has(.jv-login-form) bit-base-card {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-vault-filter-control,
+  .jv-vault-table tbody tr {
+    transition: none;
+  }
+}

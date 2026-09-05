@@ -1,6 +1,6 @@
-<form [bitSubmit]="submit" [formGroup]="formGroup">
+<form class="jv-login-form" [bitSubmit]="submit" [formGroup]="formGroup">
   @if (loginUiState === LoginUiState.EMAIL_ENTRY) {
-    <!-- Email and authentication method share one compact form. -->
+    <!-- JinVault uses one explicit email + master password sign-in path. -->
     <bit-form-field>
       <bit-label>{{ "emailAddress" | i18n }}</bit-label>
       <input
@@ -15,74 +15,23 @@
       />
     </bit-form-field>
 
-    @if (clientType === ClientType.Web || clientType === ClientType.Browser) {
-      <bit-toggle-group
-        class="tw-mb-4 tw-w-full"
-        [selected]="loginMode"
-        (selectedChange)="setLoginMode($event)"
-        [fullWidth]="true"
-        [label]="'loginMethod' | i18n"
-      >
-        <bit-toggle value="password">{{ "loginWithMasterPassword" | i18n }}</bit-toggle>
-        <bit-toggle value="emailCode">{{ "loginWithEmailCode" | i18n }}</bit-toggle>
-      </bit-toggle-group>
+    <bit-form-field class="!tw-mb-1">
+      <bit-label>{{ "masterPass" | i18n }}</bit-label>
+      <input
+        id="masterPassword"
+        type="password"
+        autocomplete="current-password"
+        formControlName="masterPassword"
+        bitInput
+        data-testid="login-master-password-input"
+      />
+      <button type="button" bitIconButton bitSuffix bitPasswordInputToggle></button>
+    </bit-form-field>
 
-      @if (loginMode === "emailCode") {
-        <bit-form-field class="!tw-mb-1">
-          <bit-label>{{ "verificationCode" | i18n }}</bit-label>
-          <input
-            id="emailCode"
-            type="text"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
-            formControlName="emailCode"
-            bitInput
-            appInputVerbatim
-            data-testid="login-email-code-input"
-          />
-          <button
-            type="button"
-            bitButton
-            bitSuffix
-            buttonType="secondary"
-            class="!tw-mr-1 !tw-whitespace-nowrap"
-            [disabled]="emailCodeSending || emailCodeRetryAfter > 0"
-            (click)="sendEmailCode()"
-            [attr.aria-label]="'sendVerificationCode' | i18n"
-          >
-            @if (emailCodeRetryAfter > 0) {
-              {{ emailCodeRetryAfter }}s
-            } @else {
-              {{ emailCodeSent ? ("resendCode" | i18n) : ("sendCode" | i18n) }}
-            }
-          </button>
-          @if (emailCodeSent) {
-            <bit-hint>{{ "emailCodeSentHint" | i18n }}</bit-hint>
-          }
-        </bit-form-field>
-      }
-    }
-
-    @if (loginMode === "password") {
-      <bit-form-field class="!tw-mb-1">
-        <bit-label>{{ "masterPass" | i18n }}</bit-label>
-        <input
-          id="masterPassword"
-          type="password"
-          autocomplete="current-password"
-          formControlName="masterPassword"
-          bitInput
-          data-testid="login-master-password-input"
-        />
-        <button type="button" bitIconButton bitSuffix bitPasswordInputToggle></button>
-      </bit-form-field>
-
-      <!-- Link to Password Hint page - doesn't use bit-hint so validation doesn't hide it. -->
-      <a bitLink routerLink="/hint" (click)="goToHint()" class="tw-inline-block tw-mb-4">
-        {{ "hint" | i18n }}
-      </a>
-    }
+    <!-- Link to Password Hint page - doesn't use bit-hint so validation doesn't hide it. -->
+    <a bitLink routerLink="/hint" (click)="goToHint()" class="tw-inline-block tw-mb-4">
+      {{ "hint" | i18n }}
+    </a>
 
     <bit-form-control>
       <input
@@ -105,56 +54,6 @@
         data-testid="login-submit-button"
       >
         {{ "logIn" | i18n }}
-      </button>
-
-      <!-- Button to Login with Device -->
-      <ng-container *ngIf="isKnownDevice">
-        <div class="tw-text-center">{{ "or" | i18n }}</div>
-
-        <button
-          type="button"
-          bitButton
-          block
-          buttonType="secondary"
-          data-testid="login-with-device-button"
-          (click)="startAuthRequestLogin()"
-        >
-          <bit-icon name="bwi-mobile"></bit-icon>
-          {{ "loginWithDevice" | i18n }}
-        </button>
-      </ng-container>
-
-      <div class="tw-text-center">{{ "or" | i18n }}</div>
-
-      <!-- Button to Login with Passkey -->
-      <ng-container *ngIf="isLoginWithPasskeySupported()">
-        <button
-          type="button"
-          bitButton
-          block
-          buttonType="secondary"
-          data-testid="login-with-passkey-button"
-          (click)="handleLoginWithPasskeyClick()"
-          [bitTooltip]="ssoRequired ? ('yourOrganizationRequiresSingleSignOn' | i18n) : ''"
-          [addTooltipToDescribedby]="ssoRequired"
-          [disabled]="ssoRequired"
-        >
-          <bit-icon name="bwi-passkey" class="tw-mr-1"></bit-icon>
-          {{ "logInWithPasskey" | i18n }}
-        </button>
-      </ng-container>
-
-      <!-- Button to Login with SSO -->
-      <button
-        type="button"
-        bitButton
-        block
-        [buttonType]="ssoRequired ? 'primary' : 'secondary'"
-        data-testid="login-sso-button"
-        (click)="handleSsoClick()"
-      >
-        <bit-icon name="bwi-provider" class="tw-mr-1"></bit-icon>
-        {{ "useSingleSignOn" | i18n }}
       </button>
     </div>
   } @else {
@@ -189,35 +88,6 @@
       >
         {{ "logIn" | i18n }}
       </button>
-
-      <ng-container *ngIf="isKnownDevice">
-        <div class="tw-text-center">{{ "or" | i18n }}</div>
-
-        <button
-          type="button"
-          bitButton
-          block
-          buttonType="secondary"
-          data-testid="login-with-device-button"
-          (click)="startAuthRequestLogin()"
-        >
-          <bit-icon name="bwi-mobile"></bit-icon>
-          {{ "loginWithDevice" | i18n }}
-        </button>
-      </ng-container>
-
-      <ng-container *ngIf="shouldShowBackButton()">
-        <button
-          type="button"
-          bitButton
-          block
-          buttonType="secondary"
-          data-testid="login-back-button"
-          (click)="backButtonClicked()"
-        >
-          {{ "back" | i18n }}
-        </button>
-      </ng-container>
     </div>
   }
 </form>

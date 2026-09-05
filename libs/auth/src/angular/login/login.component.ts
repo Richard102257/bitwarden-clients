@@ -53,11 +53,8 @@ import {
   CheckboxModule,
   FormFieldModule,
   IconButtonModule,
-  IconModule,
   LinkModule,
-  ToggleGroupModule,
   ToastService,
-  TooltipDirective,
 } from "@bitwarden/components";
 
 import { LoginComponentService, PasswordPolicies } from "./login-component.service";
@@ -86,13 +83,10 @@ type LoginMode = "password" | "emailCode";
     CommonModule,
     FormFieldModule,
     IconButtonModule,
-    IconModule,
     LinkModule,
     JslibModule,
     ReactiveFormsModule,
     RouterModule,
-    ToggleGroupModule,
-    TooltipDirective,
   ],
 })
 export class LoginComponent implements OnInit, OnDestroy {

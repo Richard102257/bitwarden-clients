@@ -1,7 +1,7 @@
 <td bitCell [ngClass]="RowHeightClass" class="tw-w-14 tw-text-center tw-tabular-nums tw-text-muted">
   {{ rowIndex }}
 </td>
-<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-fit">
+<td bitCell [ngClass]="RowHeightClass" class="tw-w-12 !tw-px-2 tw-text-center">
   @if (showCheckbox) {
     <input
       type="checkbox"
@@ -14,14 +14,16 @@
     />
   }
 </td>
-<td bitCell [ngClass]="RowHeightClass" class="tw-pr-7 lg:tw-pr-0">
+<td bitCell [ngClass]="RowHeightClass" class="!tw-pl-2 tw-pr-7 lg:tw-pr-0">
   @let details = listDetails;
-  <div class="tw-flex tw-w-full tw-min-w-0 tw-flex-col tw-gap-1 tw-overflow-hidden">
-    <div class="tw-inline-flex tw-w-full tw-min-w-0 tw-items-center">
+  <div
+    class="jin-vault-row-identity tw-flex tw-w-full tw-min-w-0 tw-flex-col tw-gap-1 tw-overflow-hidden"
+  >
+    <div class="jin-vault-row-heading tw-inline-flex tw-w-full tw-min-w-0 tw-items-center">
       <!-- Opt out of router focus manager via [state] input, since the dialog will handle focus -->
       <button
         bitLink
-        class="tw-min-w-0 tw-overflow-hidden tw-text-ellipsis tw-text-start tw-font-medium tw-leading-snug"
+        class="jin-vault-row-title tw-min-w-0 tw-overflow-hidden tw-text-ellipsis tw-text-start tw-font-medium tw-leading-snug"
         [disabled]="disabled"
         [routerLink]="[]"
         [queryParams]="{ itemId: cipher.id, action: clickAction }"
@@ -64,7 +66,7 @@
 
     @if (details.username || details.uri || details.accountAssets.email.statusKey) {
       <div
-        class="tw-flex tw-min-w-0 tw-items-center tw-gap-x-3 tw-overflow-hidden tw-text-sm tw-text-muted"
+        class="jin-vault-row-subtitle tw-flex tw-min-w-0 tw-items-center tw-gap-x-3 tw-overflow-hidden tw-text-sm tw-text-muted"
         appStopProp
       >
         @if (details.username) {
@@ -74,7 +76,8 @@
           >
             @if (details.accountAssets.email.statusKey) {
               <span
-                class="jin-vault-email-status tw-shrink-0 tw-rounded-full tw-border tw-border-solid tw-px-1.5 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
+                class="jin-vault-email-status"
+                data-testid="jin-vault-email-status"
                 [ngClass]="emailStatusClass(details.accountAssets.email.statusKey)"
               >
                 {{ details.accountAssets.email.statusKey | i18n }}
@@ -86,7 +89,8 @@
         } @else if (details.accountAssets.email.statusKey) {
           <span class="tw-inline-flex tw-shrink-0 tw-items-center tw-gap-1.5">
             <span
-              class="jin-vault-email-status tw-shrink-0 tw-rounded-full tw-border tw-border-solid tw-px-1.5 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
+              class="jin-vault-email-status"
+              data-testid="jin-vault-email-status"
               [ngClass]="emailStatusClass(details.accountAssets.email.statusKey)"
             >
               {{ details.accountAssets.email.statusKey | i18n }}
@@ -112,50 +116,53 @@
 </td>
 @let assets = listDetails.accountAssets;
 <!--
-  Keep the legacy list as a compact, one-item-per-row table. IP has its own
-  summary columns, with each asset represented by short, predictable lines rather than
-  a large nested card. The IP address gets its own line so it is never truncated by the status.
+  Keep the legacy list as a compact, one-item-per-row table. Each asset is a small themed card
+  with a stable status position and concise metadata, so rows remain easy to compare horizontally.
 -->
 @let ipAsset = assets.ip;
 @let gptAsset = assets.gpt;
 @let claudeAsset = assets.claude;
-<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-[180px]">
+<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-[200px]">
   <div class="jin-vault-asset-compact jin-vault-asset-compact-ip">
     <div class="jin-vault-asset-compact-row">
       <span class="jin-vault-asset-compact-label">
         <span class="jin-vault-account-mark" aria-hidden="true">IP</span>
+        <span class="jin-vault-asset-compact-name">{{ "ipInformation" | i18n }}</span>
       </span>
       @if (ipAsset.statusKey) {
-        <span
-          class="jin-vault-asset-compact-status tw-rounded-full tw-border tw-border-solid tw-px-1.5 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
-          [ngClass]="ipStatusClass(ipAsset.statusKey)"
-        >
+        <span class="jin-vault-asset-compact-status" [ngClass]="ipStatusClass(ipAsset.statusKey)">
           {{ ipAsset.statusKey | i18n }}
         </span>
       }
     </div>
-    <div class="jin-vault-asset-compact-ip-address tw-font-mono" [title]="ipAsset.address || ''">
-      {{ ipAsset.address || "—" }}
-    </div>
-    <div class="jin-vault-asset-compact-meta">
-      <span
-        class="jin-vault-asset-compact-expiry tw-tabular-nums"
-        [ngClass]="expiryClass(ipAsset.expiry.state)"
-        [title]="ipAsset.expiry.date || ''"
-      >
-        @if (ipAsset.expiry.date) {
-          {{ "assetExpiresAtShort" | i18n }} {{ ipAsset.expiry.date }}
-        } @else {
-          —
+    @if (ipAsset.address) {
+      <div class="jin-vault-asset-compact-ip-address tw-font-mono" [title]="ipAsset.address">
+        {{ ipAsset.address }}
+        @if (ipAsset.port) {
+          <span>:{{ ipAsset.port }}</span>
         }
-      </span>
-      <div class="jin-vault-asset-compact-alert">
+      </div>
+    } @else {
+      <div class="jin-vault-asset-compact-empty">{{ "assetNotConfigured" | i18n }}</div>
+    }
+    @if (ipAsset.expiry.date) {
+      <div class="jin-vault-asset-compact-meta">
+        <span
+          class="jin-vault-asset-compact-expiry tw-tabular-nums"
+          [ngClass]="expiryClass(ipAsset.expiry.state)"
+          [title]="ipAsset.expiry.date"
+        >
+          <span class="jin-vault-asset-compact-meta-label">
+            {{ "assetExpiresAtShort" | i18n }}
+          </span>
+          {{ ipAsset.expiry.date }}
+        </span>
         @if (expiryNeedsAttention(ipAsset.expiry.state)) {
           <span
             class="jin-vault-asset-compact-state tw-font-semibold"
             [ngClass]="expiryClass(ipAsset.expiry.state)"
           >
-            {{ expiryLabel(ipAsset.expiry.state) | i18n }}
+            · {{ expiryLabel(ipAsset.expiry.state) | i18n }}
           </span>
         }
         @if (ipAsset.expiry.state === "warning" && ipAsset.expiry.countdown) {
@@ -173,42 +180,38 @@
           </span>
         }
       </div>
-    </div>
+    }
   </div>
 </td>
-<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-[180px]">
+<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-[200px]">
   <div class="jin-vault-asset-compact jin-vault-asset-compact-gpt">
     <div class="jin-vault-asset-compact-row">
       <span class="jin-vault-asset-compact-label">
         <span class="jin-vault-account-mark" aria-hidden="true">GPT</span>
         <span class="jin-vault-asset-compact-name">ChatGPT</span>
       </span>
-      <span
-        class="jin-vault-asset-compact-status tw-rounded-full tw-border tw-border-solid tw-px-1.5 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
-        [ngClass]="assetStatusClass(gptAsset)"
-      >
+      <span class="jin-vault-asset-compact-status" [ngClass]="assetStatusClass(gptAsset)">
         {{ gptAsset.statusKey | i18n }}
       </span>
     </div>
-    <div class="jin-vault-asset-compact-meta">
-      <span
-        class="jin-vault-asset-compact-expiry tw-tabular-nums"
-        [ngClass]="expiryClass(gptAsset.expiry.state)"
-        [title]="gptAsset.expiry.date || ''"
-      >
-        @if (gptAsset.expiry.date) {
-          {{ "assetExpiresAtShort" | i18n }} {{ gptAsset.expiry.date }}
-        } @else {
-          —
-        }
-      </span>
-      <div class="jin-vault-asset-compact-alert">
+    @if (gptAsset.expiry.date) {
+      <div class="jin-vault-asset-compact-meta">
+        <span
+          class="jin-vault-asset-compact-expiry tw-tabular-nums"
+          [ngClass]="expiryClass(gptAsset.expiry.state)"
+          [title]="gptAsset.expiry.date"
+        >
+          <span class="jin-vault-asset-compact-meta-label">
+            {{ "assetExpiresAtShort" | i18n }}
+          </span>
+          {{ gptAsset.expiry.date }}
+        </span>
         @if (expiryNeedsAttention(gptAsset.expiry.state)) {
           <span
             class="jin-vault-asset-compact-state tw-font-semibold"
             [ngClass]="expiryClass(gptAsset.expiry.state)"
           >
-            {{ expiryLabel(gptAsset.expiry.state) | i18n }}
+            · {{ expiryLabel(gptAsset.expiry.state) | i18n }}
           </span>
         }
         @if (gptAsset.expiry.state === "warning" && gptAsset.expiry.countdown) {
@@ -228,42 +231,47 @@
           </span>
         }
       </div>
-    </div>
+    } @else {
+      <div class="jin-vault-asset-compact-empty">
+        {{
+          (gptAsset.statusKey === "accountStatusUnregistered"
+            ? "assetNotConfigured"
+            : "assetExpiryNotSet"
+          ) | i18n
+        }}
+      </div>
+    }
   </div>
 </td>
-<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-[180px]">
+<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-[200px]">
   <div class="jin-vault-asset-compact jin-vault-asset-compact-claude">
     <div class="jin-vault-asset-compact-row">
       <span class="jin-vault-asset-compact-label">
         <span class="jin-vault-account-mark" aria-hidden="true">C</span>
         <span class="jin-vault-asset-compact-name">Claude</span>
       </span>
-      <span
-        class="jin-vault-asset-compact-status tw-rounded-full tw-border tw-border-solid tw-px-1.5 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
-        [ngClass]="assetStatusClass(claudeAsset)"
-      >
+      <span class="jin-vault-asset-compact-status" [ngClass]="assetStatusClass(claudeAsset)">
         {{ claudeAsset.statusKey | i18n }}
       </span>
     </div>
-    <div class="jin-vault-asset-compact-meta">
-      <span
-        class="jin-vault-asset-compact-expiry tw-tabular-nums"
-        [ngClass]="expiryClass(claudeAsset.expiry.state)"
-        [title]="claudeAsset.expiry.date || ''"
-      >
-        @if (claudeAsset.expiry.date) {
-          {{ "assetExpiresAtShort" | i18n }} {{ claudeAsset.expiry.date }}
-        } @else {
-          —
-        }
-      </span>
-      <div class="jin-vault-asset-compact-alert">
+    @if (claudeAsset.expiry.date) {
+      <div class="jin-vault-asset-compact-meta">
+        <span
+          class="jin-vault-asset-compact-expiry tw-tabular-nums"
+          [ngClass]="expiryClass(claudeAsset.expiry.state)"
+          [title]="claudeAsset.expiry.date"
+        >
+          <span class="jin-vault-asset-compact-meta-label">
+            {{ "assetExpiresAtShort" | i18n }}
+          </span>
+          {{ claudeAsset.expiry.date }}
+        </span>
         @if (expiryNeedsAttention(claudeAsset.expiry.state)) {
           <span
             class="jin-vault-asset-compact-state tw-font-semibold"
             [ngClass]="expiryClass(claudeAsset.expiry.state)"
           >
-            {{ expiryLabel(claudeAsset.expiry.state) | i18n }}
+            · {{ expiryLabel(claudeAsset.expiry.state) | i18n }}
           </span>
         }
         @if (claudeAsset.expiry.state === "warning" && claudeAsset.expiry.countdown) {
@@ -283,7 +291,16 @@
           </span>
         }
       </div>
-    </div>
+    } @else {
+      <div class="jin-vault-asset-compact-empty">
+        {{
+          (claudeAsset.statusKey === "accountStatusUnregistered"
+            ? "assetNotConfigured"
+            : "assetExpiryNotSet"
+          ) | i18n
+        }}
+      </div>
+    }
   </div>
 </td>
 @if (showOwner) {

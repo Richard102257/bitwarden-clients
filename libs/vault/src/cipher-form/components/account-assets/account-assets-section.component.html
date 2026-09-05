@@ -1,6 +1,6 @@
 <section
   [formGroup]="accountAssetsForm"
-  class="jin-vault-assets-section tw-mb-5 bit-compact:tw-mb-4"
+  class="jv-spartan-workspace jin-vault-assets-section tw-mb-5 bit-compact:tw-mb-4"
 >
   <div class="jin-vault-assets-header tw-mb-4">
     <div class="tw-flex tw-min-w-0 tw-items-start tw-gap-3">
@@ -23,12 +23,12 @@
     </span>
   </div>
 
-  <div class="tw-grid tw-gap-4 md:tw-grid-cols-2">
-    <bit-card
+  <div class="tw-grid tw-gap-3 md:tw-grid-cols-2">
+    <article
       formGroupName="gpt"
-      class="jin-vault-asset-panel jin-vault-asset-panel-gpt tw-min-w-0"
+      class="jv-spartan-card jin-vault-asset-panel jin-vault-asset-panel-gpt tw-min-w-0"
     >
-      <div class="jin-vault-asset-panel-header tw-mb-4">
+      <div class="jin-vault-asset-panel-header tw-mb-3">
         <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
           <span class="jin-vault-asset-panel-mark" aria-hidden="true">AI</span>
           <h3 bitTypography="h5" class="tw-m-0">{{ "gptAccount" | i18n }}</h3>
@@ -37,7 +37,7 @@
       </div>
 
       <div class="tw-grid tw-gap-x-4 sm:tw-grid-cols-2">
-        <bit-form-field>
+        <bit-form-field class="jv-spartan-legacy-select">
           <bit-label>{{ "accountStatus" | i18n }}</bit-label>
           <bit-select formControlName="status" data-testid="gpt-status">
             <bit-option [value]="null" [label]="'selectAccountStatus' | i18n"></bit-option>
@@ -55,8 +55,8 @@
       </div>
 
       @if (isPaymentDetailsVisible("gpt")) {
-        <div class="tw-grid tw-gap-4 sm:tw-grid-cols-2">
-          <bit-form-field>
+        <div class="tw-grid tw-gap-x-3 sm:tw-grid-cols-2">
+          <bit-form-field class="jv-spartan-legacy-select">
             <bit-label>{{ "accountPlan" | i18n }}</bit-label>
             <bit-select formControlName="plan" data-testid="gpt-plan">
               <bit-option [value]="''" [label]="'selectAccountPlan' | i18n"></bit-option>
@@ -66,7 +66,7 @@
             </bit-select>
           </bit-form-field>
 
-          <bit-form-field>
+          <bit-form-field class="jv-spartan-legacy-select">
             <bit-label>{{ "accountBillingType" | i18n }}</bit-label>
             <bit-select formControlName="billingType" data-testid="gpt-billing-type">
               <bit-option [value]="''" [label]="'selectBillingType' | i18n"></bit-option>
@@ -76,20 +76,21 @@
             </bit-select>
           </bit-form-field>
 
-          <bit-form-field class="sm:tw-col-span-2">
-            <bit-label>{{ "accountRechargeChannel" | i18n }}</bit-label>
+          <div brnField class="jv-spartan-field sm:tw-col-span-2">
+            <label brnLabel class="jv-spartan-label">{{ "accountRechargeChannel" | i18n }}</label>
             <input
-              bitInput
+              brnInput
+              class="jv-spartan-control"
               formControlName="rechargeChannel"
               autocomplete="off"
               [placeholder]="'accountRechargeChannelPlaceholder' | i18n"
               data-testid="gpt-recharge-channel"
             />
-          </bit-form-field>
+          </div>
         </div>
 
         <div
-          class="jin-vault-payment-card tw-mb-2 tw-rounded-2xl tw-border tw-border-solid tw-p-5"
+          class="jin-vault-payment-card tw-mb-2 tw-rounded-xl tw-border tw-border-solid tw-p-4"
           aria-labelledby="gpt-card-editor-title"
           data-testid="gpt-card-editor"
         >
@@ -194,13 +195,13 @@
           formControlName="expiresAt"
         />
       }
-    </bit-card>
+    </article>
 
-    <bit-card
+    <article
       formGroupName="claude"
-      class="jin-vault-asset-panel jin-vault-asset-panel-claude tw-min-w-0"
+      class="jv-spartan-card jin-vault-asset-panel jin-vault-asset-panel-claude tw-min-w-0"
     >
-      <div class="jin-vault-asset-panel-header tw-mb-4">
+      <div class="jin-vault-asset-panel-header tw-mb-3">
         <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
           <span class="jin-vault-asset-panel-mark" aria-hidden="true">AI</span>
           <h3 bitTypography="h5" class="tw-m-0">{{ "claudeAccount" | i18n }}</h3>
@@ -209,7 +210,7 @@
       </div>
 
       <div class="tw-grid tw-gap-x-4 sm:tw-grid-cols-2">
-        <bit-form-field>
+        <bit-form-field class="jv-spartan-legacy-select">
           <bit-label>{{ "accountStatus" | i18n }}</bit-label>
           <bit-select formControlName="status" data-testid="claude-status">
             <bit-option [value]="null" [label]="'selectAccountStatus' | i18n"></bit-option>
@@ -227,8 +228,8 @@
       </div>
 
       @if (isPaymentDetailsVisible("claude")) {
-        <div class="tw-grid tw-gap-4 sm:tw-grid-cols-2">
-          <bit-form-field>
+        <div class="tw-grid tw-gap-x-3 sm:tw-grid-cols-2">
+          <bit-form-field class="jv-spartan-legacy-select">
             <bit-label>{{ "accountPlan" | i18n }}</bit-label>
             <bit-select formControlName="plan" data-testid="claude-plan">
               <bit-option [value]="''" [label]="'selectAccountPlan' | i18n"></bit-option>
@@ -238,7 +239,7 @@
             </bit-select>
           </bit-form-field>
 
-          <bit-form-field>
+          <bit-form-field class="jv-spartan-legacy-select">
             <bit-label>{{ "accountBillingType" | i18n }}</bit-label>
             <bit-select formControlName="billingType" data-testid="claude-billing-type">
               <bit-option [value]="''" [label]="'selectBillingType' | i18n"></bit-option>
@@ -248,20 +249,21 @@
             </bit-select>
           </bit-form-field>
 
-          <bit-form-field class="sm:tw-col-span-2">
-            <bit-label>{{ "accountRechargeChannel" | i18n }}</bit-label>
+          <div brnField class="jv-spartan-field sm:tw-col-span-2">
+            <label brnLabel class="jv-spartan-label">{{ "accountRechargeChannel" | i18n }}</label>
             <input
-              bitInput
+              brnInput
+              class="jv-spartan-control"
               formControlName="rechargeChannel"
               autocomplete="off"
               [placeholder]="'accountRechargeChannelPlaceholder' | i18n"
               data-testid="claude-recharge-channel"
             />
-          </bit-form-field>
+          </div>
         </div>
 
         <div
-          class="jin-vault-payment-card tw-mb-2 tw-rounded-2xl tw-border tw-border-solid tw-p-5"
+          class="jin-vault-payment-card tw-mb-2 tw-rounded-xl tw-border tw-border-solid tw-p-4"
           aria-labelledby="claude-card-editor-title"
           data-testid="claude-card-editor"
         >
@@ -366,12 +368,12 @@
           formControlName="expiresAt"
         />
       }
-    </bit-card>
+    </article>
   </div>
 
-  <div class="tw-mt-4 tw-grid tw-gap-4 xl:tw-grid-cols-2">
-    <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-ip tw-min-w-0">
-      <div class="jin-vault-asset-panel-header tw-mb-4">
+  <div class="tw-mt-3 tw-grid tw-gap-3 xl:tw-grid-cols-2">
+    <article class="jv-spartan-card jin-vault-asset-panel jin-vault-asset-panel-ip tw-min-w-0">
+      <div class="jin-vault-asset-panel-header tw-mb-3">
         <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
           <span class="jin-vault-asset-panel-mark" aria-hidden="true">
             <bit-icon name="bwi-globe" />
@@ -380,21 +382,23 @@
         </div>
         <span class="jin-vault-asset-badge">IP</span>
       </div>
-      <div formGroupName="ip" class="tw-grid tw-gap-x-4 sm:tw-grid-cols-2">
-        <bit-form-field>
-          <bit-label>{{ "ipAddress" | i18n }}</bit-label>
+      <div formGroupName="ip" class="tw-grid tw-gap-x-3 sm:tw-grid-cols-2">
+        <div brnField class="jv-spartan-field">
+          <label brnLabel class="jv-spartan-label">{{ "ipAddress" | i18n }}</label>
           <input
-            bitInput
+            brnInput
+            class="jv-spartan-control"
             formControlName="address"
             inputmode="url"
             data-testid="ip-address"
             (paste)="onIpAddressPaste($event)"
           />
-        </bit-form-field>
-        <bit-form-field>
-          <bit-label>{{ "ipPort" | i18n }}</bit-label>
+        </div>
+        <div brnField class="jv-spartan-field">
+          <label brnLabel class="jv-spartan-label">{{ "ipPort" | i18n }}</label>
           <input
-            bitInput
+            brnInput
+            class="jv-spartan-control"
             formControlName="port"
             type="text"
             inputmode="numeric"
@@ -404,46 +408,50 @@
             [placeholder]="'ipPortPlaceholder' | i18n"
             data-testid="ip-port"
           />
-        </bit-form-field>
-        <bit-form-field>
-          <bit-label>{{ "ipSupplier" | i18n }}</bit-label>
+        </div>
+        <div brnField class="jv-spartan-field">
+          <label brnLabel class="jv-spartan-label">{{ "ipSupplier" | i18n }}</label>
           <input
-            bitInput
+            brnInput
+            class="jv-spartan-control"
             formControlName="supplier"
             autocomplete="organization"
             data-testid="ip-supplier"
           />
-        </bit-form-field>
-        <bit-form-field>
-          <bit-label>{{ "ipUsername" | i18n }}</bit-label>
+        </div>
+        <div brnField class="jv-spartan-field">
+          <label brnLabel class="jv-spartan-label">{{ "ipUsername" | i18n }}</label>
           <input
-            bitInput
+            brnInput
+            class="jv-spartan-control"
             formControlName="username"
             autocomplete="username"
             data-testid="ip-username"
           />
-        </bit-form-field>
-        <bit-form-field>
-          <bit-label>{{ "ipPassword" | i18n }}</bit-label>
+        </div>
+        <div brnField class="jv-spartan-field">
+          <label brnLabel class="jv-spartan-label">{{ "ipPassword" | i18n }}</label>
           <input
-            bitInput
+            brnInput
+            class="jv-spartan-control"
             formControlName="password"
             type="password"
             autocomplete="new-password"
             data-testid="ip-password"
           />
-        </bit-form-field>
-        <bit-form-field>
-          <bit-label>{{ "ipCountry" | i18n }}</bit-label>
+        </div>
+        <div brnField class="jv-spartan-field">
+          <label brnLabel class="jv-spartan-label">{{ "ipCountry" | i18n }}</label>
           <input
-            bitInput
+            brnInput
+            class="jv-spartan-control"
             formControlName="country"
             autocomplete="country-name"
             [placeholder]="'ipCountryPlaceholder' | i18n"
             data-testid="ip-country"
           />
-        </bit-form-field>
-        <bit-form-field class="sm:tw-col-span-2">
+        </div>
+        <bit-form-field class="jv-spartan-legacy-select sm:tw-col-span-2">
           <bit-label>{{ "ipStatus" | i18n }}</bit-label>
           <bit-select formControlName="status" data-testid="ip-status">
             @for (option of ipStatusOptions; track option.value) {
@@ -451,10 +459,11 @@
             }
           </bit-select>
         </bit-form-field>
-        <bit-form-field>
-          <bit-label>{{ "ipValidityDays" | i18n }}</bit-label>
+        <div brnField class="jv-spartan-field">
+          <label brnLabel class="jv-spartan-label">{{ "ipValidityDays" | i18n }}</label>
           <input
-            bitInput
+            brnInput
+            class="jv-spartan-control"
             formControlName="validityDays"
             type="text"
             inputmode="numeric"
@@ -464,7 +473,7 @@
             [placeholder]="'ipValidityDaysPlaceholder' | i18n"
             data-testid="ip-validity-days"
           />
-        </bit-form-field>
+        </div>
         <vault-account-asset-date-time-picker
           labelKey="ipPurchasedAt"
           testId="ip-purchased-at"
@@ -476,10 +485,10 @@
           formControlName="expiresAt"
         />
       </div>
-    </bit-card>
+    </article>
 
-    <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-email tw-min-w-0">
-      <div class="jin-vault-asset-panel-header tw-mb-4">
+    <article class="jv-spartan-card jin-vault-asset-panel jin-vault-asset-panel-email tw-min-w-0">
+      <div class="jin-vault-asset-panel-header tw-mb-3">
         <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
           <span class="jin-vault-asset-panel-mark" aria-hidden="true">
             <bit-icon name="bwi-envelope" />
@@ -489,8 +498,8 @@
         <span class="jin-vault-asset-badge">EMAIL</span>
       </div>
 
-      <div formGroupName="email" class="tw-grid tw-gap-x-4 sm:tw-grid-cols-2">
-        <bit-form-field>
+      <div formGroupName="email" class="tw-grid tw-gap-x-3 sm:tw-grid-cols-2">
+        <bit-form-field class="jv-spartan-legacy-select">
           <bit-label>{{ "emailYear" | i18n }}</bit-label>
           <bit-select formControlName="year" data-testid="email-year">
             <bit-option [value]="''" [label]="'selectEmailYear' | i18n"></bit-option>
@@ -500,29 +509,31 @@
           </bit-select>
         </bit-form-field>
 
-        <bit-form-field>
-          <bit-label>{{ "emailCountry" | i18n }}</bit-label>
+        <div brnField class="jv-spartan-field">
+          <label brnLabel class="jv-spartan-label">{{ "emailCountry" | i18n }}</label>
           <input
-            bitInput
+            brnInput
+            class="jv-spartan-control"
             formControlName="country"
             autocomplete="country-name"
             [placeholder]="'emailCountryPlaceholder' | i18n"
             data-testid="email-country"
           />
-        </bit-form-field>
+        </div>
 
-        <bit-form-field>
-          <bit-label>{{ "emailPurchaseChannel" | i18n }}</bit-label>
+        <div brnField class="jv-spartan-field">
+          <label brnLabel class="jv-spartan-label">{{ "emailPurchaseChannel" | i18n }}</label>
           <input
-            bitInput
+            brnInput
+            class="jv-spartan-control"
             formControlName="purchaseChannel"
             autocomplete="off"
             [placeholder]="'emailPurchaseChannelPlaceholder' | i18n"
             data-testid="email-purchase-channel"
           />
-        </bit-form-field>
+        </div>
 
-        <bit-form-field class="sm:tw-col-span-2">
+        <bit-form-field class="jv-spartan-legacy-select sm:tw-col-span-2">
           <bit-label>{{ "emailStatus" | i18n }}</bit-label>
           <bit-select formControlName="status" data-testid="email-status">
             @for (option of emailStatusOptions; track option.value) {
@@ -531,11 +542,11 @@
           </bit-select>
         </bit-form-field>
       </div>
-    </bit-card>
+    </article>
   </div>
 
-  <bit-card class="jin-vault-asset-panel jin-vault-asset-panel-notes tw-mt-4">
-    <div class="jin-vault-asset-panel-header tw-mb-4">
+  <article class="jv-spartan-card jin-vault-asset-panel jin-vault-asset-panel-notes tw-mt-3">
+    <div class="jin-vault-asset-panel-header tw-mb-3">
       <div class="tw-flex tw-min-w-0 tw-items-center tw-gap-3">
         <span class="jin-vault-asset-panel-mark" aria-hidden="true">
           <bit-icon name="bwi-note" />
@@ -543,52 +554,59 @@
         <h3 bitTypography="h5" class="tw-m-0">{{ "accountAssetNotes" | i18n }}</h3>
       </div>
     </div>
-    <div class="tw-grid tw-gap-4 md:tw-grid-cols-2">
-      <bit-form-field>
-        <bit-label>
-          {{ "secondaryEmailInfo" | i18n }}
+    <div class="tw-grid tw-gap-3 md:tw-grid-cols-2">
+      <div brnField class="jv-spartan-field">
+        <div class="jv-spartan-field-heading">
+          <label brnLabel class="jv-spartan-label">{{ "secondaryEmailInfo" | i18n }}</label>
           <button
-            slot="end"
-            bitButton
+            brnButton
+            class="jv-spartan-button"
             type="button"
-            buttonType="secondary"
-            size="small"
             [disabled]="accountAssetsForm.disabled"
             (click)="generateSecondaryEmailPassword()"
             data-testid="generate-secondary-email-password"
           >
             {{ "generatePassword" | i18n }}
           </button>
+        </div>
+        <div class="jv-spartan-generated-row">
           @if (generatedSecondaryEmailPassword()) {
             <code
-              slot="end"
-              class="tw-select-all tw-rounded tw-bg-bg-secondary tw-px-2 tw-py-1 tw-font-mono tw-text-xs tw-font-semibold"
+              class="jv-spartan-generated-value"
               aria-live="polite"
               data-testid="generated-secondary-email-password"
             >
               {{ generatedSecondaryEmailPassword() }}
             </code>
           }
-        </bit-label>
+        </div>
         <textarea
-          bitInput
+          brnTextarea
+          class="jv-spartan-control jv-spartan-textarea"
           formControlName="secondaryEmailInfo"
-          rows="5"
+          rows="3"
+          aria-describedby="secondary-email-info-hint"
           data-testid="secondary-email-info"
         ></textarea>
-        <bit-hint>{{ "secondaryEmailInfoHint" | i18n }}</bit-hint>
-      </bit-form-field>
+        <p id="secondary-email-info-hint" class="jv-spartan-hint">
+          {{ "secondaryEmailInfoHint" | i18n }}
+        </p>
+      </div>
 
-      <bit-form-field>
-        <bit-label>{{ "accountProfileInfo" | i18n }}</bit-label>
+      <div brnField class="jv-spartan-field">
+        <label brnLabel class="jv-spartan-label">{{ "accountProfileInfo" | i18n }}</label>
         <textarea
-          bitInput
+          brnTextarea
+          class="jv-spartan-control jv-spartan-textarea"
           formControlName="info"
-          rows="5"
+          rows="3"
+          aria-describedby="account-profile-info-hint"
           data-testid="account-profile-info"
         ></textarea>
-        <bit-hint>{{ "accountProfileInfoHint" | i18n }}</bit-hint>
-      </bit-form-field>
+        <p id="account-profile-info-hint" class="jv-spartan-hint">
+          {{ "accountProfileInfoHint" | i18n }}
+        </p>
+      </div>
     </div>
-  </bit-card>
+  </article>
 </section>

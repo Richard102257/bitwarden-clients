@@ -17,18 +17,16 @@ import {
   ReactiveFormsModule,
   Validators,
 } from "@angular/forms";
+import { BrnButtonImports } from "@spartan-ng/brain/button";
+import { BrnFieldImports } from "@spartan-ng/brain/field";
+import { BrnInputImports } from "@spartan-ng/brain/input";
+import { BrnLabelImports } from "@spartan-ng/brain/label";
+import { BrnTextareaImports } from "@spartan-ng/brain/textarea";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherType, FieldType } from "@bitwarden/common/vault/enums";
 import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
-import {
-  CardComponent,
-  ButtonModule,
-  FormFieldModule,
-  IconModule,
-  SelectModule,
-  TypographyModule,
-} from "@bitwarden/components";
+import { FormFieldModule, IconModule, SelectModule, TypographyModule } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -74,13 +72,16 @@ const EARLIEST_EMAIL_YEAR = 1990;
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    CardComponent,
-    ButtonModule,
     FormFieldModule,
     IconModule,
     SelectModule,
     TypographyModule,
     I18nPipe,
+    BrnButtonImports,
+    BrnFieldImports,
+    BrnInputImports,
+    BrnLabelImports,
+    BrnTextareaImports,
     AccountAssetDateTimePickerComponent,
   ],
 })

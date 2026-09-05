@@ -1,16 +1,16 @@
 <cdk-virtual-scroll-viewport
   [itemSize]="RowHeight"
   bitScrollLayout
-  class="tw-transition-[padding-bottom] tw-duration-300 tw-ease-in-out"
+  class="jv-vault-table-viewport tw-transition-[padding-bottom] tw-duration-300 tw-ease-in-out"
   [ngClass]="batchBarService?.barVisible() ? 'tw-pb-[7.5rem]' : 'tw-pb-8'"
 >
-  <bit-table [dataSource]="dataSource" layout="fixed">
+  <bit-table class="jv-vault-table" [dataSource]="dataSource" layout="fixed">
     <ng-container header>
       <tr>
         <th bitCell class="tw-w-14 tw-whitespace-nowrap tw-text-center">
           {{ "serialNumber" | i18n }}
         </th>
-        <th bitCell class="tw-w-24 tw-whitespace-nowrap">
+        <th bitCell class="tw-w-12 !tw-px-2 tw-text-center tw-whitespace-nowrap">
           <input
             type="checkbox"
             bitCheckbox
@@ -22,21 +22,26 @@
         </th>
         <!-- Organization vault -->
         @if (showAdminActions) {
-          <th bitCell bitSortable="name" [fn]="sortByName" class="tw-w-[360px] tw-min-w-[320px]">
+          <th
+            bitCell
+            bitSortable="name"
+            [fn]="sortByName"
+            class="tw-w-1/4 tw-min-w-[300px] !tw-pl-2"
+          >
             {{ "name" | i18n }}
           </th>
         }
         <!-- Individual vault -->
         @else {
-          <th bitCell class="tw-w-[360px] tw-min-w-[320px]">
+          <th bitCell class="tw-w-1/4 tw-min-w-[300px] !tw-pl-2">
             {{ "name" | i18n }}
           </th>
         }
-        <th bitCell class="tw-w-[200px] tw-min-w-[180px]">
+        <th bitCell class="tw-w-1/5 tw-min-w-[200px]">
           {{ "ipInformation" | i18n }}
         </th>
-        <th bitCell class="tw-w-[200px] tw-min-w-[180px]">ChatGPT</th>
-        <th bitCell class="tw-w-[200px] tw-min-w-[180px]">Claude</th>
+        <th bitCell class="tw-w-1/5 tw-min-w-[200px]">ChatGPT</th>
+        <th bitCell class="tw-w-1/5 tw-min-w-[200px]">Claude</th>
         @if (showOwner) {
           <th bitCell class="tw-hidden tw-w-2/5 lg:tw-table-cell">
             {{ "owner" | i18n }}

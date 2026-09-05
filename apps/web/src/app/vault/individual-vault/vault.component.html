@@ -23,19 +23,24 @@
 ></app-vault-filter>
 
 <div class="tw-min-w-0">
-  <div class="tw-mb-3 tw-flex tw-flex-col tw-gap-2 sm:tw-flex-row sm:tw-items-center" role="search">
-    <bit-search
-      class="tw-w-full tw-min-w-0 tw-flex-none sm:tw-w-64 lg:tw-w-72"
-      id="search"
-      placeholder="{{ searchPlaceholder | i18n }}"
-      [ngModel]="currentSearchText$ | async"
-      (ngModelChange)="filterSearchText($event)"
-      autocomplete="off"
-      appAutofocus
-    />
-    <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-2">
+  <div
+    class="jv-vault-command-bar tw-mb-3 tw-rounded-lg tw-border tw-border-solid tw-border-secondary-300 tw-bg-background-alt tw-p-2"
+    role="search"
+  >
+    <div
+      class="jv-vault-command-primary tw-flex tw-flex-col tw-gap-2 lg:tw-flex-row lg:tw-items-center"
+    >
+      <bit-search
+        class="jv-vault-search tw-w-full tw-min-w-0 tw-flex-1 lg:tw-max-w-md"
+        id="search"
+        placeholder="{{ searchPlaceholder | i18n }}"
+        [ngModel]="currentSearchText$ | async"
+        (ngModelChange)="filterSearchText($event)"
+        autocomplete="off"
+        appAutofocus
+      />
       <select
-        class="jin-vault-filter-select tw-h-9 tw-min-w-36 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        class="jin-vault-filter-select jv-vault-filter-control tw-h-9 tw-min-w-40 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm lg:tw-flex-none"
         [attr.aria-label]="'search' | i18n"
         [(ngModel)]="searchField"
         (ngModelChange)="filterSearchField($event)"
@@ -50,28 +55,66 @@
         }
       </select>
       <select
-        class="jin-vault-filter-select tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        class="jin-vault-filter-select jv-vault-filter-control tw-h-9 tw-min-w-44 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm lg:tw-flex-none"
+        [attr.aria-label]="'sortItems' | i18n"
+        [(ngModel)]="sortOption"
+      >
+        <option [ngValue]="'createdDesc'">{{ "createdDateNewest" | i18n }}</option>
+        <option [ngValue]="'createdAsc'">{{ "createdDateOldest" | i18n }}</option>
+        <option [ngValue]="'expiryAsc'">{{ "nearestExpirySoonest" | i18n }}</option>
+        <option [ngValue]="'expiryDesc'">{{ "nearestExpiryLatest" | i18n }}</option>
+        <option [ngValue]="'nameAsc'">{{ "nameAscending" | i18n }}</option>
+        <option [ngValue]="'nameDesc'">{{ "nameDescending" | i18n }}</option>
+      </select>
+      <button
+        type="button"
+        bitButton
+        buttonType="secondary"
+        size="small"
+        class="jv-vault-all-items tw-shrink-0"
+        (click)="showAllItems()"
+      >
+        {{ "allItems" | i18n }}
+      </button>
+    </div>
+
+    <div
+      class="jv-vault-filter-strip tw-mt-2 tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-border-0 tw-border-t tw-border-solid tw-border-secondary-300 tw-pt-2"
+    >
+      <select
+        class="jin-vault-filter-select jv-vault-filter-control tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        [attr.aria-label]="'emailStatus' | i18n"
+        [(ngModel)]="emailStatusFilter"
+        (ngModelChange)="filterEmailStatus($event)"
+      >
+        <option [ngValue]="undefined">{{ "emailStatus" | i18n }}: {{ "all" | i18n }}</option>
+        @for (status of emailStatusFilterOptions; track status) {
+          <option [ngValue]="status">{{ status | i18n }}</option>
+        }
+      </select>
+      <select
+        class="jin-vault-filter-select jv-vault-filter-control tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
         [attr.aria-label]="'accountType' | i18n"
         [(ngModel)]="accountAssetTypeFilter"
         (ngModelChange)="filterAccountAssetType($event)"
       >
-        <option [ngValue]="'all'">{{ "all" | i18n }}</option>
+        <option [ngValue]="'all'">{{ "accountType" | i18n }}: {{ "all" | i18n }}</option>
         <option [ngValue]="'gpt'">ChatGPT</option>
         <option [ngValue]="'claude'">Claude</option>
       </select>
       <select
-        class="jin-vault-filter-select tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        class="jin-vault-filter-select jv-vault-filter-control tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
         [attr.aria-label]="'accountStatus' | i18n"
         [(ngModel)]="accountStatusFilter"
         (ngModelChange)="filterAccountStatus($event)"
       >
-        <option [ngValue]="undefined">{{ "all" | i18n }}</option>
+        <option [ngValue]="undefined">{{ "accountStatus" | i18n }}: {{ "all" | i18n }}</option>
         @for (status of accountStatusFilterOptions; track status) {
           <option [ngValue]="status">{{ status | i18n }}</option>
         }
       </select>
       <select
-        class="jin-vault-filter-select tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
+        class="jin-vault-filter-select jv-vault-filter-control tw-h-9 tw-min-w-32 tw-flex-1 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-3 tw-text-sm sm:tw-flex-none"
         [attr.aria-label]="'expiryStatus' | i18n"
         [(ngModel)]="expiryStatusFilter"
         (ngModelChange)="filterExpiryStatus($event)"
@@ -86,17 +129,12 @@
       <button
         type="button"
         bitButton
-        buttonType="secondary"
+        buttonType="subtle"
         size="small"
         class="tw-shrink-0"
-        [startIcon]="createdDateSortIcon"
-        [attr.aria-label]="'sortByCreatedDate' | i18n"
-        [title]="'sortByCreatedDate' | i18n"
-        (click)="toggleCreatedDateSort()"
+        (click)="clearSearchFilters()"
       >
-        {{
-          (createdDateSortDirection === "desc" ? "createdDateNewest" : "createdDateOldest") | i18n
-        }}
+        {{ "resetSearch" | i18n }}
       </button>
       <a
         bitLink
@@ -108,14 +146,15 @@
         startIcon="bwi-question-circle"
       >
       </a>
+      @if (!performingInitialLoad) {
+        <span
+          class="jv-vault-result-count tw-ml-auto tw-whitespace-nowrap tw-text-sm tw-tabular-nums tw-text-fg-body-subtle"
+        >
+          {{ "searchResultsSummary" | i18n: ciphers.length : totalCiphersCount }}
+        </span>
+      }
     </div>
   </div>
-
-  @if (!performingInitialLoad) {
-    <div class="tw-mb-3 tw-flex tw-justify-end tw-text-sm tw-tabular-nums tw-text-fg-body-subtle">
-      {{ "searchResultsSummary" | i18n: ciphers.length : totalCiphersCount }}
-    </div>
-  }
 
   @if (activeFilter.isDeleted) {
     <bit-callout type="warning">
@@ -146,7 +185,7 @@
     [showOwner]="false"
     [showCollections]="false"
     [showGroups]="false"
-    [createdDateSortDirection]="createdDateSortDirection"
+    [sortOption]="sortOption"
     [showPremiumFeatures]="canAccessPremium"
     [showBulkMove]="showBulkMove"
     [showBulkTrashOptions]="filter.type === 'trash'"

@@ -38,6 +38,7 @@ import {
   VaultBatchBarService,
   VaultCopyButtonsService,
   VaultItem,
+  getVaultItemListDetails,
 } from "@bitwarden/vault";
 
 import { GroupView } from "../../../admin-console/organizations/core";
@@ -51,10 +52,20 @@ import { VaultItemEvent } from "./vault-item-event";
 // Fixed manual row height required due to how cdk-virtual-scroll works. Asset
 // summaries use a compact label, value, and expiry line; the warning countdown may wrap on
 // narrower viewports, so leave enough room for it without allowing rows to overlap.
-export const RowHeight = 112;
-export const RowHeightClass = `tw-h-[112px]`;
+export const RowHeight = 104;
+export const RowHeightClass = `tw-h-[104px]`;
 
 const MaxSelectionCount = 500;
+
+export const VAULT_ITEMS_SORT_OPTIONS = [
+  "createdDesc",
+  "createdAsc",
+  "expiryAsc",
+  "expiryDesc",
+  "nameAsc",
+  "nameDesc",
+] as const;
+export type VaultItemsSortOption = (typeof VAULT_ITEMS_SORT_OPTIONS)[number];
 
 type ItemPermission = CollectionPermission | "NoAccess";
 
@@ -144,17 +155,19 @@ export class VaultItemsComponent<C extends CipherViewLike> {
     this.refreshItems();
   }
 
-  private _createdDateSortDirection: SortDirection = "desc";
-  /** The list's creation-date direction; newest items are shown first by default. */
+  private _sortOption: VaultItemsSortOption = "createdDesc";
+  /** The list opens newest-first; the toolbar can switch to expiry or name ordering. */
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input()
-  get createdDateSortDirection(): SortDirection {
-    return this._createdDateSortDirection;
+  get sortOption(): VaultItemsSortOption {
+    return this._sortOption;
   }
-  set createdDateSortDirection(value: SortDirection | undefined) {
-    this._createdDateSortDirection = value === "asc" ? "asc" : "desc";
-    this.applyCreatedDateSort();
+  set sortOption(value: VaultItemsSortOption | undefined) {
+    this._sortOption = VAULT_ITEMS_SORT_OPTIONS.includes(value as VaultItemsSortOption)
+      ? (value as VaultItemsSortOption)
+      : "createdDesc";
+    this.applySelectedSort();
   }
 
   private _collections?: CollectionView[] = [];
@@ -295,7 +308,7 @@ export class VaultItemsComponent<C extends CipherViewLike> {
         });
     }
 
-    this.applyCreatedDateSort();
+    this.applySelectedSort();
   }
 
   clearSelection() {
@@ -663,7 +676,7 @@ export class VaultItemsComponent<C extends CipherViewLike> {
     // Collections before ciphers (direction-independent)
     const collectionCompare = this.prioritizeCollections(a, b);
     if (collectionCompare !== 0) {
-      return collectionCompare;
+      return direction === "desc" ? -collectionCompare : collectionCompare;
     }
 
     // Name comparison (direction-dependent, handled by directionModifier)
@@ -674,7 +687,7 @@ export class VaultItemsComponent<C extends CipherViewLike> {
   protected sortByCreatedDate = (
     a: VaultItem<C>,
     b: VaultItem<C>,
-    direction: SortDirection = this._createdDateSortDirection,
+    direction: SortDirection = "desc",
   ) => {
     const collectionCompare = this.prioritizeCollections(a, b);
     if (collectionCompare !== 0) {
@@ -700,12 +713,75 @@ export class VaultItemsComponent<C extends CipherViewLike> {
     return aTime === bTime ? 0 : aTime - bTime;
   };
 
-  private applyCreatedDateSort(): void {
-    this.dataSource.sort = {
-      column: "createdDate",
-      direction: this._createdDateSortDirection,
-      fn: this.sortByCreatedDate,
-    };
+  /** Sorts by the earliest valid expiration among IP, ChatGPT and Claude. */
+  protected sortByNearestExpiry = (
+    a: VaultItem<C>,
+    b: VaultItem<C>,
+    direction: SortDirection = "asc",
+  ) => {
+    const collectionCompare = this.prioritizeCollections(a, b);
+    if (collectionCompare !== 0) {
+      return direction === "desc" ? -collectionCompare : collectionCompare;
+    }
+
+    if (!a.cipher || !b.cipher) {
+      return 0;
+    }
+
+    const aTime = this.nearestExpiryTime(a.cipher);
+    const bTime = this.nearestExpiryTime(b.cipher);
+    const aValid = Number.isFinite(aTime);
+    const bValid = Number.isFinite(bTime);
+    if (aValid !== bValid) {
+      const validFirst = aValid ? -1 : 1;
+      return direction === "desc" ? -validFirst : validFirst;
+    }
+
+    return aTime === bTime ? 0 : aTime - bTime;
+  };
+
+  private applySelectedSort(): void {
+    switch (this._sortOption) {
+      case "createdAsc":
+        this.dataSource.sort = {
+          column: "createdDate",
+          direction: "asc",
+          fn: this.sortByCreatedDate,
+        };
+        return;
+      case "expiryAsc":
+      case "expiryDesc":
+        this.dataSource.sort = {
+          column: "nearestExpiry",
+          direction: this._sortOption === "expiryAsc" ? "asc" : "desc",
+          fn: this.sortByNearestExpiry,
+        };
+        return;
+      case "nameAsc":
+      case "nameDesc":
+        this.dataSource.sort = {
+          column: "name",
+          direction: this._sortOption === "nameAsc" ? "asc" : "desc",
+          fn: this.sortByName,
+        };
+        return;
+      default:
+        this.dataSource.sort = {
+          column: "createdDate",
+          direction: "desc",
+          fn: this.sortByCreatedDate,
+        };
+    }
+  }
+
+  private nearestExpiryTime(cipher: C): number {
+    const assets = getVaultItemListDetails(cipher).accountAssets;
+    const times = [assets.ip.expiry.date, assets.gpt.expiry.date, assets.claude.expiry.date]
+      .filter((date): date is string => Boolean(date))
+      .map((date) => Date.parse(date))
+      .filter((time) => Number.isFinite(time));
+
+    return times.length > 0 ? Math.min(...times) : Number.POSITIVE_INFINITY;
   }
 
   private creationTime(cipher: C): number {

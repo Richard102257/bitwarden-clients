@@ -819,6 +819,12 @@
   "assetExpiresAtShort": {
     "message": "Expires"
   },
+  "assetNotConfigured": {
+    "message": "Not configured"
+  },
+  "assetExpiryNotSet": {
+    "message": "No expiration set"
+  },
   "ipExpiresAt": {
     "message": "IP expiration"
   },
@@ -12172,6 +12178,15 @@
   },
   "nearestExpiryLatest": {
     "message": "Latest expiry first"
+  },
+  "nameAscending": {
+    "message": "Name: A to Z"
+  },
+  "nameDescending": {
+    "message": "Name: Z to A"
+  },
+  "sortItems": {
+    "message": "Sort items"
   },
   "sortByNearestExpiry": {
     "message": "Sort by nearest expiry"

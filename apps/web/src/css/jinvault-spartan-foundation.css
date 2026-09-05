@@ -1,0 +1,219 @@
+/*
+ * JinVault Spartan foundation
+ *
+ * Spartan Brain continues to provide behavior for JinVault-specific fields. This compatibility
+ * layer gives the existing Bitwarden components the same compact visual language without
+ * replacing their validation, accessibility, focus-management, or security behavior.
+ */
+
+.jv-spartan-app {
+  --jv-control-height: 2.5rem;
+  --jv-control-height-sm: 2.25rem;
+  --jv-control-height-lg: 2.75rem;
+  --jv-radius-control: 0.5rem;
+  --jv-radius-card: 0.75rem;
+  --jv-radius-dialog: 0.875rem;
+  --jv-space-field: 0.75rem;
+  --jv-focus-ring-size: 3px;
+  --jv-motion-fast: 150ms;
+  --jv-shadow-control: 0 1px 2px rgb(15 23 42 / 0.035);
+  --jv-shadow-card: 0 1px 2px rgb(15 23 42 / 0.045), 0 8px 24px rgb(15 23 42 / 0.035);
+  --jv-shadow-dialog: 0 24px 64px rgb(15 23 42 / 0.2), 0 6px 18px rgb(15 23 42 / 0.1);
+}
+
+/* Form labels and control shells */
+.jv-spartan-app bit-form-field > div {
+  gap: 0.375rem;
+}
+
+.jv-spartan-app bit-form-field label {
+  color: var(--color-fg-body);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+}
+
+.jv-spartan-app [bitFieldContainer] {
+  min-height: var(--jv-control-height);
+  border-color: var(--color-border-base);
+  border-radius: var(--jv-radius-control);
+  background: var(--color-bg-primary);
+  box-shadow: var(--jv-shadow-control);
+  transition:
+    border-color var(--jv-motion-fast) ease,
+    box-shadow var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease;
+}
+
+.jv-spartan-app
+  [bitFieldContainer]:not(.tw-bg-transparent):not(:has(:disabled)):not(:has(:focus-visible)):hover {
+  border-color: color-mix(in srgb, var(--color-border-brand) 42%, var(--color-border-base));
+  background: color-mix(in srgb, var(--color-bg-quaternary) 54%, var(--color-bg-primary));
+}
+
+.jv-spartan-app [bitFieldContainer]:has(:focus-visible),
+.jv-spartan-app [bitFieldContainer]:has(.tw-test-focus-visible) {
+  border-color: var(--color-border-brand);
+  box-shadow: 0 0 0 var(--jv-focus-ring-size)
+    color-mix(in srgb, var(--color-border-brand) 18%, transparent);
+}
+
+.jv-spartan-app [bitFieldContainer]:has(:disabled) {
+  cursor: not-allowed;
+  border-color: var(--color-border-base);
+  background: var(--color-bg-inactive);
+  box-shadow: none;
+}
+
+.jv-spartan-app [bitFieldContainer].tw-bg-transparent {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.jv-spartan-app [bitFieldContainer] :is(input, textarea, select) {
+  caret-color: var(--color-fg-brand);
+}
+
+/* Select control and its body-level overlay */
+.jv-spartan-app [bitFieldContainer] .ng-select .ng-select-container {
+  border-radius: calc(var(--jv-radius-control) - 1px);
+  background: transparent;
+}
+
+.jv-spartan-app [bitFieldContainer] .ng-select .ng-value-container {
+  padding-block: 0.4375rem;
+}
+
+.jv-spartan-app .ng-dropdown-panel {
+  overflow: hidden;
+  border-color: var(--color-border-base);
+  border-radius: var(--jv-radius-card);
+  background: var(--color-bg-primary);
+  padding: 0.375rem;
+  box-shadow: var(--jv-shadow-dialog);
+}
+
+.jv-spartan-app .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  border-radius: calc(var(--jv-radius-control) - 0.125rem);
+  padding: 0.5rem 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition:
+    color var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease;
+}
+
+.jv-spartan-app
+  .ng-dropdown-panel
+  .ng-dropdown-panel-items
+  .ng-option:is(.ng-option-marked, .ng-option-selected) {
+  background: var(--color-bg-brand-softer);
+  color: var(--color-fg-heading);
+}
+
+/* Text buttons retain their existing semantic color classes. */
+.jv-spartan-app :is(button, a)[bitButton] {
+  min-height: var(--jv-control-height);
+  border-radius: var(--jv-radius-control);
+  letter-spacing: 0.005em;
+  transition:
+    color var(--jv-motion-fast) ease,
+    border-color var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease,
+    box-shadow var(--jv-motion-fast) ease,
+    transform 80ms ease;
+}
+
+.jv-spartan-app :is(button, a)[bitButton][class~="tw-text-xs/4"] {
+  min-height: var(--jv-control-height-sm);
+}
+
+.jv-spartan-app :is(button, a)[bitButton][class~="tw-text-base/6"] {
+  min-height: var(--jv-control-height-lg);
+}
+
+.jv-spartan-app :is(button, a)[bitButton]:not(.tw-bg-transparent):not([aria-disabled="true"]) {
+  box-shadow: var(--jv-shadow-control);
+}
+
+.jv-spartan-app :is(button, a)[bitButton]:not([aria-disabled="true"]):active {
+  transform: translateY(1px);
+}
+
+.jv-spartan-app button[bitIconButton]:not([bitButton]) {
+  border-radius: var(--jv-radius-control);
+  transition:
+    color var(--jv-motion-fast) ease,
+    border-color var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease,
+    box-shadow var(--jv-motion-fast) ease;
+}
+
+/* Badges stay compact and readable across tables and asset cards. */
+.jv-spartan-app :is(span[bitBadge], bit-badge) {
+  min-height: 1.375rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Shared surfaces */
+.jv-spartan-app bit-card {
+  border-color: var(--color-border-base);
+  border-radius: var(--jv-radius-card);
+  background: var(--color-bg-primary);
+  box-shadow: var(--jv-shadow-card);
+  transition:
+    border-color var(--jv-motion-fast) ease,
+    box-shadow var(--jv-motion-fast) ease;
+}
+
+.jv-spartan-app bit-card:focus-within {
+  border-color: color-mix(in srgb, var(--color-border-brand) 36%, var(--color-border-base));
+}
+
+.jv-spartan-app bit-dialog > section {
+  border-color: var(--color-border-base);
+  background: var(--color-bg-primary);
+  box-shadow: var(--jv-shadow-dialog);
+}
+
+.jv-spartan-app bit-dialog > section > header {
+  min-height: 3.5rem;
+  border-color: var(--color-border-base);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-bg-secondary) 58%, var(--color-bg-primary)),
+    var(--color-bg-primary)
+  );
+}
+
+.jv-spartan-app bit-dialog > section > footer {
+  border-color: var(--color-border-base);
+  background: color-mix(in srgb, var(--color-bg-secondary) 42%, var(--color-bg-primary));
+}
+
+@media (min-width: 768px) {
+  .jv-spartan-app bit-dialog > section {
+    border-radius: var(--jv-radius-dialog);
+  }
+}
+
+.theme_dark body.jv-spartan-app,
+body.theme_dark.jv-spartan-app {
+  --jv-shadow-control: 0 1px 2px rgb(0 0 0 / 0.2);
+  --jv-shadow-card: 0 1px 2px rgb(0 0 0 / 0.24), 0 10px 28px rgb(0 0 0 / 0.14);
+  --jv-shadow-dialog: 0 26px 72px rgb(0 0 0 / 0.48), 0 8px 22px rgb(0 0 0 / 0.26);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-spartan-app [bitFieldContainer],
+  .jv-spartan-app :is(button, a)[bitButton],
+  .jv-spartan-app button[bitIconButton]:not([bitButton]),
+  .jv-spartan-app bit-card,
+  .jv-spartan-app .ng-dropdown-panel .ng-option {
+    transition: none;
+  }
+}

@@ -7,6 +7,9 @@
 
 @import "./braintree.css";
 @import "./vault-filters.css";
+@import "./jinvault-spartan-foundation.css";
+@import "./jinvault-spartan-workflows.css";
+@import "./jinvault-spartan-shell.css";
 
 /*
  * JinVault visual identity.
@@ -331,11 +334,212 @@
 }
 
 /*
- * Spartan-inspired account asset workspace.
+ * JinVault's Spartan UI layer.
  *
- * The component library stays Bitwarden-native; these styles add Spartan's quiet surfaces,
- * compact hierarchy and explicit focus treatment without introducing a second theme runtime.
+ * Spartan Brain owns field, label, input, textarea and button behavior. These local Helm-style
+ * classes keep the visual tokens aligned with Bitwarden's light/dark themes and avoid adding a
+ * second global theme runtime to the monorepo.
  */
+.jv-spartan-workspace {
+  --jv-spartan-control-height: var(--jv-control-height, 2.5rem);
+  --jv-spartan-radius: var(--jv-radius-control, 0.5rem);
+}
+
+.jv-spartan-card {
+  display: block;
+  min-width: 0;
+  border: 1px solid var(--color-border-base);
+  border-radius: var(--jv-radius-card, 0.75rem);
+  padding: 0.875rem;
+}
+
+.jv-spartan-field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.375rem;
+  margin-bottom: var(--jv-space-field, 0.75rem);
+}
+
+.jv-spartan-field-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.jv-spartan-label {
+  min-width: 0;
+  color: var(--color-fg-body);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+}
+
+.jv-spartan-control {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--jv-spartan-control-height);
+  border: 1px solid var(--color-border-base);
+  border-radius: var(--jv-spartan-radius);
+  outline: none;
+  background: var(--color-bg-primary);
+  padding: 0.4375rem 0.75rem;
+  color: var(--color-fg-body);
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.jv-spartan-control::placeholder {
+  color: var(--color-fg-body-subtle);
+  opacity: 0.78;
+}
+
+.jv-spartan-control:hover:not(:disabled) {
+  border-color: color-mix(
+    in srgb,
+    var(--jin-vault-panel-accent, #22a699) 46%,
+    var(--color-border-base)
+  );
+}
+
+.jv-spartan-control:focus-visible {
+  border-color: color-mix(
+    in srgb,
+    var(--jin-vault-panel-accent, #22a699) 74%,
+    var(--color-border-base)
+  );
+  box-shadow: 0 0 0 var(--jv-focus-ring-size, 3px)
+    color-mix(in srgb, var(--jin-vault-panel-accent, #22a699) 18%, transparent);
+}
+
+.jv-spartan-control[aria-invalid="true"] {
+  border-color: var(--color-border-danger);
+}
+
+.jv-spartan-control[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 var(--jv-focus-ring-size, 3px)
+    color-mix(in srgb, var(--color-border-danger) 18%, transparent);
+}
+
+.jv-spartan-control:disabled {
+  cursor: not-allowed;
+  background: var(--color-bg-inactive);
+  color: var(--color-fg-body-subtle);
+  opacity: 0.72;
+}
+
+.jv-spartan-textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.jv-spartan-hint {
+  margin: 0;
+  color: var(--color-fg-body-subtle);
+  font-size: 0.6875rem;
+  line-height: 1.125rem;
+}
+
+.jv-spartan-button {
+  display: inline-flex;
+  flex: none;
+  min-height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid
+    color-mix(in srgb, var(--jin-vault-panel-accent, #22a699) 30%, var(--color-border-base));
+  border-radius: var(--jv-radius-control, 0.5rem);
+  outline: none;
+  background: color-mix(
+    in srgb,
+    var(--jin-vault-panel-accent, #22a699) 7%,
+    var(--color-bg-primary)
+  );
+  padding: 0.375rem 0.625rem;
+  color: color-mix(in srgb, var(--jin-vault-panel-accent, #22a699) 76%, var(--color-fg-heading));
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1rem;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.jv-spartan-button:hover:not(:disabled) {
+  border-color: color-mix(
+    in srgb,
+    var(--jin-vault-panel-accent, #22a699) 54%,
+    var(--color-border-base)
+  );
+  background: color-mix(
+    in srgb,
+    var(--jin-vault-panel-accent, #22a699) 13%,
+    var(--color-bg-primary)
+  );
+}
+
+.jv-spartan-button:focus-visible {
+  box-shadow: 0 0 0 var(--jv-focus-ring-size, 3px)
+    color-mix(in srgb, var(--jin-vault-panel-accent, #22a699) 20%, transparent);
+}
+
+.jv-spartan-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.jv-spartan-generated-row:empty {
+  display: none;
+}
+
+.jv-spartan-generated-value {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid
+    color-mix(in srgb, var(--jin-vault-panel-accent, #22a699) 20%, var(--color-border-base));
+  border-radius: 0.5rem;
+  background: var(--color-bg-secondary);
+  padding: 0.375rem 0.5rem;
+  color: var(--color-fg-heading);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.125rem;
+  user-select: all;
+  white-space: nowrap;
+}
+
+.jv-spartan-legacy-select > div {
+  gap: 0.375rem;
+}
+
+.jv-spartan-legacy-select label {
+  color: var(--color-fg-body);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.25rem;
+}
+
+.jv-spartan-workspace .jv-spartan-legacy-select [bitFieldContainer] {
+  min-height: var(--jv-spartan-control-height);
+  border-radius: var(--jv-spartan-radius);
+}
+
+.jv-spartan-workspace .jin-vault-payment-card {
+  min-height: 15.5rem;
+}
+
 .jin-vault-assets-header {
   display: flex;
   flex-wrap: wrap;
@@ -510,6 +714,14 @@
 }
 
 @media (max-width: 639px) {
+  .jv-spartan-workspace {
+    --jv-spartan-control-height: 2.75rem;
+  }
+
+  .jv-spartan-card {
+    padding: 0.75rem;
+  }
+
   .jin-vault-assets-header {
     align-items: flex-start;
     padding: 0.875rem;
@@ -522,7 +734,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .jin-vault-asset-panel,
-  .jin-vault-assets-section .jin-vault-asset-panel [bitFieldContainer] {
+  .jin-vault-assets-section .jin-vault-asset-panel [bitFieldContainer],
+  .jv-spartan-control,
+  .jv-spartan-button {
     transition: none;
   }
 }
@@ -531,37 +745,127 @@
   max-width: 100%;
 }
 
-/*
- * Compact list summaries. The editor keeps the richer asset cards, while the
- * legacy list uses short, predictable lines per asset so dates remain visible even when a warning
- * label and countdown are present.
- */
+/* Compact identity and mini asset cards used by the legacy vault table. */
+.jin-vault-row-identity {
+  --jin-vault-identity-accent: var(--color-fg-brand-strong);
+  position: relative;
+  min-height: 4.5rem;
+  justify-content: center;
+  gap: 0.3rem;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in srgb, var(--jin-vault-identity-accent) 18%, var(--color-border-base));
+  border-inline-start: 2px solid
+    color-mix(in srgb, var(--jin-vault-identity-accent) 72%, var(--color-border-base));
+  border-radius: 0.625rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--jin-vault-identity-accent) 6%, var(--color-bg-primary)),
+    var(--color-bg-primary) 74%
+  );
+  padding: 0.45rem 0.6rem;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-fg-heading) 6%, transparent);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.jin-vault-row:hover .jin-vault-row-identity {
+  border-color: color-mix(in srgb, var(--jin-vault-identity-accent) 34%, var(--color-border-base));
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--color-fg-heading) 9%, transparent);
+}
+
+.jin-vault-row-heading {
+  min-height: 1.25rem;
+  padding-inline-end: 3.75rem;
+}
+
+.jin-vault-row-title {
+  flex: 1 1 auto;
+  max-width: 100%;
+  color: var(--color-fg-brand);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.jin-vault-row-subtitle {
+  min-height: 1.25rem;
+  gap: 0.375rem;
+  padding-inline: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.jin-vault-email-status {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  display: inline-flex;
+  min-height: 1.375rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 9999px;
+  padding: 0.125rem 0.45rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
 .jin-vault-asset-compact {
   --jin-vault-account-accent: var(--color-border-brand);
+  position: relative;
   display: flex;
   min-width: 0;
+  min-height: 4.5rem;
   flex-direction: column;
-  gap: 0.25rem;
-  border-inline-start: 2px solid
-    color-mix(in srgb, var(--jin-vault-account-accent) 72%, transparent);
-  padding-inline-start: 0.5rem;
+  justify-content: center;
+  gap: 0.3rem;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in srgb, var(--jin-vault-account-accent) 22%, var(--color-border-base));
+  border-block-start: 2px solid
+    color-mix(in srgb, var(--jin-vault-account-accent) 78%, var(--color-border-base));
+  border-radius: 0.625rem;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--jin-vault-account-accent) 6%, var(--color-bg-primary)),
+    var(--color-bg-primary) 72%
+  );
+  padding: 0.45rem 0.8rem 0.45rem 0.6rem;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-fg-heading) 7%, transparent);
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .jin-vault-asset-compact-ip {
-  --jin-vault-account-accent: #22a699;
+  --jin-vault-account-accent: var(--color-fg-success-strong);
 }
 
 .jin-vault-asset-compact-gpt {
-  --jin-vault-account-accent: #4f7cff;
+  --jin-vault-account-accent: var(--color-fg-brand-strong);
 }
 
 .jin-vault-asset-compact-claude {
-  --jin-vault-account-accent: #d97745;
+  --jin-vault-account-accent: var(--color-fg-warning-strong);
+}
+
+.jin-vault-row:hover .jin-vault-asset-compact {
+  border-color: color-mix(in srgb, var(--jin-vault-account-accent) 38%, var(--color-border-base));
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--color-fg-heading) 10%, transparent);
 }
 
 .jin-vault-asset-compact-row {
   display: flex;
   min-width: 0;
+  min-height: 1.25rem;
   align-items: center;
   justify-content: space-between;
   gap: 0.375rem;
@@ -574,15 +878,18 @@
   flex: 1 1 auto;
   align-items: center;
   gap: 0.375rem;
+  padding-inline-end: 2.75rem;
 }
 
 .jin-vault-asset-compact-ip-address {
   min-width: 0;
+  overflow: hidden;
   color: var(--color-fg-heading);
   font-size: 0.8125rem;
   font-weight: 650;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .jin-vault-asset-compact-name {
@@ -596,42 +903,67 @@
 }
 
 .jin-vault-asset-compact-status {
-  display: inline-flex;
-  flex: none;
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0.625rem;
+  inset-inline-end: -2rem;
+  display: flex;
+  width: 6.75rem;
+  min-height: 1.25rem;
   align-items: center;
   justify-content: center;
+  overflow: visible;
+  border-style: solid;
+  border-width: 1px 0;
+  padding: 0.125rem 0.5rem;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-fg-heading) 12%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  transform: rotate(38deg);
+  transform-origin: center;
 }
 
 .jin-vault-asset-compact-meta {
   display: flex;
-  flex-direction: column;
   min-width: 0;
-  align-items: stretch;
-  gap: 0.25rem;
+  min-height: 1.1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.3rem;
   color: var(--color-fg-body-subtle);
   font-size: 0.6875rem;
   line-height: 1.25;
 }
 
 .jin-vault-asset-compact-expiry {
-  display: block;
+  display: inline-flex;
   min-width: 0;
-  width: 100%;
-  overflow-wrap: anywhere;
-  white-space: normal;
+  align-items: baseline;
+  gap: 0.25rem;
+  white-space: nowrap;
 }
 
-.jin-vault-asset-compact-alert {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
+.jin-vault-asset-compact-meta-label {
+  color: var(--color-fg-body-subtle);
+  font-weight: 600;
 }
 
 .jin-vault-asset-compact-state {
   flex: none;
   white-space: nowrap;
+}
+
+.jin-vault-asset-compact-empty {
+  display: flex;
+  min-height: 1.25rem;
+  align-items: center;
+  color: var(--color-fg-body-subtle);
+  font-size: 0.75rem;
+  line-height: 1.25;
 }
 
 .jin-vault-asset-compact-countdown {
@@ -650,7 +982,17 @@
 
 @media (max-width: 1279px) {
   .jin-vault-asset-compact {
-    padding-inline-start: 0.375rem;
+    padding-inline: 0.5rem 0.7rem;
+  }
+
+  .jin-vault-asset-compact-label {
+    padding-inline-end: 2.5rem;
+  }
+
+  .jin-vault-asset-compact-status {
+    inset-inline-end: -2.125rem;
+    width: 6.5rem;
+    font-size: 0.625rem;
   }
 
   .jin-vault-asset-compact-name,
@@ -665,6 +1007,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .jin-vault-asset-compact,
   .jin-vault-asset-compact-countdown {
     transition: none;
   }

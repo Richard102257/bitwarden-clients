@@ -1,7 +1,7 @@
 <td bitCell [ngClass]="RowHeightClass" class="tw-w-14 tw-text-center tw-tabular-nums tw-text-muted">
   {{ rowIndex }}
 </td>
-<td bitCell [ngClass]="RowHeightClass" class="tw-min-w-fit">
+<td bitCell [ngClass]="RowHeightClass" class="tw-w-12 !tw-px-2 tw-text-center">
   @if (this.canEditCollection || this.canDeleteCollection) {
     <input
       type="checkbox"
@@ -14,7 +14,7 @@
     />
   }
 </td>
-<td bitCell [ngClass]="RowHeightClass">
+<td bitCell [ngClass]="RowHeightClass" class="!tw-pl-2">
   <div class="tw-flex">
     <button
       bitLink

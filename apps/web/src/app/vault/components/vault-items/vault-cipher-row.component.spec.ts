@@ -220,7 +220,9 @@ describe("VaultCipherRowComponent", () => {
       expect(text).toContain("203.0.113.10");
       expect(text).toContain("accountStatusActive");
       expect(text).toContain("accountStatusUnregistered");
+      expect(text).toContain("assetNotConfigured");
       expect(text).toContain("Claude");
+      expect(text).not.toContain("—");
     });
 
     it("does not render legacy custom-field values in the name column", () => {
@@ -275,7 +277,7 @@ describe("VaultCipherRowComponent", () => {
       fixture.detectChanges();
 
       const usernameRow = fixture.nativeElement.querySelector(
-        ".jin-vault-email-status",
+        '[data-testid="jin-vault-email-status"]',
       ) as HTMLElement;
       expect(usernameRow).toBeTruthy();
       expect(usernameRow.textContent).toContain("emailStatusBanned");

@@ -437,6 +437,33 @@ describe("VaultComponent", () => {
       expect(matches("claude", "accountStatusBanned")).toBe(true);
       expect(matches("all", "accountStatusRegistered")).toBe(true);
     });
+
+    it("filters by email status and keeps the default normal status searchable", () => {
+      const normal = {
+        id: "normal-email-cipher",
+        type: CipherType.Login,
+        login: { username: "normal@example.com" },
+        fields: [],
+      } as unknown as CipherViewLike;
+      const abnormal = {
+        id: "abnormal-email-cipher",
+        type: CipherType.Login,
+        fields: [
+          {
+            name: "email_asset",
+            value: JSON.stringify({ status: "abnormal" }),
+          },
+        ],
+      } as unknown as CipherViewLike;
+
+      const matches = (cipher: CipherViewLike, status: string) =>
+        (component as any).matchesAccountAssetStatuses(cipher, "all", undefined, undefined, status);
+
+      expect(matches(normal, "emailStatusNormal")).toBe(true);
+      expect(matches(normal, "emailStatusAbnormal")).toBe(false);
+      expect(matches(abnormal, "emailStatusAbnormal")).toBe(true);
+      expect(matches(abnormal, "emailStatusBanned")).toBe(false);
+    });
   });
 
   [

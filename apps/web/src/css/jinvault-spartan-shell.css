@@ -1,0 +1,454 @@
+/*
+ * JinVault Spartan application shell
+ *
+ * Phase three unifies navigation, page chrome, overlays, feedback, empty states, and selection
+ * controls. The underlying Bitwarden/CDK components retain their existing roles, keyboard
+ * handling, focus management, and application behavior.
+ */
+
+.jv-spartan-app {
+  --jv-shell-divider: color-mix(in srgb, var(--color-border-base) 76%, transparent);
+  --jv-shell-hover: color-mix(in srgb, var(--color-bg-brand-softer) 36%, var(--color-bg-primary));
+  --jv-shell-selected: color-mix(
+    in srgb,
+    var(--color-bg-brand-softer) 64%,
+    var(--color-bg-primary)
+  );
+  --jv-shadow-overlay: 0 18px 44px rgb(15 23 42 / 0.16), 0 3px 10px rgb(15 23 42 / 0.08);
+}
+
+/* Application canvas and scroll surfaces */
+.jv-spartan-app bit-layout main#main-content,
+.jv-spartan-app bit-page > div {
+  scrollbar-color: color-mix(in srgb, var(--color-fg-body-subtle) 38%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+.jv-spartan-app bit-layout main#main-content:focus-visible {
+  outline: none;
+}
+
+/* Side navigation */
+.jv-spartan-app #bit-side-nav {
+  border-inline-end: 1px solid rgb(191 219 254 / 0.16);
+  box-shadow: 10px 0 28px rgb(8 24 52 / 0.1);
+}
+
+.jv-spartan-app #bit-side-nav--scroll {
+  scrollbar-color: rgb(219 234 254 / 0.28) transparent;
+  scrollbar-width: thin;
+}
+
+.jv-spartan-app #bit-side-nav [data-testid="side-nav-header"] {
+  min-height: 4rem;
+  border-bottom-color: rgb(219 234 254 / 0.14);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.055), transparent);
+}
+
+.jv-spartan-app #bit-side-nav [data-testid="side-nav-body"] {
+  gap: 0.625rem;
+  padding: 0.625rem;
+}
+
+.jv-spartan-app #bit-side-nav bit-nav-section > div[role="group"] > div:first-child {
+  min-height: 1.5rem;
+  margin-block: 0.125rem 0.25rem;
+  padding-inline: 0.625rem;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+  font-size: 0.6875rem;
+  letter-spacing: 0.09em;
+}
+
+.jv-spartan-app #bit-side-nav [data-testid="nav-item-container"] {
+  min-height: 2.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.625rem;
+  transition:
+    border-color var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease,
+    box-shadow var(--jv-motion-fast) ease,
+    transform var(--jv-motion-fast) ease;
+}
+
+.jv-spartan-app #bit-side-nav [data-testid="nav-item-container"]:hover {
+  border-color: rgb(219 234 254 / 0.12);
+  background: rgb(255 255 255 / 0.075);
+}
+
+.jv-spartan-app
+  #bit-side-nav
+  [data-testid="nav-item-container"]:has(
+    [data-testid="nav-item-interactive"][aria-current="page"]
+  ) {
+  border-color: rgb(165 243 252 / 0.2);
+  background: linear-gradient(90deg, rgb(103 232 249 / 0.14), rgb(255 255 255 / 0.075));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+.jv-spartan-app
+  #bit-side-nav
+  [data-testid="nav-item-container"]:has(
+    [data-testid="nav-item-interactive"][aria-current="page"]
+  )::before {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0.5rem;
+  inset-inline-start: 0.375rem;
+  width: 0.1875rem;
+  border-radius: 9999px;
+  background: #67e8f9;
+  box-shadow: 0 0 8px rgb(103 232 249 / 0.36);
+  content: "";
+}
+
+.jv-spartan-app
+  #bit-side-nav
+  [data-testid="nav-item-container"]
+  [data-testid="nav-item-interactive"] {
+  border-radius: 0.5625rem;
+  font-size: 0.8125rem;
+}
+
+.jv-spartan-app
+  #bit-side-nav
+  [data-testid="nav-item-container"]
+  [data-testid="nav-item-interactive"][aria-current="page"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.jv-spartan-app #bit-side-nav [data-testid="nav-item-interactive"][aria-current="page"] bit-icon {
+  color: #a5f3fc;
+}
+
+.jv-spartan-app #bit-side-nav bit-nav-divider > div {
+  margin-block: 0.5rem;
+  background: rgb(219 234 254 / 0.14);
+}
+
+.jv-spartan-app #bit-side-nav button[bitIconButton] {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+/* Page title and action strip */
+.jv-spartan-app bit-header > header {
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
+  padding-block: 1rem;
+  border-bottom-color: var(--jv-shell-divider);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-bg-secondary) 72%, transparent),
+    color-mix(in srgb, var(--color-bg-primary) 38%, transparent)
+  );
+}
+
+.jv-spartan-app bit-header > header > div:first-child {
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 1rem;
+}
+
+.jv-spartan-app bit-header h1[bitTypography] {
+  align-items: center;
+  color: var(--color-fg-heading);
+  font-size: clamp(1.375rem, 1rem + 0.55vw, 1.75rem);
+  font-weight: 720;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+
+.jv-spartan-app bit-header h1[bitTypography] > div:first-child > i {
+  margin-inline-end: 0.375rem;
+  color: var(--color-fg-brand);
+  font-size: 0.9em;
+}
+
+.jv-spartan-app bit-header [slot="breadcrumbs"] {
+  font-size: 0.75rem;
+}
+
+.jv-spartan-app bit-header > header > div:first-child > div:last-child {
+  gap: 0.5rem;
+}
+
+.jv-spartan-app bit-header [data-tabs] {
+  margin-top: 0.125rem;
+}
+
+/* Menus and floating option surfaces */
+.jv-spartan-app .jv-shell-menu {
+  min-width: 11.5rem;
+  max-height: min(28rem, calc(100vh - 2rem));
+  overflow: hidden auto;
+  border-color: color-mix(in srgb, var(--color-border-brand) 14%, var(--color-border-base));
+  border-radius: var(--jv-radius-card);
+  background: color-mix(in srgb, var(--color-bg-primary) 96%, transparent);
+  padding: 0.25rem;
+  box-shadow: var(--jv-shadow-overlay);
+  backdrop-filter: blur(16px);
+}
+
+.jv-spartan-app .jv-shell-menu > div[role="none"] {
+  gap: 0.125rem;
+  padding: 0.25rem;
+}
+
+.jv-spartan-app .jv-shell-menu [data-bit-menu-close] {
+  min-height: 2.25rem;
+  border-radius: 0.5rem;
+  padding: 0.4375rem 0.625rem;
+  font-size: 0.8125rem;
+  transition:
+    color var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease,
+    box-shadow var(--jv-motion-fast) ease;
+}
+
+.jv-spartan-app .jv-shell-menu [data-bit-menu-close]:hover:not(:disabled),
+.jv-spartan-app .jv-shell-menu [data-bit-menu-close]:focus-visible {
+  background: var(--jv-shell-selected);
+}
+
+.jv-spartan-app .jv-shell-menu bit-menu-divider > div {
+  margin-block: 0.375rem;
+  background: var(--jv-shell-divider);
+}
+
+.jv-spartan-app .jv-shell-menu > div[role="none"] + div[role="none"] {
+  border-top-color: var(--jv-shell-divider);
+  background: color-mix(in srgb, var(--color-bg-secondary) 58%, var(--color-bg-primary));
+}
+
+/* Tabs */
+.jv-spartan-app bit-tab-header {
+  min-height: 2.625rem;
+  border-bottom-color: var(--jv-shell-divider);
+}
+
+.jv-spartan-app [bitTabListContainer] {
+  gap: 0.25rem !important;
+}
+
+.jv-spartan-app [bitTabListItem] {
+  min-height: 2.5rem;
+  border-radius: 0.5rem 0.5rem 0 0;
+  padding: 0.5rem 0.75rem 0.625rem;
+  font-size: 0.8125rem;
+  transition:
+    color var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease;
+}
+
+.jv-spartan-app [bitTabListItem]:hover:not([disabled]) {
+  background: var(--jv-shell-hover);
+}
+
+.jv-spartan-app [bitTabListItem][aria-selected="true"],
+.jv-spartan-app [bitTabListItem][aria-current="page"] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-bg-brand-softer) 42%, transparent),
+    transparent
+  );
+}
+
+.jv-spartan-app [bitTabListItem]::after {
+  height: 2px;
+  border-radius: 9999px 9999px 0 0;
+}
+
+/* Contextual callouts */
+.jv-spartan-app bit-callout > aside {
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+  border-inline-start-width: 3px;
+  border-inline-start-color: currentColor;
+  border-radius: var(--jv-radius-card);
+  padding-inline: 0.875rem 0.5rem;
+  box-shadow: 0 1px 2px color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.jv-spartan-app bit-callout > aside > div:first-of-type {
+  gap: 0.375rem;
+}
+
+.jv-spartan-app bit-callout > aside header {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.jv-spartan-app bit-callout > aside [bitTypography="body2"] {
+  line-height: 1.375rem;
+}
+
+/* Toast notifications retain both icon and text semantics. */
+.jv-spartan-app bit-toast > div {
+  --jv-toast-accent: var(--color-fg-brand);
+
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--jv-toast-accent) 30%, var(--color-border-base));
+  border-inline-start: 4px solid var(--jv-toast-accent);
+  border-radius: var(--jv-radius-card);
+  background: color-mix(in srgb, var(--jv-toast-accent) 8%, var(--color-bg-primary));
+  color: var(--color-fg-heading);
+  box-shadow: var(--jv-shadow-overlay);
+}
+
+.jv-spartan-app bit-toast > div.tw-bg-success-100 {
+  --jv-toast-accent: var(--color-fg-success);
+}
+
+.jv-spartan-app bit-toast > div.tw-bg-danger-100 {
+  --jv-toast-accent: var(--color-fg-danger);
+}
+
+.jv-spartan-app bit-toast > div.tw-bg-warning-100 {
+  --jv-toast-accent: var(--color-fg-warning);
+}
+
+.jv-spartan-app bit-toast > div > div:first-child {
+  gap: 0.625rem;
+  padding: 0.75rem;
+}
+
+.jv-spartan-app bit-toast > div > div:first-child > i {
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--jv-toast-accent) 12%, transparent);
+  padding: 0.5rem;
+  color: var(--jv-toast-accent);
+}
+
+.jv-spartan-app bit-toast > div > div:last-child {
+  background: var(--jv-toast-accent);
+}
+
+/* Compact, intentional empty states */
+.jv-spartan-app bit-status-lockup > div {
+  min-height: 10rem;
+  padding: 1.25rem;
+}
+
+.jv-spartan-app bit-status-lockup > div > div {
+  gap: 1rem;
+  border: 1px dashed color-mix(in srgb, var(--color-border-brand) 26%, var(--color-border-base));
+  border-radius: var(--jv-radius-card);
+  background: color-mix(in srgb, var(--color-bg-secondary) 58%, transparent);
+  padding: 1.25rem 1.5rem;
+}
+
+.jv-spartan-app bit-status-lockup [slot="graphic"] bit-svg {
+  opacity: 0.82;
+  filter: saturate(0.9);
+}
+
+.jv-spartan-app bit-status-lockup h3 {
+  color: var(--color-fg-heading);
+  font-weight: 700;
+}
+
+/* Selection controls: compact geometry, clear checked state, preserved native semantics. */
+.jv-spartan-app input[type="checkbox"][bitCheckbox]::before,
+.jv-spartan-app input[type="radio"][bitRadio]::before {
+  border-color: color-mix(in srgb, var(--color-border-strong) 82%, transparent);
+  background: var(--color-bg-primary);
+  box-shadow: inset 0 1px 1px rgb(15 23 42 / 0.04);
+  transition:
+    border-color var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease,
+    box-shadow var(--jv-motion-fast) ease;
+}
+
+.jv-spartan-app input[type="checkbox"][bitCheckbox]::before {
+  border-radius: 0.3125rem;
+}
+
+.jv-spartan-app input[type="checkbox"][bitCheckbox]:checked::before,
+.jv-spartan-app input[type="checkbox"][bitCheckbox]:indeterminate::before,
+.jv-spartan-app input[type="radio"][bitRadio]:checked::before {
+  border-color: var(--color-border-brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-border-brand) 12%, transparent);
+}
+
+.jv-spartan-app input[type="checkbox"][bitCheckbox]:focus-visible::before,
+.jv-spartan-app input[type="radio"][bitRadio]:focus-visible::before {
+  box-shadow: 0 0 0 var(--jv-focus-ring-size)
+    color-mix(in srgb, var(--color-border-brand) 20%, transparent);
+}
+
+.jv-spartan-app bit-switch > div > span {
+  border: 1px solid color-mix(in srgb, var(--color-border-strong) 62%, transparent);
+  box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.12);
+  transition:
+    border-color var(--jv-motion-fast) ease,
+    background-color var(--jv-motion-fast) ease,
+    box-shadow var(--jv-motion-fast) ease;
+}
+
+.jv-spartan-app bit-switch > div > span:has(input:checked) {
+  border-color: color-mix(in srgb, var(--color-border-brand) 72%, transparent);
+}
+
+.jv-spartan-app bit-switch > div > span:has(input:focus-visible) {
+  box-shadow:
+    inset 0 1px 2px rgb(15 23 42 / 0.1),
+    0 0 0 var(--jv-focus-ring-size) color-mix(in srgb, var(--color-border-brand) 20%, transparent);
+}
+
+/* Tooltips */
+.jv-spartan-app bit-tooltip .bit-tooltip-container {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgb(2 6 23 / 0.24);
+  transition:
+    transform 100ms ease,
+    opacity 100ms ease;
+}
+
+.jv-spartan-app bit-tooltip .bit-tooltip {
+  max-width: 16rem;
+  border-radius: 0.5rem;
+  padding: 0.4375rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+.theme_dark .jv-spartan-app,
+.jv-spartan-app.theme_dark {
+  --jv-shadow-overlay: 0 20px 52px rgb(0 0 0 / 0.52), 0 4px 14px rgb(0 0 0 / 0.28);
+}
+
+@media (max-width: 767px) {
+  .jv-spartan-app bit-header > header {
+    padding-block: 0.75rem;
+  }
+
+  .jv-spartan-app bit-header > header > div:first-child {
+    align-items: flex-start;
+  }
+
+  .jv-spartan-app bit-header h1[bitTypography] {
+    font-size: 1.25rem;
+  }
+
+  .jv-spartan-app [bitTabListItem] {
+    padding-inline: 0.625rem;
+  }
+
+  .jv-spartan-app bit-status-lockup > div {
+    padding: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-spartan-app #bit-side-nav [data-testid="nav-item-container"],
+  .jv-spartan-app .jv-shell-menu [data-bit-menu-close],
+  .jv-spartan-app [bitTabListItem],
+  .jv-spartan-app input[type="checkbox"][bitCheckbox]::before,
+  .jv-spartan-app input[type="radio"][bitRadio]::before,
+  .jv-spartan-app bit-switch > div > span,
+  .jv-spartan-app bit-tooltip .bit-tooltip-container {
+    transition: none;
+  }
+}
