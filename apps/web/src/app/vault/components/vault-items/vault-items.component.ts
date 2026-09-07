@@ -284,6 +284,7 @@ export class VaultItemsComponent<C extends CipherViewLike> {
         return (
           !this.bulkMoveAllowed &&
           !this.showAssignToCollections() &&
+          !this.bulkCopyUsernamesAllowed &&
           !canDelete &&
           !this.showBulkEditCollectionAccess
         );
@@ -350,6 +351,16 @@ export class VaultItemsComponent<C extends CipherViewLike> {
     return (
       this.showBulkMove && this.selection.selected.filter((item) => item.collection).length === 0
     );
+  }
+
+  /** True when at least one selected login item has a username that can be copied. */
+  protected get bulkCopyUsernamesAllowed(): boolean {
+    return this.batchBarService?.canCopyUsernames?.() ?? false;
+  }
+
+  /** Copy selected login usernames in selection order, separated by new lines. */
+  protected bulkCopyUsernames(): void {
+    this.batchBarService?.bulkCopyUsernames?.();
   }
 
   get bulkArchiveAllowed() {

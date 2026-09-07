@@ -63,6 +63,7 @@ describe("getVaultItemListDetails", () => {
           value: JSON.stringify({
             status: 3,
             registeredAt: "2026-08-21T10:15:00",
+            plan: "Pro 5x",
             expiresAt: "2026-08-30T12:00:00",
           }),
         }),
@@ -90,6 +91,7 @@ describe("getVaultItemListDetails", () => {
         gpt: {
           statusKey: "accountStatusActive",
           registeredAt: "2026-08-21 10:15",
+          plan: "pro5x",
           expiry: {
             date: "2026-08-30 12:00",
             state: "warning",

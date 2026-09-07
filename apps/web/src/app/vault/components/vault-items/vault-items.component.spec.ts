@@ -102,6 +102,33 @@ describe("VaultItemsComponent", () => {
     });
   });
 
+  describe("legacy bulk copy usernames menu action", () => {
+    it("is available when the batch service has selected usernames", () => {
+      Object.defineProperty(component, "batchBarService", {
+        value: {
+          canCopyUsernames: () => true,
+          bulkCopyUsernames: jest.fn(),
+        },
+      });
+
+      expect(component["bulkCopyUsernamesAllowed"]).toBe(true);
+    });
+
+    it("delegates copying to the shared batch service", () => {
+      const bulkCopyUsernames = jest.fn();
+      Object.defineProperty(component, "batchBarService", {
+        value: {
+          canCopyUsernames: () => true,
+          bulkCopyUsernames,
+        },
+      });
+
+      component["bulkCopyUsernames"]();
+
+      expect(bulkCopyUsernames).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe("bulkArchiveAllowed", () => {
     it("returns false when no items are selected", () => {
       component.userCanArchive = true;

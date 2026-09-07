@@ -189,6 +189,30 @@ type ExpiryStatusFilter = (typeof EXPIRY_STATUS_FILTER_OPTIONS)[number];
 
 /** Account asset service used by the status filter. */
 type AccountAssetTypeFilter = "all" | "gpt" | "claude";
+type AccountPlanFilter = `gpt:${string}` | `claude:${string}`;
+
+const ACCOUNT_PLAN_FILTER_GROUPS = [
+  {
+    service: "gpt",
+    label: "ChatGPT",
+    options: [
+      { value: "gpt:free", label: "gptPlanFree" },
+      { value: "gpt:plus", label: "gptPlanPlus" },
+      { value: "gpt:pro5x", label: "gptPlanPro5x" },
+      { value: "gpt:pro20x", label: "gptPlanPro20x" },
+    ],
+  },
+  {
+    service: "claude",
+    label: "Claude",
+    options: [
+      { value: "claude:free", label: "claudePlanFree" },
+      { value: "claude:pro", label: "claudePlanPro" },
+      { value: "claude:max5x", label: "claudePlanMax5x" },
+      { value: "claude:max20x", label: "claudePlanMax20x" },
+    ],
+  },
+] as const;
 
 type EmptyStateType = "trash" | "favorites" | "archive";
 
@@ -267,6 +291,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   private emailStatus$ = new BehaviorSubject<EmailStatusFilter | undefined>(undefined);
   private accountAssetType$ = new BehaviorSubject<AccountAssetTypeFilter>("all");
   private accountStatus$ = new BehaviorSubject<string | undefined>(undefined);
+  private accountPlan$ = new BehaviorSubject<AccountPlanFilter | undefined>(undefined);
   private expiryStatus$ = new BehaviorSubject<ExpiryStatusFilter | undefined>(undefined);
   private refresh$ = new Subject<void>();
   private destroy$ = new Subject<void>();
@@ -280,9 +305,11 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   protected emailStatusFilter: EmailStatusFilter | undefined;
   protected accountAssetTypeFilter: AccountAssetTypeFilter = "all";
   protected accountStatusFilter: string | undefined;
+  protected accountPlanFilter: AccountPlanFilter | undefined;
   protected expiryStatusFilter: ExpiryStatusFilter | undefined;
   protected readonly emailStatusFilterOptions = EMAIL_STATUS_FILTER_OPTIONS;
   protected readonly accountStatusFilterOptions = ACCOUNT_STATUS_FILTER_OPTIONS;
+  protected readonly accountPlanFilterGroups = ACCOUNT_PLAN_FILTER_GROUPS;
   protected readonly expiryStatusFilterOptions = EXPIRY_STATUS_FILTER_OPTIONS;
   protected readonly searchFieldGroups: {
     label: string;
@@ -619,6 +646,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       this.emailStatus$,
       this.accountAssetType$,
       this.accountStatus$,
+      this.accountPlan$,
       this.expiryStatus$,
     ]).pipe(
       concatMap(
@@ -629,6 +657,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
           emailStatus,
           accountAssetType,
           accountStatus,
+          accountPlan,
           expiryStatus,
         ]) => {
           let matchingCiphers: C[];
@@ -659,6 +688,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
               accountStatus,
               expiryStatus,
               emailStatus,
+              accountPlan,
             ),
           );
         },
@@ -1110,11 +1140,24 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   filterAccountAssetType(type: AccountAssetTypeFilter) {
     this.accountAssetTypeFilter = type;
     this.accountAssetType$.next(type);
+
+    if (
+      type !== "all" &&
+      this.accountPlanFilter &&
+      !this.accountPlanFilter.startsWith(`${type}:`)
+    ) {
+      this.filterAccountPlan(undefined);
+    }
   }
 
   filterAccountStatus(status: string | undefined) {
     this.accountStatusFilter = status;
     this.accountStatus$.next(status);
+  }
+
+  filterAccountPlan(plan: AccountPlanFilter | undefined) {
+    this.accountPlanFilter = plan;
+    this.accountPlan$.next(plan);
   }
 
   filterExpiryStatus(status: ExpiryStatusFilter | undefined) {
@@ -1131,6 +1174,8 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     this.accountAssetType$.next("all");
     this.accountStatusFilter = undefined;
     this.accountStatus$.next(undefined);
+    this.accountPlanFilter = undefined;
+    this.accountPlan$.next(undefined);
     this.expiryStatusFilter = undefined;
     this.expiryStatus$.next(undefined);
     this.sortOption = "createdDesc";
@@ -1148,12 +1193,29 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     accountStatus: string | undefined,
     expiryStatus: ExpiryStatusFilter | undefined,
     emailStatus?: EmailStatusFilter,
+    accountPlan?: AccountPlanFilter,
   ): boolean {
-    if (!accountStatus && !expiryStatus && !emailStatus) {
+    if (!accountStatus && !expiryStatus && !emailStatus && !accountPlan) {
       return true;
     }
 
     const details = getVaultItemListDetails(cipher);
+
+    let effectiveAccountType = accountAssetType;
+    if (accountPlan) {
+      const [planService, planValue] = accountPlan.split(":") as ["gpt" | "claude", string];
+      if (
+        !planValue ||
+        !["gpt", "claude"].includes(planService) ||
+        (accountAssetType !== "all" && accountAssetType !== planService) ||
+        details.accountAssets[planService].plan !== planValue
+      ) {
+        return false;
+      }
+      // A namespaced plan identifies its service. Apply the neighboring status filter to that
+      // same service instead of allowing a cross-service match while Account type is “All”.
+      effectiveAccountType = planService;
+    }
 
     if (emailStatus && details.accountAssets.email.statusKey !== emailStatus) {
       return false;
@@ -1172,9 +1234,9 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
 
     if (accountStatus) {
       const statusMatches =
-        accountAssetType === "gpt"
+        effectiveAccountType === "gpt"
           ? details.accountAssets.gpt.statusKey === accountStatus
-          : accountAssetType === "claude"
+          : effectiveAccountType === "claude"
             ? details.accountAssets.claude.statusKey === accountStatus
             : details.accountAssets.gpt.statusKey === accountStatus ||
               details.accountAssets.claude.statusKey === accountStatus;

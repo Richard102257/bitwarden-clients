@@ -472,12 +472,14 @@
                 <span class="jin-vault-account-mark" aria-hidden="true">{{ service.mark }}</span>
                 {{ service.name }}
               </span>
-              <span
-                class="tw-inline-flex tw-shrink-0 tw-items-center tw-rounded-full tw-border tw-border-solid tw-px-2 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
-                [ngClass]="serviceStatusClass(service.asset)"
-              >
-                {{ service.asset.statusKey | i18n }}
-              </span>
+              @if (service.asset.statusKey !== "accountStatusUnregistered") {
+                <span
+                  class="tw-inline-flex tw-shrink-0 tw-items-center tw-rounded-full tw-border tw-border-solid tw-px-2 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"
+                  [ngClass]="serviceStatusClass(service.asset)"
+                >
+                  {{ service.asset.statusKey | i18n }}
+                </span>
+              }
             </div>
 
             @if (

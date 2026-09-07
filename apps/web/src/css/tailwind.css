@@ -665,7 +665,6 @@
   content: "";
 }
 
-.jin-vault-asset-panel:hover,
 .jin-vault-asset-panel:focus-within {
   border-color: color-mix(in srgb, var(--jin-vault-panel-accent) 45%, var(--color-border-base));
   box-shadow:
@@ -807,7 +806,7 @@
     box-shadow 150ms ease;
 }
 
-.jin-vault-row:hover .jin-vault-row-identity {
+.jin-vault-row:focus-within .jin-vault-row-identity {
   border-color: color-mix(in srgb, var(--jin-vault-identity-accent) 34%, var(--color-border-base));
   box-shadow: 0 3px 9px color-mix(in srgb, var(--color-fg-heading) 9%, transparent);
 }
@@ -893,7 +892,7 @@
   --jin-vault-account-accent: var(--color-fg-warning-strong);
 }
 
-.jin-vault-row:hover .jin-vault-asset-compact {
+.jin-vault-row:focus-within .jin-vault-asset-compact {
   border-color: color-mix(in srgb, var(--jin-vault-account-accent) 38%, var(--color-border-base));
   box-shadow: 0 3px 9px color-mix(in srgb, var(--color-fg-heading) 10%, transparent);
 }
@@ -939,13 +938,14 @@
 }
 
 .jin-vault-asset-compact-status {
-  --jin-vault-status-bg: color-mix(in srgb, var(--color-fg-heading) 84%, var(--color-bg-primary));
+  --jin-vault-status-accent: var(--color-border-strong);
+  --jin-vault-status-bg: color-mix(in srgb, var(--color-bg-secondary) 76%, var(--color-bg-primary));
   --jin-vault-status-border: color-mix(
     in srgb,
-    var(--color-fg-heading) 72%,
-    var(--color-border-strong)
+    var(--jin-vault-status-accent) 42%,
+    var(--color-border-base)
   );
-  --jin-vault-status-fg: var(--color-bg-primary);
+  --jin-vault-status-fg: var(--color-fg-heading);
 
   position: absolute;
   z-index: 1;
@@ -960,11 +960,15 @@
   border-color: var(--jin-vault-status-border);
   border-style: solid;
   border-width: 1px 0;
-  background: var(--jin-vault-status-bg);
+  background: linear-gradient(
+    to right,
+    var(--jin-vault-status-accent) 0 0.35rem,
+    var(--jin-vault-status-bg) 0.35rem 100%
+  );
   padding: 0.125rem 0.5rem;
   box-shadow:
-    0 2px 6px color-mix(in srgb, var(--jin-vault-status-bg) 32%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--color-fg-contrast) 20%, transparent);
+    0 1px 3px color-mix(in srgb, var(--color-fg-heading) 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-bg-primary) 64%, transparent);
   color: var(--jin-vault-status-fg);
   font-size: 0.6875rem;
   font-weight: 750;
@@ -977,33 +981,53 @@
 }
 
 .jin-vault-status--success {
-  --jin-vault-status-bg: var(--color-bg-success-strong);
-  --jin-vault-status-border: var(--color-border-success-strong);
-  --jin-vault-status-fg: var(--color-fg-contrast);
+  --jin-vault-status-accent: var(--color-border-success);
+  --jin-vault-status-bg: color-mix(
+    in srgb,
+    var(--color-bg-success-soft) 78%,
+    var(--color-bg-primary)
+  );
+  --jin-vault-status-fg: var(--color-fg-success-strong);
 }
 
 .jin-vault-status--info {
-  --jin-vault-status-bg: var(--color-bg-brand-strong);
-  --jin-vault-status-border: var(--color-border-brand-strong);
-  --jin-vault-status-fg: var(--color-fg-contrast);
+  --jin-vault-status-accent: var(--color-border-brand);
+  --jin-vault-status-bg: color-mix(
+    in srgb,
+    var(--color-bg-brand-softer) 78%,
+    var(--color-bg-primary)
+  );
+  --jin-vault-status-fg: var(--color-fg-brand-strong);
 }
 
 .jin-vault-status--danger {
-  --jin-vault-status-bg: var(--color-bg-danger-strong);
-  --jin-vault-status-border: var(--color-border-danger-strong);
-  --jin-vault-status-fg: var(--color-fg-contrast);
+  --jin-vault-status-accent: var(--color-border-danger);
+  --jin-vault-status-bg: color-mix(
+    in srgb,
+    var(--color-bg-danger-soft) 78%,
+    var(--color-bg-primary)
+  );
+  --jin-vault-status-fg: var(--color-fg-danger-strong);
 }
 
 .jin-vault-status--void {
-  --jin-vault-status-bg: color-mix(in srgb, var(--color-fg-body) 78%, var(--color-bg-primary));
-  --jin-vault-status-border: var(--color-border-strong);
-  --jin-vault-status-fg: var(--color-bg-primary);
+  --jin-vault-status-accent: var(--color-fg-body-subtle);
+  --jin-vault-status-bg: color-mix(
+    in srgb,
+    var(--color-bg-quaternary) 72%,
+    var(--color-bg-primary)
+  );
+  --jin-vault-status-fg: var(--color-fg-body);
 }
 
 .jin-vault-status--neutral {
-  --jin-vault-status-bg: color-mix(in srgb, var(--color-fg-heading) 84%, var(--color-bg-primary));
-  --jin-vault-status-border: var(--color-border-strong);
-  --jin-vault-status-fg: var(--color-bg-primary);
+  --jin-vault-status-accent: var(--color-border-warning);
+  --jin-vault-status-bg: color-mix(
+    in srgb,
+    var(--color-bg-warning-soft) 78%,
+    var(--color-bg-primary)
+  );
+  --jin-vault-status-fg: var(--color-fg-warning-strong);
 }
 
 .jin-vault-asset-compact-meta {
@@ -1227,7 +1251,7 @@ bit-table-v2[data-presentation="cards"] .jin-vault-ip-card {
   --jin-vault-account-accent: #d97745;
 }
 
-.jin-vault-account-card:hover {
+.jin-vault-account-card:focus-within {
   border-color: var(--color-border-brand);
   box-shadow: 0 3px 10px rgb(15 23 42 / 0.1);
 }

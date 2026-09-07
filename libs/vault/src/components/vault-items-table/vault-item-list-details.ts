@@ -39,6 +39,8 @@ export type VaultItemExpiry = {
 export type VaultItemListServiceDetails = {
   statusKey?: string;
   registeredAt?: string;
+  /** Normalized persisted plan value, used by the structured plan filter. */
+  plan?: string;
   expiry: VaultItemExpiry;
 };
 
@@ -334,13 +336,21 @@ function parseService(value?: string, now = Date.now()): VaultItemListServiceDet
   const statusKey =
     ACCOUNT_STATUS_I18N_KEYS[normalizedStatus || "0"] ?? "accountStatusUnregistered";
   const registeredAt = parseAssetDate(service.registeredAt);
+  const plan = normalizeAccountPlan(service.plan);
   return {
-    // A missing GPT/Claude field represents the editor's default “未注册” state.
-    // Keep that state visible in the list instead of rendering an ambiguous dash placeholder.
+    // A missing GPT/Claude field still represents the editor's default “未注册” state. The card
+    // uses it for its empty copy and filtering, even though the visual status tag is suppressed.
     statusKey,
     ...(registeredAt ? { registeredAt } : {}),
+    ...(plan ? { plan } : {}),
     expiry: parseExpiry(service.expiresAt, now),
   };
+}
+
+function normalizeAccountPlan(value?: string | null): string | undefined {
+  return clean(value)
+    ?.toLowerCase()
+    .replace(/[\s_-]+/g, "");
 }
 
 function parseAssetDate(value?: string | null): string | undefined {

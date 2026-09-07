@@ -229,13 +229,13 @@ describe("VaultCipherRowComponent", () => {
       expect(
         fixture.nativeElement.querySelector(
           ".jin-vault-asset-compact-claude .jin-vault-asset-compact-status",
-        ).classList,
-      ).toContain("jin-vault-status--neutral");
+        ),
+      ).toBeNull();
 
       const text = fixture.nativeElement.textContent as string;
       expect(text).toContain("203.0.113.10");
       expect(text).toContain("accountStatusActive");
-      expect(text).toContain("accountStatusUnregistered");
+      expect(text).not.toContain("accountStatusUnregistered");
       expect(text).toContain("assetNotConfigured");
       expect(text).toContain("Claude");
       expect(text).not.toContain("—");

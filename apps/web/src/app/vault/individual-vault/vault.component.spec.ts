@@ -438,6 +438,46 @@ describe("VaultComponent", () => {
       expect(matches("all", "accountStatusRegistered")).toBe(true);
     });
 
+    it("filters service-specific plans and keeps status on the same service", () => {
+      const cipher = {
+        id: "account-plan-cipher",
+        type: CipherType.Login,
+        fields: [
+          { name: "gpt", value: JSON.stringify({ status: 1, plan: "plus" }) },
+          { name: "claude", value: JSON.stringify({ status: 3, plan: "max5x" }) },
+        ],
+      } as unknown as CipherViewLike;
+
+      const matches = (
+        type: "all" | "gpt" | "claude",
+        status: string | undefined,
+        plan: "gpt:plus" | "claude:max5x" | "claude:pro",
+      ) =>
+        (component as any).matchesAccountAssetStatuses(
+          cipher,
+          type,
+          status,
+          undefined,
+          undefined,
+          plan,
+        );
+
+      expect(matches("all", undefined, "gpt:plus")).toBe(true);
+      expect(matches("all", undefined, "claude:max5x")).toBe(true);
+      expect(matches("all", undefined, "claude:pro")).toBe(false);
+      expect(matches("claude", undefined, "gpt:plus")).toBe(false);
+      expect(matches("all", "accountStatusActive", "gpt:plus")).toBe(false);
+      expect(matches("all", "accountStatusRegistered", "gpt:plus")).toBe(true);
+    });
+
+    it("clears an incompatible plan when switching account type", () => {
+      (component as any).accountPlanFilter = "gpt:plus";
+
+      (component as any).filterAccountAssetType("claude");
+
+      expect((component as any).accountPlanFilter).toBeUndefined();
+    });
+
     it("filters by email status and keeps the default normal status searchable", () => {
       const normal = {
         id: "normal-email-cipher",

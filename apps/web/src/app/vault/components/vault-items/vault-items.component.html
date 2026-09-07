@@ -116,6 +116,13 @@
                 </button>
               }
 
+              @if (bulkCopyUsernamesAllowed) {
+                <button type="button" bitMenuItem (click)="bulkCopyUsernames()">
+                  <bit-icon fixedWidth name="bwi-copy" slot="start" />
+                  {{ "copySelectedUsernames" | i18n }}
+                </button>
+              }
+
               @if (bulkArchiveAllowed) {
                 <button type="button" bitMenuItem (click)="bulkArchive()">
                   <i class="bwi bwi-fw bwi-archive" aria-hidden="true"></i>

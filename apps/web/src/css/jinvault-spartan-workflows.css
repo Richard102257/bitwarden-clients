@@ -157,7 +157,6 @@
   transition: background-color var(--jv-motion-fast) ease;
 }
 
-.jv-vault-table tbody tr:hover,
 .jv-vault-table tbody tr:focus-within {
   background: color-mix(in srgb, var(--color-bg-brand-softer) 22%, var(--color-bg-primary));
 }
@@ -174,8 +173,8 @@
   box-shadow: none;
 }
 
-.jv-vault-table .jin-vault-row:hover .jin-vault-row-identity,
-.jv-vault-table .jin-vault-row:hover .jin-vault-asset-compact {
+.jv-vault-table .jin-vault-row:focus-within .jin-vault-row-identity,
+.jv-vault-table .jin-vault-row:focus-within .jin-vault-asset-compact {
   box-shadow: 0 2px 8px color-mix(in srgb, var(--color-fg-heading) 7%, transparent);
 }
 

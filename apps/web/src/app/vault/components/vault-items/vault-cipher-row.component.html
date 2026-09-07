@@ -190,9 +190,11 @@
         <span class="jin-vault-account-mark" aria-hidden="true">GPT</span>
         <span class="jin-vault-asset-compact-name">ChatGPT</span>
       </span>
-      <span class="jin-vault-asset-compact-status" [ngClass]="assetStatusClass(gptAsset)">
-        {{ gptAsset.statusKey | i18n }}
-      </span>
+      @if (gptAsset.statusKey !== "accountStatusUnregistered") {
+        <span class="jin-vault-asset-compact-status" [ngClass]="assetStatusClass(gptAsset)">
+          {{ gptAsset.statusKey | i18n }}
+        </span>
+      }
     </div>
     @if (gptAsset.expiry.date) {
       <div class="jin-vault-asset-compact-meta">
@@ -250,9 +252,11 @@
         <span class="jin-vault-account-mark" aria-hidden="true">C</span>
         <span class="jin-vault-asset-compact-name">Claude</span>
       </span>
-      <span class="jin-vault-asset-compact-status" [ngClass]="assetStatusClass(claudeAsset)">
-        {{ claudeAsset.statusKey | i18n }}
-      </span>
+      @if (claudeAsset.statusKey !== "accountStatusUnregistered") {
+        <span class="jin-vault-asset-compact-status" [ngClass]="assetStatusClass(claudeAsset)">
+          {{ claudeAsset.statusKey | i18n }}
+        </span>
+      }
     </div>
     @if (claudeAsset.expiry.date) {
       <div class="jin-vault-asset-compact-meta">
