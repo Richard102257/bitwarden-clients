@@ -22,6 +22,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
@@ -101,6 +102,7 @@ export class VaultBatchBarService<C extends CipherViewLike> {
   private readonly i18nService = inject(I18nService);
   private readonly logService = inject(LogService);
   private readonly configService = inject(ConfigService);
+  private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly assignCollectionsDialog =
     inject<AssignCollectionsDialogRef>(ASSIGN_COLLECTIONS_DIALOG);
   private readonly bulkDeleteDialog = inject<BulkDeleteDialogRef>(BULK_DELETE_DIALOG);
@@ -184,6 +186,15 @@ export class VaultBatchBarService<C extends CipherViewLike> {
       .map((i) => i.collection as CollectionView),
   );
 
+  private readonly selectedUsernames = computed(() =>
+    this.selectedCiphers()
+      .map((cipher) => CipherViewLikeUtils.getLogin(cipher)?.username?.trim())
+      .filter((username): username is string => Boolean(username)),
+  );
+
+  /** True when at least one selected login item has a username that can be copied. */
+  readonly canCopyUsernames = computed(() => this.selectedUsernames().length > 0);
+
   /** True when bulk add-to-folder is allowed. */
   readonly canAddToFolder = computed(() => {
     const selected = this.selected();
@@ -193,6 +204,20 @@ export class VaultBatchBarService<C extends CipherViewLike> {
       selected.filter((item) => item.collection).length === 0
     );
   });
+
+  /** Copy selected login usernames in selection order, one username per line. */
+  bulkCopyUsernames(): void {
+    const usernames = this.selectedUsernames();
+    if (usernames.length === 0) {
+      return;
+    }
+
+    this.platformUtilsService.copyToClipboard(usernames.join("\n"));
+    this.toastService.showToast({
+      variant: "success",
+      message: this.i18nService.t("selectedUsernamesCopied", usernames.length),
+    });
+  }
 
   /** True when all selected ciphers can be archived. */
   readonly canArchive = computed(() => {

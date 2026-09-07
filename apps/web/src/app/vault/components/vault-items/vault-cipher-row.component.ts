@@ -277,28 +277,28 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
   protected assetStatusClass(details: VaultItemListServiceDetails): string {
     switch (details.statusKey) {
       case "accountStatusActive":
-        return "tw-bg-bg-success-soft tw-border-border-success-soft tw-text-fg-success-strong";
+        return "jin-vault-status--success";
       case "accountStatusBanned":
       case "accountStatusPreActivationBanned":
-        return "tw-bg-bg-danger-soft tw-border-border-danger-soft tw-text-fg-danger-strong";
+        return "jin-vault-status--danger";
       case "accountStatusRegistered":
-        return "tw-bg-bg-brand-softer tw-border-border-brand-soft tw-text-fg-brand-strong";
+        return "jin-vault-status--info";
       default:
-        return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+        return "jin-vault-status--neutral";
     }
   }
 
   protected ipStatusClass(statusKey: string): string {
     switch (statusKey) {
       case "ipStatusNormal":
-        return "tw-bg-bg-success-soft tw-border-border-success-soft tw-text-fg-success-strong";
+        return "jin-vault-status--success";
       case "ipStatusExpired":
       case "ipStatusBanned":
-        return "tw-bg-bg-danger-soft tw-border-border-danger-soft tw-text-fg-danger-strong";
+        return "jin-vault-status--danger";
       case "ipStatusVoid":
-        return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+        return "jin-vault-status--void";
       default:
-        return "tw-bg-bg-secondary tw-border-border-base tw-text-fg-body";
+        return "jin-vault-status--neutral";
     }
   }
 

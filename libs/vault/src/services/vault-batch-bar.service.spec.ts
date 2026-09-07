@@ -10,6 +10,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -101,6 +102,7 @@ describe("VaultBatchBarService", () => {
   let mockDialogService: MockProxy<DialogService>;
   let mockToastService: MockProxy<ToastService>;
   let mockAccountService: MockProxy<AccountService>;
+  let mockPlatformUtilsService: MockProxy<PlatformUtilsService>;
   let filterSubject: BehaviorSubject<RoutedVaultFilterModel>;
   let organizationsSubject: BehaviorSubject<Organization[]>;
   let userCanArchiveSubject: BehaviorSubject<boolean>;
@@ -125,6 +127,7 @@ describe("VaultBatchBarService", () => {
     mockDialogService = mock<DialogService>();
     mockToastService = mock<ToastService>();
     mockAccountService = mock<AccountService>();
+    mockPlatformUtilsService = mock<PlatformUtilsService>();
 
     mockAccountService.activeAccount$ = of({ id: userId } as Account);
     mockAssignCollectionsDialogOpen = jest.fn();
@@ -148,6 +151,7 @@ describe("VaultBatchBarService", () => {
         { provide: DialogService, useValue: mockDialogService },
         { provide: ToastService, useValue: mockToastService },
         { provide: AccountService, useValue: mockAccountService },
+        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: RoutedVaultFilterService, useValue: { filter$: filterSubject } },
         {
           provide: RoutedVaultFilterBridgeService,
@@ -238,6 +242,52 @@ describe("VaultBatchBarService", () => {
 
       expect(service.selectedCollections()).toHaveLength(1);
       expect(service.selectedCollections()[0]).toBe(collectionItem.collection);
+    });
+
+    it("canCopyUsernames is true when a selected login item has a username", () => {
+      const cipher = makeCipher();
+      cipher.login.username = "user@example.test";
+
+      service.selection.select({ cipher });
+
+      expect(service.canCopyUsernames()).toBe(true);
+    });
+
+    it("canCopyUsernames is false when selected items have no usernames", () => {
+      service.selection.select(makeCipherItem(), makeCollectionItem());
+
+      expect(service.canCopyUsernames()).toBe(false);
+    });
+  });
+
+  describe("bulkCopyUsernames()", () => {
+    it("copies non-empty usernames in selection order separated by new lines", () => {
+      const first = makeCipher({ id: "cipher-1" as unknown as CipherId });
+      first.login.username = " first@example.test ";
+      const empty = makeCipher({ id: "cipher-2" as unknown as CipherId });
+      empty.login.username = "   ";
+      const second = makeCipher({ id: "cipher-3" as unknown as CipherId });
+      second.login.username = "second@example.test";
+      service.selection.select({ cipher: first }, { cipher: empty }, { cipher: second });
+
+      service.bulkCopyUsernames();
+
+      expect(mockPlatformUtilsService.copyToClipboard).toHaveBeenCalledWith(
+        "first@example.test\nsecond@example.test",
+      );
+      expect(mockToastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "selectedUsernamesCopied",
+      });
+    });
+
+    it("does nothing when no selected login item has a username", () => {
+      service.selection.select(makeCipherItem());
+
+      service.bulkCopyUsernames();
+
+      expect(mockPlatformUtilsService.copyToClipboard).not.toHaveBeenCalled();
+      expect(mockToastService.showToast).not.toHaveBeenCalled();
     });
   });
 

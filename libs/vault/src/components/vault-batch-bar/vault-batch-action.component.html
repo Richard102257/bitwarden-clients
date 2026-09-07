@@ -12,6 +12,14 @@
       <bit-bulk-action [action]="action.action" [icon]="action.icon" [label]="action.label" />
     }
 
+    @if (service.canCopyUsernames()) {
+      <bit-bulk-additional-action
+        [action]="copyUsernamesAction.action"
+        [icon]="copyUsernamesAction.icon"
+        [label]="copyUsernamesAction.label"
+      />
+    }
+
     @for (action of overflowActions(); track action.label) {
       <bit-bulk-additional-action
         [action]="action.action"

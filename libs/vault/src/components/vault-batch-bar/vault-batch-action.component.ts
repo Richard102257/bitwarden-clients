@@ -50,6 +50,12 @@ export class VaultBatchActionComponent implements OnDestroy {
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly layoutFooter = inject(LayoutFooterService);
 
+  protected readonly copyUsernamesAction: ActionDescriptor = {
+    action: this.service.bulkCopyUsernames.bind(this.service),
+    icon: "bwi-copy",
+    label: this.i18nService.t("copySelectedUsernames"),
+  };
+
   private readonly barPortal = viewChild.required<TemplateRef<unknown>>("barPortal");
   private readonly portal = signal<TemplatePortal | null>(null);
 

@@ -351,9 +351,12 @@
 /* Selection controls: compact geometry, clear checked state, preserved native semantics. */
 .jv-spartan-app input[type="checkbox"][bitCheckbox]::before,
 .jv-spartan-app input[type="radio"][bitRadio]::before {
-  border-color: color-mix(in srgb, var(--color-border-strong) 82%, transparent);
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--color-fg-heading) 62%, var(--color-border-strong));
   background: var(--color-bg-primary);
-  box-shadow: inset 0 1px 1px rgb(15 23 42 / 0.04);
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, var(--color-fg-heading) 7%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-bg-primary) 80%, transparent);
   transition:
     border-color var(--jv-motion-fast) ease,
     background-color var(--jv-motion-fast) ease,
@@ -364,17 +367,54 @@
   border-radius: 0.3125rem;
 }
 
-.jv-spartan-app input[type="checkbox"][bitCheckbox]:checked::before,
-.jv-spartan-app input[type="checkbox"][bitCheckbox]:indeterminate::before,
-.jv-spartan-app input[type="radio"][bitRadio]:checked::before {
-  border-color: var(--color-border-brand);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-border-brand) 12%, transparent);
+.jv-spartan-app input[type="checkbox"][bitCheckbox]:not(:disabled):hover::before,
+.jv-spartan-app input[type="radio"][bitRadio]:not(:disabled):hover::before {
+  border-color: var(--color-border-brand-strong);
+}
+
+.jv-spartan-app input[type="checkbox"][bitCheckbox]:not(:disabled):checked::before,
+.jv-spartan-app input[type="checkbox"][bitCheckbox]:not(:disabled):indeterminate::before {
+  border-color: var(--color-border-brand-strong);
+  background: var(--color-bg-brand-strong);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--color-border-brand) 24%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-fg-contrast) 24%, transparent);
+}
+
+.jv-spartan-app input[type="checkbox"][bitCheckbox]:not(:disabled):checked::after,
+.jv-spartan-app input[type="checkbox"][bitCheckbox]:not(:disabled):indeterminate::after {
+  background-color: var(--color-fg-contrast);
+}
+
+.jv-spartan-app input[type="radio"][bitRadio]:not(:disabled):checked::before {
+  border-color: var(--color-border-brand-strong);
+  background: var(--color-bg-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-border-brand) 24%, transparent);
+}
+
+.jv-spartan-app input[type="radio"][bitRadio]:not(:disabled):checked::after {
+  inset: 0.4375rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--color-bg-brand-strong);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-border-brand-strong) 56%, transparent);
 }
 
 .jv-spartan-app input[type="checkbox"][bitCheckbox]:focus-visible::before,
 .jv-spartan-app input[type="radio"][bitRadio]:focus-visible::before {
-  box-shadow: 0 0 0 var(--jv-focus-ring-size)
-    color-mix(in srgb, var(--color-border-brand) 20%, transparent);
+  border-color: var(--color-border-brand-strong);
+  box-shadow:
+    0 0 0 2px var(--color-bg-primary),
+    0 0 0 calc(var(--jv-focus-ring-size) + 2px)
+      color-mix(in srgb, var(--color-border-brand-strong) 68%, transparent);
+}
+
+.jv-spartan-app input[type="checkbox"][bitCheckbox]:disabled::before,
+.jv-spartan-app input[type="radio"][bitRadio]:disabled::before {
+  border-width: 1px;
+  border-color: var(--color-border-base);
+  background: var(--color-bg-inactive);
+  box-shadow: none;
 }
 
 .jv-spartan-app bit-switch > div > span {

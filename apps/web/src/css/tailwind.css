@@ -939,6 +939,14 @@
 }
 
 .jin-vault-asset-compact-status {
+  --jin-vault-status-bg: color-mix(in srgb, var(--color-fg-heading) 84%, var(--color-bg-primary));
+  --jin-vault-status-border: color-mix(
+    in srgb,
+    var(--color-fg-heading) 72%,
+    var(--color-border-strong)
+  );
+  --jin-vault-status-fg: var(--color-bg-primary);
+
   position: absolute;
   z-index: 1;
   inset-block-start: 0.625rem;
@@ -949,18 +957,53 @@
   align-items: center;
   justify-content: center;
   overflow: visible;
+  border-color: var(--jin-vault-status-border);
   border-style: solid;
   border-width: 1px 0;
+  background: var(--jin-vault-status-bg);
   padding: 0.125rem 0.5rem;
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--color-fg-heading) 12%, transparent);
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--jin-vault-status-bg) 32%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-fg-contrast) 20%, transparent);
+  color: var(--jin-vault-status-fg);
   font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.015em;
+  font-weight: 750;
+  letter-spacing: 0.025em;
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
   transform: rotate(38deg);
   transform-origin: center;
+}
+
+.jin-vault-status--success {
+  --jin-vault-status-bg: var(--color-bg-success-strong);
+  --jin-vault-status-border: var(--color-border-success-strong);
+  --jin-vault-status-fg: var(--color-fg-contrast);
+}
+
+.jin-vault-status--info {
+  --jin-vault-status-bg: var(--color-bg-brand-strong);
+  --jin-vault-status-border: var(--color-border-brand-strong);
+  --jin-vault-status-fg: var(--color-fg-contrast);
+}
+
+.jin-vault-status--danger {
+  --jin-vault-status-bg: var(--color-bg-danger-strong);
+  --jin-vault-status-border: var(--color-border-danger-strong);
+  --jin-vault-status-fg: var(--color-fg-contrast);
+}
+
+.jin-vault-status--void {
+  --jin-vault-status-bg: color-mix(in srgb, var(--color-fg-body) 78%, var(--color-bg-primary));
+  --jin-vault-status-border: var(--color-border-strong);
+  --jin-vault-status-fg: var(--color-bg-primary);
+}
+
+.jin-vault-status--neutral {
+  --jin-vault-status-bg: color-mix(in srgb, var(--color-fg-heading) 84%, var(--color-bg-primary));
+  --jin-vault-status-border: var(--color-border-strong);
+  --jin-vault-status-fg: var(--color-bg-primary);
 }
 
 .jin-vault-asset-compact-meta {

@@ -28,6 +28,7 @@ describe("VaultBatchActionComponent", () => {
   const canUnarchive = signal(false);
   const canRestore = signal(false);
   const canDelete = signal(false);
+  const canCopyUsernames = signal(false);
   const inTrash = signal(false);
   const selectedCount = signal(0);
   const vfo1Enabled = signal(false);
@@ -40,6 +41,7 @@ describe("VaultBatchActionComponent", () => {
   const bulkUnarchiveSpy = jest.fn();
   const bulkRestoreSpy = jest.fn();
   const bulkDeleteSpy = jest.fn();
+  const bulkCopyUsernamesSpy = jest.fn();
 
   beforeEach(async () => {
     canAddToFolder.set(false);
@@ -49,6 +51,7 @@ describe("VaultBatchActionComponent", () => {
     canUnarchive.set(false);
     canRestore.set(false);
     canDelete.set(false);
+    canCopyUsernames.set(false);
     inTrash.set(false);
     selectedCount.set(0);
     vfo1Enabled.set(false);
@@ -68,6 +71,7 @@ describe("VaultBatchActionComponent", () => {
             canUnarchive,
             canRestore,
             canDelete,
+            canCopyUsernames,
             inTrash,
             selection: { clear: clearSpy },
             bulkMoveToFolder: bulkMoveToFolderSpy,
@@ -77,6 +81,7 @@ describe("VaultBatchActionComponent", () => {
             bulkUnarchive: bulkUnarchiveSpy,
             bulkRestore: bulkRestoreSpy,
             bulkDelete: bulkDeleteSpy,
+            bulkCopyUsernames: bulkCopyUsernamesSpy,
           },
         },
         { provide: I18nService, useValue: { t: (key: string) => `translated-${key}` } },
@@ -216,6 +221,19 @@ describe("VaultBatchActionComponent", () => {
       const [action] = component["primaryActions"]();
       expect(action.icon).toBe("bwi-trash");
       expect(action.label).toBe("translated-delete");
+    });
+  });
+
+  describe("copy usernames additional action", () => {
+    it("uses the copy icon and translated bulk label", () => {
+      expect(component["copyUsernamesAction"].icon).toBe("bwi-copy");
+      expect(component["copyUsernamesAction"].label).toBe("translated-copySelectedUsernames");
+    });
+
+    it("calls service.bulkCopyUsernames when invoked", () => {
+      component["copyUsernamesAction"].action();
+
+      expect(bulkCopyUsernamesSpy).toHaveBeenCalledTimes(1);
     });
   });
 
