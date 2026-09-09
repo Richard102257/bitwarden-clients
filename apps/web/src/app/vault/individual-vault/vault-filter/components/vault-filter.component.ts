@@ -142,7 +142,76 @@ export class VaultFilterComponent implements OnInit, OnDestroy {
       return node.node.fullName;
     }
 
+    if (node.node.id === "AllVaults" || node.node.id === "AllItems") {
+      return this.i18nService.t(node.node.name ?? "");
+    }
+
     return node.node.name ?? "";
+  }
+
+  protected nodeOptionValue(node: TreeNode<VaultFilterType>, root: TreeNode<VaultFilterType>): string {
+    if (node === root) {
+      return "__root__";
+    }
+    return node.node.id == null ? "__null__" : String(node.node.id);
+  }
+
+  protected selectedOptionValue(
+    root: TreeNode<VaultFilterType>,
+    filterType: "organization" | "type" | "folder",
+  ): string {
+    const selectedNode =
+      filterType === "organization"
+        ? this.activeFilter.selectedOrganizationNode
+        : filterType === "type"
+          ? this.activeFilter.selectedCipherTypeNode
+          : this.activeFilter.selectedFolderNode;
+
+    return this.nodeOptionValue(selectedNode ?? root, root);
+  }
+
+  protected async selectOption(
+    section: VaultFilterSection | undefined,
+    root: TreeNode<VaultFilterType>,
+    value: string,
+  ): Promise<void> {
+    const node = this.filterNodes(root, true).find(
+      (candidate) => this.nodeOptionValue(candidate, root) === value,
+    );
+    if (node) {
+      await this.selectFilter(section, node);
+    }
+  }
+
+  protected statusOptionValue(): "all" | "archive" | "trash" {
+    if (this.activeFilter.isArchived) {
+      return "archive";
+    }
+    if (this.activeFilter.isDeleted) {
+      return "trash";
+    }
+    return "all";
+  }
+
+  protected async selectStatus(value: "all" | "archive" | "trash"): Promise<void> {
+    if (!this.filters) {
+      return;
+    }
+
+    if (value === "all") {
+      const typeSection = this.filters.typeFilter;
+      if (typeSection) {
+        await this.selectFilter(typeSection, await firstValueFrom(typeSection.data$));
+      }
+      return;
+    }
+
+    const section = value === "archive" ? this.filters.archiveFilter : this.filters.trashFilter;
+    const root = section && (await firstValueFrom(section.data$));
+    const node = root?.children[0];
+    if (section && node) {
+      await this.selectFilter(section, node);
+    }
   }
 
   protected isNodeSelected(filterNode: TreeNode<VaultFilterType>): boolean {

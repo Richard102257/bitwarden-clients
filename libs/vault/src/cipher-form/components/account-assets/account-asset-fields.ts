@@ -13,9 +13,16 @@ export const ACCOUNT_ASSET_FIELD_NAMES = new Set([
   "email_asset",
   "secondary_email_info",
   "info",
+  "appleid",
 ]);
 
-const STRUCTURED_ACCOUNT_ASSET_FIELD_NAMES = new Set(["gpt", "claude", "ip", "email_asset"]);
+const STRUCTURED_ACCOUNT_ASSET_FIELD_NAMES = new Set([
+  "gpt",
+  "claude",
+  "ip",
+  "email_asset",
+  "appleid",
+]);
 const PLAIN_TEXT_ACCOUNT_ASSET_FIELD_NAMES = new Set(["secondary_email_info", "info"]);
 
 export function isAccountAssetField(
@@ -54,6 +61,7 @@ export const ACCOUNT_ASSET_FIELD_ORDER = [
   "email_asset",
   "secondary_email_info",
   "info",
+  "appleid",
 ] as const;
 
 export type AccountAssetFieldName = (typeof ACCOUNT_ASSET_FIELD_ORDER)[number];
@@ -94,6 +102,24 @@ export type AccountAssetEmailData = {
 };
 
 export type AccountAssetEmailStatus = "normal" | "banned" | "abnormal";
+
+export type AccountAssetAppleIdData = {
+  appleId: string;
+  securityInfo: string;
+  source: string;
+  phoneNumber: string;
+  phoneSource: string;
+};
+
+export function emptyAccountAssetAppleId(): AccountAssetAppleIdData {
+  return {
+    appleId: "",
+    securityInfo: "",
+    source: "",
+    phoneNumber: "",
+    phoneSource: "",
+  };
+}
 
 export const ACCOUNT_ASSET_EMAIL_STATUS_I18N_KEYS: Record<AccountAssetEmailStatus, string> = {
   normal: "emailStatusNormal",

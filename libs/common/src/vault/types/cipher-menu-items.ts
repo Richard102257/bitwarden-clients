@@ -1,5 +1,7 @@
 import { CipherType } from "../enums";
 
+export type CipherPreset = "appleid";
+
 /**
  * Represents a menu item for creating a new cipher of a specific type
  */
@@ -12,17 +14,25 @@ export type CipherMenuItem = {
   labelKey: string;
   /** The i18n key for the subtitle text */
   subtitleKey: string;
+  preset?: CipherPreset;
 };
 
 /**
  * All available cipher menu items with their associated icons and labels
  */
-export const CIPHER_MENU_ITEMS = Object.freeze([
+export const CIPHER_MENU_ITEMS: readonly CipherMenuItem[] = Object.freeze([
   {
     type: CipherType.Login,
     icon: "bwi-globe",
     labelKey: "typeLogin",
     subtitleKey: "typeLoginSubtitle",
+  },
+  {
+    type: CipherType.Login,
+    icon: "bwi-lock",
+    labelKey: "typeAppleId",
+    subtitleKey: "typeAppleIdSubtitle",
+    preset: "appleid",
   },
   {
     type: CipherType.Card,
@@ -48,13 +58,17 @@ export const CIPHER_MENU_ITEMS = Object.freeze([
     labelKey: "typeSshKey",
     subtitleKey: "typeSshKeySubtitle",
   },
-] as const) satisfies readonly CipherMenuItem[];
+]);
 
 const bankAccountItem: CipherMenuItem = {
   type: CipherType.BankAccount,
   icon: "bwi-bank",
   labelKey: "typeBankAccount",
   subtitleKey: "typeBankAccountSubtitle",
+};
+
+const appleIdItem: CipherMenuItem = {
+  ...CIPHER_MENU_ITEMS[1],
 };
 
 const passportItem: CipherMenuItem = {
@@ -77,12 +91,14 @@ const driversLicenseItem: CipherMenuItem = {
  * When `FeatureFlag.PM32009NewItemTypes` is turned on in production, this list should replace `CIPHER_MENU_ITEMS`.
  */
 export const DIALOG_CIPHER_MENU_ITEMS = [
-  ...CIPHER_MENU_ITEMS.slice(0, 2),
-  bankAccountItem,
+  CIPHER_MENU_ITEMS[0],
+  appleIdItem,
   ...CIPHER_MENU_ITEMS.slice(2, 3),
+  bankAccountItem,
+  ...CIPHER_MENU_ITEMS.slice(3, 4),
   driversLicenseItem,
   passportItem,
-  ...CIPHER_MENU_ITEMS.slice(3),
+  ...CIPHER_MENU_ITEMS.slice(4),
 ].map((item) => {
   if (item.type === CipherType.Login) {
     return {

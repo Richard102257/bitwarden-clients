@@ -603,6 +603,24 @@
   "accountAssets": {
     "message": "账号资产"
   },
+  "appleIdDetails": {
+    "message": "Apple ID 信息"
+  },
+  "appleId": {
+    "message": "Apple ID"
+  },
+  "appleIdSecurityInfo": {
+    "message": "密保信息"
+  },
+  "appleIdSource": {
+    "message": "来源"
+  },
+  "appleIdPhoneNumber": {
+    "message": "手机号码"
+  },
+  "appleIdPhoneSource": {
+    "message": "手机号码来源"
+  },
   "account": {
     "message": "账号"
   },
@@ -1481,6 +1499,12 @@
   },
   "typeLogin": {
     "message": "登录"
+  },
+  "typeAppleId": {
+    "message": "Apple ID"
+  },
+  "typeAppleIdSubtitle": {
+    "message": "保存 Apple ID 和密保信息"
   },
   "typeCard": {
     "message": "支付卡"

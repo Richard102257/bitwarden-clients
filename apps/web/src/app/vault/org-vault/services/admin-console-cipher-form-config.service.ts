@@ -16,6 +16,7 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
+import { CipherPreset } from "@bitwarden/common/vault/types/cipher-menu-items";
 import {
   CipherFormConfig,
   CipherFormConfigService,
@@ -72,6 +73,7 @@ export class AdminConsoleCipherFormConfigService implements CipherFormConfigServ
     mode: CipherFormMode,
     cipherId?: CipherId,
     cipherType?: CipherType,
+    cipherPreset?: CipherPreset,
   ): Promise<CipherFormConfig> {
     const [organization, organizationDataOwnershipDisabled, allOrganizations, allCollections] =
       await firstValueFrom(
@@ -94,6 +96,7 @@ export class AdminConsoleCipherFormConfigService implements CipherFormConfigServ
     return {
       mode,
       cipherType: cipher?.type ?? cipherType ?? CipherType.Login,
+      cipherPreset,
       admin: organization.canEditAllCiphers ?? false,
       organizationDataOwnershipDisabled: disableOrganizationDataOwnershipOnlyForClone,
       originalCipher: cipher,

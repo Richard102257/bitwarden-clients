@@ -8,6 +8,7 @@ import { CipherFormConfig } from "..";
 
 import { AccountAssetsSectionComponent } from "./components/account-assets/account-assets-section.component";
 import { AdditionalOptionsSectionComponent } from "./components/additional-options/additional-options-section.component";
+import { AppleIdSectionComponent } from "./components/appleid/appleid-section.component";
 import { AutofillOptionsComponent } from "./components/autofill-options/autofill-options.component";
 import { BankAccountSectionComponent } from "./components/bank-account-section/bank-account-section.component";
 import { CardDetailsSectionComponent } from "./components/card-details-section/card-details-section.component";
@@ -26,6 +27,7 @@ export type CipherForm = {
   itemDetails?: ItemDetailsSectionComponent["itemDetailsForm"];
   additionalOptions?: AdditionalOptionsSectionComponent["additionalOptionsForm"];
   accountAssets?: AccountAssetsSectionComponent["accountAssetsForm"];
+  appleId?: AppleIdSectionComponent["appleIdForm"];
   loginDetails?: LoginDetailsSectionComponent["loginDetailsForm"];
   autoFillOptions?: AutofillOptionsComponent["autofillOptionsForm"];
   cardDetails?: CardDetailsSectionComponent["cardDetailsForm"];

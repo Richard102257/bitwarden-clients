@@ -37,6 +37,7 @@
         <bit-filter-option value="claude">{{ "claudeAccount" | i18n }}</bit-filter-option>
         <bit-filter-option value="ip">{{ "ipAddress" | i18n }}</bit-filter-option>
         <bit-filter-option value="emailAsset">{{ "emailAsset" | i18n }}</bit-filter-option>
+        <bit-filter-option value="appleid">{{ "appleId" | i18n }}</bit-filter-option>
         <bit-filter-option value="additional">{{ "accountAssetNotes" | i18n }}</bit-filter-option>
       </bit-filter-section>
       <bit-filter-section [label]="'searchFieldGroupOther' | i18n">
@@ -295,8 +296,21 @@
         }
       </span>
 
-      @if (subtitle(row) || details.accountAssets.email.statusKey) {
+      @if (
+        subtitle(row) ||
+        details.accountAssets.email.statusKey ||
+        details.accountAssets.appleId.value
+      ) {
         <span slot="secondary" class="tw-flex tw-min-w-0 tw-items-center tw-gap-1.5 tw-truncate">
+          @if (details.accountAssets.appleId.value) {
+            <span
+              class="tw-inline-flex tw-min-w-0 tw-shrink-0 tw-items-center tw-gap-1"
+              [title]="('appleId' | i18n) + ': ' + details.accountAssets.appleId.value"
+            >
+              <bit-icon name="bwi-lock" class="tw-shrink-0" [ariaLabel]="'appleId' | i18n" />
+              <span class="tw-truncate">{{ details.accountAssets.appleId.value }}</span>
+            </span>
+          }
           @if (details.accountAssets.email.statusKey) {
             <span
               class="jin-vault-email-status tw-shrink-0 tw-rounded-full tw-border tw-border-solid tw-px-1.5 tw-py-0.5 tw-text-xs tw-font-medium tw-whitespace-nowrap"

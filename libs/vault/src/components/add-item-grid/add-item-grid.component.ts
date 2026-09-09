@@ -7,7 +7,10 @@ import {
   RestrictedCipherType,
   RestrictedItemTypesService,
 } from "@bitwarden/common/vault/services/restricted-item-types.service";
-import { DIALOG_CIPHER_MENU_ITEMS } from "@bitwarden/common/vault/types/cipher-menu-items";
+import {
+  CipherPreset,
+  DIALOG_CIPHER_MENU_ITEMS,
+} from "@bitwarden/common/vault/types/cipher-menu-items";
 import {
   BitwardenIcon,
   IconComponent,
@@ -26,7 +29,7 @@ export const AddItemGridResult = Object.freeze({
 } as const);
 
 export type AddItemGridResult =
-  | { result: typeof AddItemGridResult.Cipher; cipherType: CipherType }
+  | { result: typeof AddItemGridResult.Cipher; cipherType: CipherType; preset?: CipherPreset }
   | { result: typeof AddItemGridResult.Folder }
   | { result: typeof AddItemGridResult.Collection };
 
@@ -67,8 +70,10 @@ export class AddItemGridComponent {
           icon: item.icon as BitwardenIcon,
           labelKey: item.labelKey,
           subtitleKey: item.subtitleKey,
-          action: () =>
-            this.itemSelected.emit({ result: AddItemGridResult.Cipher, cipherType: item.type }),
+          action: () => {
+            const result = { result: AddItemGridResult.Cipher, cipherType: item.type } as const;
+            this.itemSelected.emit(item.preset ? { ...result, preset: item.preset } : result);
+          },
         }))
       : [];
 

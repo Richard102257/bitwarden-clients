@@ -11,6 +11,7 @@ import {
   FolderFilter,
   OrganizationFilter,
 } from "./vault-filter.type";
+import { isAppleIdCipher } from "./filter-function";
 
 export type VaultFilterFunction = (cipher: CipherView) => boolean;
 
@@ -119,6 +120,12 @@ export class VaultFilter {
   buildFilter(): VaultFilterFunction {
     return (cipher) => {
       let cipherPassesFilter = true;
+      const isAppleId = isAppleIdCipher(cipher);
+      if (this.cipherStatus === "appleid") {
+        cipherPassesFilter = isAppleId;
+      } else if (isAppleId) {
+        cipherPassesFilter = false;
+      }
       if (this.isFavorites && cipherPassesFilter) {
         cipherPassesFilter = cipher.favorite;
       }

@@ -139,6 +139,12 @@ export class VaultFilterService implements VaultFilterServiceAbstraction {
             icon: newItemTypes ? "bwi-lock" : "bwi-globe",
           },
           {
+            id: "appleid",
+            name: this.i18nService.t("typeAppleId"),
+            type: "appleid",
+            icon: "bwi-lock",
+          } as CipherTypeFilter,
+          {
             id: "card",
             name: this.i18nService.t("typeCard"),
             type: CipherType.Card,

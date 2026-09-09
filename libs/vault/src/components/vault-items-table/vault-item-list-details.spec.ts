@@ -103,10 +103,39 @@ describe("getVaultItemListDetails", () => {
           expiry: { date: "2026-08-20 12:00", state: "expired" },
         },
         email: {},
+        appleId: {},
       });
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it("extracts all Apple ID details for list display", () => {
+    const cipher = loginCipher();
+    cipher.fields = [
+      Object.assign(new FieldView(), {
+        name: "appleid",
+        value: JSON.stringify({
+          appleId: "account@example.com",
+          securityInfo: "secret answer",
+          source: "seller",
+          phoneNumber: "13800000000",
+          phoneSource: "personal",
+        }),
+      }),
+    ];
+
+    const details = getVaultItemListDetails(cipher);
+
+    expect(details.hasAccountAssets).toBe(true);
+    expect(details.accountAssets.appleId).toEqual({
+      value: "account@example.com",
+      securityInfo: "secret answer",
+      source: "seller",
+      phoneNumber: "13800000000",
+      phoneSource: "personal",
+    });
+    expect(details.customFields).toEqual([]);
   });
 
   it("shows the persisted IP status and defaults structured IP records to normal", () => {

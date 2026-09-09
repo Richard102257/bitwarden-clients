@@ -170,7 +170,9 @@ export type VaultItemsTableFilters = {
  * new item dialog lists them. Derived from {@link DIALOG_CIPHER_MENU_ITEMS} so the two stay in
  * step as types are added.
  */
-const ALL_CIPHER_TYPES: CipherType[] = DIALOG_CIPHER_MENU_ITEMS.map((item) => item.type);
+const ALL_CIPHER_TYPES: CipherType[] = [
+  ...new Set(DIALOG_CIPHER_MENU_ITEMS.map((item) => item.type)),
+];
 
 /**
  * Widens an id to a plain string.
@@ -189,7 +191,7 @@ const idString = (id: unknown): string | undefined => (id == null ? undefined : 
  * VaultItemsTableComponent.cipherTypeLabel} always resolves.
  */
 const CIPHER_TYPE_LABELS = new Map<CipherType, string>(
-  DIALOG_CIPHER_MENU_ITEMS.map((item) => [item.type, item.labelKey]),
+  DIALOG_CIPHER_MENU_ITEMS.filter((item) => !item.preset).map((item) => [item.type, item.labelKey]),
 );
 
 /** Status options shared by the account-assets editor and the vault-list filters. */

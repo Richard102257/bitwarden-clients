@@ -1,6 +1,7 @@
 import {
   emptyAccountAssetEmail,
   emptyAccountAssetIp,
+  emptyAccountAssetAppleId,
   isAccountAssetField,
   isStructuredAccountAssetValue,
   normalizeAccountAssetEmailStatus,
@@ -47,6 +48,19 @@ describe("account asset fields", () => {
       purchasedAt: "",
       validityDays: "",
       expiresAt: "",
+    });
+  });
+
+  it("recognizes structured Apple ID fields", () => {
+    expect(isAccountAssetField("appleid", JSON.stringify({ appleId: "test@example.com" }))).toBe(
+      true,
+    );
+    expect(emptyAccountAssetAppleId()).toEqual({
+      appleId: "",
+      securityInfo: "",
+      source: "",
+      phoneNumber: "",
+      phoneSource: "",
     });
   });
 

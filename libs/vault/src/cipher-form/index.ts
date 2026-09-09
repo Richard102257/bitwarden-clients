@@ -11,6 +11,7 @@ export { DefaultCipherFormConfigService } from "./services/default-cipher-form-c
 export { CipherFormGeneratorComponent } from "./components/cipher-generator/cipher-form-generator.component";
 export { CipherFormContainer } from "../cipher-form/cipher-form-container";
 export { CipherFormComponent } from "./components/cipher-form.component";
+export { AppleIdSectionComponent } from "./components/appleid/appleid-section.component";
 export { AdvancedUriOptionDialogComponent } from "./components/autofill-options/advanced-uri-option-dialog.component";
 export { DateFieldGroupComponent } from "./components/date-field-group/date-field-group.component";
 export { CipherJsonEditorComponent } from "./components/json-editor/cipher-json-editor.component";

@@ -16,6 +16,7 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
+import { CipherPreset } from "@bitwarden/common/vault/types/cipher-menu-items";
 
 import {
   CipherFormConfig,
@@ -41,6 +42,7 @@ export class DefaultCipherFormConfigService implements CipherFormConfigService {
     mode: CipherFormMode,
     cipherId?: CipherId,
     cipherType?: CipherType,
+    cipherPreset?: CipherPreset,
   ): Promise<CipherFormConfig> {
     const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
 
@@ -74,6 +76,7 @@ export class DefaultCipherFormConfigService implements CipherFormConfigService {
     return {
       mode,
       cipherType: cipher?.type ?? cipherType ?? CipherType.Login,
+      cipherPreset,
       admin: false,
       organizationDataOwnershipDisabled,
       originalCipher: cipher,

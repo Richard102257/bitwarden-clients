@@ -11,6 +11,7 @@ export type All = typeof All;
 const itemTypes = [
   "favorites",
   "login",
+  "appleid",
   "card",
   "identity",
   "note",

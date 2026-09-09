@@ -93,6 +93,7 @@ import {
   SearchField,
   SearchTextDebounceInterval,
 } from "@bitwarden/common/vault/services/search.service";
+import { CipherPreset } from "@bitwarden/common/vault/types/cipher-menu-items";
 import {
   CipherViewLike,
   CipherViewLikeUtils,
@@ -1399,7 +1400,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       return;
     }
     if (result.result === AddItemDialogResult.Cipher) {
-      await this.addCipher(result.cipherType);
+      await this.addCipher(result.cipherType, result.preset);
     } else if (result.result === AddItemDialogResult.Folder) {
       this.addFolder();
     } else {
@@ -1411,9 +1412,14 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
    * Opens the add cipher dialog.
    * @param cipherType The type of cipher to add.
    */
-  async addCipher(cipherType?: CipherType) {
+  async addCipher(cipherType?: CipherType, cipherPreset?: CipherPreset) {
     const type = cipherType ?? this.activeFilter.cipherType;
-    const cipherFormConfig = await this.cipherFormConfigService.buildConfig("add", undefined, type);
+    const cipherFormConfig = await this.cipherFormConfigService.buildConfig(
+      "add",
+      undefined,
+      type,
+      cipherPreset,
+    );
     const collectionId =
       this.activeFilter.collectionId !== "AllCollections" && this.activeFilter.collectionId != null
         ? this.activeFilter.collectionId
@@ -1447,6 +1453,10 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     };
 
     await this.openVaultItemDialog("form", cipherFormConfig);
+  }
+
+  async addAppleId(): Promise<void> {
+    await this.addCipher(CipherType.Login, "appleid");
   }
 
   async editCipher(cipher: CipherView | CipherListView, cloneMode?: boolean) {

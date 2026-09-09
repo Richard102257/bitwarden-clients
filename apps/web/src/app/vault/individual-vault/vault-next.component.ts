@@ -257,6 +257,10 @@ export class VaultNextComponent {
     await this.itemActions.add(cipherType);
   }
 
+  protected async addAppleId(): Promise<void> {
+    await this.itemActions.add(CipherType.Login, "appleid");
+  }
+
   /**
    * Handles `vault-new-cipher-menu`'s `onAddItemDialog`, which it only emits once
    * `PM32009NewItemTypes` is on.
@@ -273,7 +277,7 @@ export class VaultNextComponent {
       return;
     }
 
-    await this.itemActions.add(result.cipherType);
+    await this.itemActions.add(result.cipherType, result.preset);
   }
 
   protected openImportDialog(): void {

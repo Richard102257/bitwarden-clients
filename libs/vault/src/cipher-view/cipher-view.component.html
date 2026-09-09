@@ -73,7 +73,11 @@
 
   <!-- JINVAULT ACCOUNT ASSETS -->
   @if (cipher()!.type === cipherType.Login) {
-    <app-account-assets-view [cipher]="cipher()!" />
+    @if (isAppleIdCipher()) {
+      <app-appleid-view [cipher]="cipher()!" />
+    } @else {
+      <app-account-assets-view [cipher]="cipher()!" />
+    }
   }
 
   <!-- CARD DETAILS -->

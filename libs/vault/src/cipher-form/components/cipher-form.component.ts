@@ -40,14 +40,15 @@ import { CipherFormService } from "../abstractions/cipher-form.service";
 import { CipherForm, CipherFormContainer } from "../cipher-form-container";
 import { CipherFormCacheService } from "../services/default-cipher-form-cache.service";
 
+import { isAccountAssetField } from "./account-assets/account-asset-fields";
 import { AccountAssetsSectionComponent } from "./account-assets/account-assets-section.component";
 import { AdditionalOptionsSectionComponent } from "./additional-options/additional-options-section.component";
+import { AppleIdSectionComponent } from "./appleid/appleid-section.component";
 import { BankAccountSectionComponent } from "./bank-account-section/bank-account-section.component";
 import { CardDetailsSectionComponent } from "./card-details-section/card-details-section.component";
 import { DriversLicenseSectionComponent } from "./drivers-license-section/drivers-license-section.component";
 import { IdentitySectionComponent } from "./identity/identity.component";
 import { ItemDetailsSectionComponent } from "./item-details/item-details-section.component";
-import { CipherJsonEditorComponent } from "./json-editor/cipher-json-editor.component";
 import { LoginDetailsSectionComponent } from "./login-details-section/login-details-section.component";
 import { NewItemNudgeComponent } from "./new-item-nudge/new-item-nudge.component";
 import { PassportSectionComponent } from "./passport-section/passport-section.component";
@@ -83,9 +84,9 @@ import { SshKeySectionComponent } from "./sshkey-section/sshkey-section.componen
     PassportSectionComponent,
     AdditionalOptionsSectionComponent,
     AccountAssetsSectionComponent,
+    AppleIdSectionComponent,
     LoginDetailsSectionComponent,
     NewItemNudgeComponent,
-    CipherJsonEditorComponent,
   ],
 })
 export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, CipherFormContainer {
@@ -172,6 +173,17 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
   protected loading: boolean = true;
 
   CipherType = CipherType;
+
+  protected isAppleIdCipher(): boolean {
+    return (
+      this.config?.cipherPreset === "appleid" ||
+      (this.originalCipherView?.fields ?? []).some(
+        (field) =>
+          isAccountAssetField(field.name, field.value) &&
+          field.name?.trim().toLowerCase() === "appleid",
+      )
+    );
+  }
 
   ngAfterViewInit(): void {
     if (this.submitBtn) {

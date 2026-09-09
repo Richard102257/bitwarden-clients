@@ -89,6 +89,8 @@ export class VaultHeaderComponent {
   /** Emits an event when the new item button is clicked in the header */
   readonly addCipher = output<CipherType | undefined>();
 
+  readonly addAppleId = output<void>();
+
   /** Emits an event when the new collection button is clicked in the header */
   readonly addCollection = output<void>();
 
@@ -201,6 +203,10 @@ export class VaultHeaderComponent {
 
   handleAddCipher(cipherType?: CipherType) {
     this.addCipher.emit(cipherType);
+  }
+
+  protected handleAddAppleId(): void {
+    this.addAppleId.emit();
   }
 
   protected openAddItemDialog(): void {

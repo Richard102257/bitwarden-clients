@@ -115,6 +115,7 @@
         [canCreateCollection]="canCreateCollection()"
         [disabled]="isOrganizationSuspended()"
         (cipherAdded)="handleAddCipher($event)"
+        (appleIdAdded)="handleAddAppleId()"
         (collectionAdded)="handleAddCollection()"
         (onAddItemDialog)="openAddItemDialog()"
       />

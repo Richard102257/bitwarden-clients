@@ -15,6 +15,8 @@ import {
   parseAccountAssetValue,
   AccountAssetIpData,
   AccountAssetServiceData,
+  AccountAssetAppleIdData,
+  emptyAccountAssetAppleId,
 } from "../../cipher-form/components/account-assets/account-asset-fields";
 
 export type VaultItemListCustomField = {
@@ -58,6 +60,13 @@ export type VaultItemListAccountAssets = {
   email: {
     statusKey?: string;
   };
+  appleId: {
+    value?: string;
+    securityInfo?: string;
+    source?: string;
+    phoneNumber?: string;
+    phoneSource?: string;
+  };
 };
 
 export type VaultItemListDetails = {
@@ -85,7 +94,7 @@ const ACCOUNT_STATUS_I18N_KEYS: Record<string, string> = {
 };
 
 const EXPIRY_WARNING_MS = 3 * 24 * 60 * 60 * 1000;
-const ACCOUNT_ASSET_LIST_FIELD_NAMES = new Set(["gpt", "claude", "ip"]);
+const ACCOUNT_ASSET_LIST_FIELD_NAMES = new Set(["gpt", "claude", "ip", "appleid"]);
 
 // Before the structured `email_asset` field was introduced, email metadata was commonly stored
 // as ordinary custom fields. Keep those fields in the custom-field area, but use their presence to
@@ -215,6 +224,7 @@ function parseAccountAssets(
 
   const rawIp = values.get("ip");
   const rawEmail = values.get("email_asset");
+  const rawAppleId = values.get("appleid");
   const hasIpField = Boolean(clean(rawIp));
   const legacyEmailStatus = parseLegacyEmailStatus(fields);
   const hasEmailField =
@@ -237,6 +247,7 @@ function parseAccountAssets(
   const emailStatus = rawEmail
     ? normalizeAccountAssetEmailStatus(email.status)
     : (legacyEmailStatus ?? "normal");
+  const appleId = parseAccountAssetValue<AccountAssetAppleIdData>(rawAppleId, emptyAccountAssetAppleId());
 
   return {
     ip: {
@@ -256,6 +267,13 @@ function parseAccountAssets(
           statusKey: ACCOUNT_ASSET_EMAIL_STATUS_I18N_KEYS[emailStatus],
         }
       : {},
+    appleId: {
+      ...(clean(appleId.appleId) ? { value: clean(appleId.appleId) } : {}),
+      ...(clean(appleId.securityInfo) ? { securityInfo: clean(appleId.securityInfo) } : {}),
+      ...(clean(appleId.source) ? { source: clean(appleId.source) } : {}),
+      ...(clean(appleId.phoneNumber) ? { phoneNumber: clean(appleId.phoneNumber) } : {}),
+      ...(clean(appleId.phoneSource) ? { phoneSource: clean(appleId.phoneSource) } : {}),
+    },
   };
 }
 

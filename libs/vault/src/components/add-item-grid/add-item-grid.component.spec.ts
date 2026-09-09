@@ -63,10 +63,11 @@ describe("AddItemGridComponent", () => {
     });
 
     const items = component["items"]();
-    expect(items.length).toBe(8);
+    expect(items.length).toBe(9);
     expect(items.map((i) => i.labelKey)).toEqual(
       expect.arrayContaining([
         "typeLogin",
+        "typeAppleId",
         "typeCard",
         "typeBankAccount",
         "typeIdentity",

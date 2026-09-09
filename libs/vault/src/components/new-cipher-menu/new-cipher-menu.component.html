@@ -38,8 +38,12 @@
       {{ getButtonLabel() | i18n }}
     </button>
     <bit-menu #addOptions aria-labelledby="newItemDropdown">
-      @for (item of cipherMenuItems$ | async; track item.type) {
-        <button type="button" bitMenuItem (click)="cipherAdded.emit(item.type)">
+      @for (item of cipherMenuItems$ | async; track item.labelKey) {
+        <button
+          type="button"
+          bitMenuItem
+          (click)="item.preset === 'appleid' ? appleIdAdded.emit() : cipherAdded.emit(item.type)"
+        >
           <i class="bwi {{ item.icon }}" slot="start" aria-hidden="true"></i>
           {{ item.labelKey | i18n }}
         </button>

@@ -4,13 +4,18 @@
   class="jv-vault-table-viewport tw-transition-[padding-bottom] tw-duration-300 tw-ease-in-out"
   [ngClass]="batchBarService?.barVisible() ? 'tw-pb-[7.5rem]' : 'tw-pb-8'"
 >
-  <bit-table class="jv-vault-table" [dataSource]="dataSource" layout="fixed">
+  <bit-table
+    class="jv-vault-table"
+    [class.jv-vault-table-appleid]="isAppleIdList"
+    [dataSource]="dataSource"
+    layout="fixed"
+  >
     <ng-container header>
       <tr>
-        <th bitCell class="tw-w-14 tw-whitespace-nowrap tw-text-center">
+        <th bitCell class="tw-w-14 tw-whitespace-nowrap tw-text-left">
           {{ "serialNumber" | i18n }}
         </th>
-        <th bitCell class="tw-w-12 !tw-px-2 tw-text-center tw-whitespace-nowrap">
+        <th bitCell class="tw-w-12 !tw-px-2 tw-text-left tw-whitespace-nowrap">
           <input
             type="checkbox"
             bitCheckbox
@@ -33,15 +38,17 @@
         }
         <!-- Individual vault -->
         @else {
-          <th bitCell class="tw-w-1/4 tw-min-w-[300px] !tw-pl-2">
+          <th bitCell class="tw-w-1/4 tw-min-w-[300px] !tw-pl-2 tw-text-left">
             {{ "name" | i18n }}
           </th>
         }
-        <th bitCell class="tw-w-1/5 tw-min-w-[200px]">
-          {{ "ipInformation" | i18n }}
-        </th>
-        <th bitCell class="tw-w-1/5 tw-min-w-[200px]">ChatGPT</th>
-        <th bitCell class="tw-w-1/5 tw-min-w-[200px]">Claude</th>
+        @if (showAccountAssetColumns$ | async) {
+          <th bitCell class="tw-w-1/5 tw-min-w-[200px]">
+            {{ "ipInformation" | i18n }}
+          </th>
+          <th bitCell class="tw-w-1/5 tw-min-w-[200px]">ChatGPT</th>
+          <th bitCell class="tw-w-1/5 tw-min-w-[200px]">Claude</th>
+        }
         @if (showOwner) {
           <th bitCell class="tw-hidden tw-w-2/5 lg:tw-table-cell">
             {{ "owner" | i18n }}
@@ -215,6 +222,8 @@
             (onEvent)="event($event)"
             [userCanArchive]="userCanArchive"
             [enforceOrgDataOwnershipPolicy]="enforceOrgDataOwnershipPolicy"
+            [showAccountAssetColumns]="showAccountAssetColumns$ | async"
+            [isAppleIdList]="isAppleIdList"
           ></tr>
         }
       </ng-container>

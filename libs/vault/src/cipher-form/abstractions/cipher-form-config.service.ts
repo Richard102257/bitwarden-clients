@@ -4,6 +4,7 @@ import { CipherId, CollectionId, OrganizationId } from "@bitwarden/common/types/
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
+import { CipherPreset } from "@bitwarden/common/vault/types/cipher-menu-items";
 
 /**
  * The mode of the add/edit form.
@@ -65,6 +66,9 @@ type BaseCipherFormConfig = {
    * The type of cipher to create/edit.
    */
   cipherType: CipherType;
+
+  /** Optional subtype used by compatible custom cipher presentations. */
+  cipherPreset?: CipherPreset;
 
   /**
    * Flag to indicate the form should submit to admin endpoints that have different permission checks. If the
@@ -166,5 +170,6 @@ export abstract class CipherFormConfigService {
     mode: CipherFormMode,
     cipherId?: CipherId,
     cipherType?: CipherType,
+    cipherPreset?: CipherPreset,
   ): Promise<CipherFormConfig>;
 }

@@ -23,6 +23,7 @@
       [collection]="selectedCollection"
       [searchText]="currentSearchText$ | async"
       (addCipher)="addCipher($event)"
+      (addAppleId)="addAppleId()"
       (addCollection)="addCollection()"
       (editCollection)="editCollection(selectedCollection?.node, $event.tab, $event.readonly)"
       (deleteCollection)="deleteCollection(selectedCollection?.node)"

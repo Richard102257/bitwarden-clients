@@ -58,6 +58,7 @@ import { CipherId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
+import { CipherPreset } from "@bitwarden/common/vault/types/cipher-menu-items";
 import { TreeNode } from "@bitwarden/common/vault/models/domain/tree-node";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
@@ -687,8 +688,12 @@ export class VaultComponent implements OnInit, OnDestroy {
   }
 
   /** Delegates to cipher actions service */
-  async addCipher(cipherType?: CipherType): Promise<void> {
-    await this.cipherActions.addCipher(cipherType);
+  async addCipher(cipherType?: CipherType, cipherPreset?: CipherPreset): Promise<void> {
+    await this.cipherActions.addCipher(cipherType, cipherPreset);
+  }
+
+  async addAppleId(): Promise<void> {
+    await this.addCipher(CipherType.Login, "appleid");
   }
 
   /** Delegates to collection actions service */

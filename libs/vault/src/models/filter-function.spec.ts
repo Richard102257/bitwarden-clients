@@ -18,6 +18,24 @@ describe("createFilter", () => {
     });
   });
 
+  describe("given an Apple ID cipher", () => {
+    const cipher = createCipher({
+      fields: [{ name: "appleid", value: JSON.stringify({ appleId: "user@example.com" }) }],
+    });
+
+    it("is hidden from the default list", () => {
+      expect(createFilterFunction({})(cipher)).toBe(false);
+    });
+
+    it("is shown by the Apple ID filter", () => {
+      expect(createFilterFunction({ type: "appleid" })(cipher)).toBe(true);
+    });
+
+    it("is not included in the regular login filter", () => {
+      expect(createFilterFunction({ type: "login" })(cipher)).toBe(false);
+    });
+  });
+
   describe("given a favorite cipher", () => {
     const cipher = createCipher({ favorite: true });
 
@@ -270,6 +288,7 @@ function createCipher(options: Partial<CipherView> = {}) {
   cipher.folderId = options.folderId;
   cipher.collectionIds = options.collectionIds;
   cipher.organizationId = options.organizationId;
+  cipher.fields = options.fields;
 
   return cipher;
 }

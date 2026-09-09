@@ -33,6 +33,7 @@ export type SearchField =
   | "claude"
   | "ip"
   | "emailAsset"
+  | "appleid"
   | "additional"
   | "attachment"
   | "id";
@@ -68,6 +69,8 @@ const SEARCH_FIELD_ALIASES: Record<string, SearchField> = {
   ip: "ip",
   emailasset: "emailAsset",
   email_asset: "emailAsset",
+  appleid: "appleid",
+  "apple-id": "appleid",
   additional: "additional",
   info: "additional",
   attachment: "attachment",
@@ -388,6 +391,8 @@ function getSearchTargets(
       return accountAssets.ip;
     case "emailAsset":
       return accountAssets.emailAsset;
+    case "appleid":
+      return accountAssets.appleId;
     case "additional":
       return accountAssets.additional;
     case "attachment":
@@ -409,6 +414,7 @@ function getSearchTargets(
         ...accountAssets.claude,
         ...accountAssets.ip,
         ...accountAssets.emailAsset,
+        ...accountAssets.appleId,
         ...accountAssets.additional,
         ...attachments,
       ];
@@ -485,6 +491,7 @@ type AccountAssetSearchTargets = {
   claude: string[];
   ip: string[];
   emailAsset: string[];
+  appleId: string[];
   additional: string[];
 };
 
@@ -561,6 +568,7 @@ function getAccountAssetSearchTargets(
     claude: [],
     ip: [],
     emailAsset: [],
+    appleId: [],
     additional: [],
   };
   let hasAccountAsset = false;
@@ -577,14 +585,22 @@ function getAccountAssetSearchTargets(
       continue;
     }
 
-    if (name !== "gpt" && name !== "claude" && name !== "ip" && name !== "email_asset") {
+    if (
+      name !== "gpt" &&
+      name !== "claude" &&
+      name !== "ip" &&
+      name !== "email_asset" &&
+      name !== "appleid"
+    ) {
       continue;
     }
 
     hasAccountAsset = true;
     const parsed = parseStructuredValue(value);
     if (!parsed) {
-      targets[name === "email_asset" ? "emailAsset" : name].push(normalizeTarget(value));
+      targets[name === "email_asset" ? "emailAsset" : name === "appleid" ? "appleId" : name].push(
+        normalizeTarget(value),
+      );
       continue;
     }
 
@@ -612,6 +628,11 @@ function getAccountAssetSearchTargets(
       addTranslatedEnum(targets.ip, parsed.country, EMAIL_COUNTRY_KEYS, i18nService);
       addDateSearchTargets(targets.ip, parsed.purchasedAt, i18nService);
       addDateSearchTargets(targets.ip, parsed.expiresAt, i18nService, true);
+      continue;
+    }
+
+    if (name === "appleid") {
+      targets.appleId.push(...flattenSearchValues(parsed));
       continue;
     }
 

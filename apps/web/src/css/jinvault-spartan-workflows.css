@@ -133,6 +133,30 @@
   background: transparent;
 }
 
+.jv-vault-table-appleid > table {
+  table-layout: fixed;
+}
+
+.jv-vault-table-appleid > table th:nth-child(1),
+.jv-vault-table-appleid > table td:nth-child(1) {
+  width: 3.5rem;
+}
+
+.jv-vault-table-appleid > table th:nth-child(2),
+.jv-vault-table-appleid > table td:nth-child(2) {
+  width: 3.5rem;
+}
+
+.jv-vault-table-appleid > table th:nth-child(3),
+.jv-vault-table-appleid > table td:nth-child(3) {
+  width: auto;
+}
+
+.jv-vault-table-appleid > table th:last-child,
+.jv-vault-table-appleid > table td:last-child {
+  width: 3.5rem;
+}
+
 .jv-vault-table thead {
   position: sticky;
   z-index: 5;

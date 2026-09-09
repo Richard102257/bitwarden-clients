@@ -205,6 +205,8 @@ export class VaultItemsComponent<C extends CipherViewLike> {
   protected disableMenu$: Observable<boolean>;
   protected showCopyAndLaunchActions$: Observable<boolean>;
   protected showQuickCopyActions$: Observable<boolean>;
+  protected showAccountAssetColumns$: Observable<boolean>;
+  protected isAppleIdList = false;
   private restrictedTypes: RestrictedCipherType[] = [];
 
   private readonly vaultCopyButtonsService = inject(VaultCopyButtonsService);
@@ -215,6 +217,20 @@ export class VaultItemsComponent<C extends CipherViewLike> {
     protected routedVaultFilterService: RoutedVaultFilterService,
     private configService: ConfigService,
   ) {
+    this.routedVaultFilterService.filter$
+      .pipe(
+        map((filter) => filter.type === "appleid"),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((isAppleId) => {
+        this.isAppleIdList = isAppleId;
+        this.RowHeight = isAppleId ? 188 : RowHeight;
+      });
+    this.showAccountAssetColumns$ = this.routedVaultFilterService.filter$.pipe(
+      map((filter) => filter.type !== "appleid"),
+      startWith(true),
+    );
     this.showCopyAndLaunchActions$ = this.configService.getFeatureFlag$(
       FeatureFlag.PM28091_AddCopyAndQuickLaunchActions,
     );

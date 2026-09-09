@@ -603,6 +603,24 @@
   "accountAssets": {
     "message": "Account assets"
   },
+  "appleIdDetails": {
+    "message": "Apple ID details"
+  },
+  "appleId": {
+    "message": "Apple ID"
+  },
+  "appleIdSecurityInfo": {
+    "message": "Security information"
+  },
+  "appleIdSource": {
+    "message": "Source"
+  },
+  "appleIdPhoneNumber": {
+    "message": "Phone number"
+  },
+  "appleIdPhoneSource": {
+    "message": "Phone number source"
+  },
   "account": {
     "message": "Account"
   },
@@ -1481,6 +1499,12 @@
   },
   "typeLogin": {
     "message": "Login"
+  },
+  "typeAppleId": {
+    "message": "Apple ID"
+  },
+  "typeAppleIdSubtitle": {
+    "message": "Store Apple ID and recovery details"
   },
   "typeCard": {
     "message": "Card"

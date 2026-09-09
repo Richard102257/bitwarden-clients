@@ -68,6 +68,7 @@ export class NewCipherMenuComponent {
   folderAdded = output();
   collectionAdded = output();
   cipherAdded = output<CipherType>();
+  appleIdAdded = output<void>();
   onAddItemDialog = output();
 
   private readonly terminology = inject(Vfo1TerminologyService);

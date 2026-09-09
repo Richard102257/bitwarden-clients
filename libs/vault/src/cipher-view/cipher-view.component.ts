@@ -37,8 +37,11 @@ import {
   LinkComponent,
 } from "@bitwarden/components";
 
+import { isAccountAssetField } from "../cipher-form/components/account-assets/account-asset-fields";
+
 import { AccountAssetsViewComponent } from "./account-assets/account-assets-view.component";
 import { AdditionalOptionsComponent } from "./additional-options/additional-options.component";
+import { AppleIdViewComponent } from "./appleid/appleid-view.component";
 import { AttachmentsV2ViewComponent } from "./attachments/attachments-v2-view.component";
 import { AutofillOptionsViewComponent } from "./autofill-options/autofill-options-view.component";
 import { BankAccountViewComponent } from "./bank-account-sections/bank-account-view.component";
@@ -76,12 +79,21 @@ import { ViewIdentitySectionsComponent } from "./view-identity-sections/view-ide
     LoginCredentialsViewComponent,
     AutofillOptionsViewComponent,
     AccountAssetsViewComponent,
+    AppleIdViewComponent,
     LinkComponent,
     TypographyModule,
   ],
 })
 export class CipherViewComponent {
   readonly cipherType = CipherType;
+
+  protected isAppleIdCipher(): boolean {
+    return (this.cipher().fields ?? []).some(
+      (field) =>
+        field.name?.trim().toLowerCase() === "appleid" &&
+        isAccountAssetField(field.name, field.value),
+    );
+  }
 
   /**
    * The cipher to display details for

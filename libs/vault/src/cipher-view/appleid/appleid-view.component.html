@@ -1,0 +1,30 @@
+<section class="jin-vault-assets-section tw-mb-5 bit-compact:tw-mb-4">
+  <bit-section-header>
+    <h2 bitTypography="h6">{{ "appleIdDetails" | i18n }}</h2>
+  </bit-section-header>
+
+  <bit-card>
+    <dl class="jin-vault-view-details tw-m-0 tw-grid tw-min-w-0 tw-gap-3 sm:tw-grid-cols-2">
+      <div class="jin-vault-view-detail">
+        <dt>{{ "appleId" | i18n }}</dt>
+        <dd>{{ displayValue(appleId().appleId) }}</dd>
+      </div>
+      <div class="jin-vault-view-detail">
+        <dt>{{ "appleIdSecurityInfo" | i18n }}</dt>
+        <dd>{{ displayValue(appleId().securityInfo) }}</dd>
+      </div>
+      <div class="jin-vault-view-detail">
+        <dt>{{ "appleIdSource" | i18n }}</dt>
+        <dd>{{ displayValue(appleId().source) }}</dd>
+      </div>
+      <div class="jin-vault-view-detail">
+        <dt>{{ "appleIdPhoneNumber" | i18n }}</dt>
+        <dd>{{ displayValue(appleId().phoneNumber) }}</dd>
+      </div>
+      <div class="jin-vault-view-detail">
+        <dt>{{ "appleIdPhoneSource" | i18n }}</dt>
+        <dd>{{ displayValue(appleId().phoneSource) }}</dd>
+      </div>
+    </dl>
+  </bit-card>
+</section>

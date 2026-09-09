@@ -18,6 +18,7 @@ import { OrganizationId, CipherId, CollectionId, UserId } from "@bitwarden/commo
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
+import { CipherPreset } from "@bitwarden/common/vault/types/cipher-menu-items";
 import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import {
@@ -141,7 +142,7 @@ export class VaultCipherActionsService {
   }
 
   /** Opens the Add/Edit Dialog */
-  async addCipher(cipherType?: CipherType): Promise<void> {
+  async addCipher(cipherType?: CipherType, cipherPreset?: CipherPreset): Promise<void> {
     const activeFilter = await firstValueFrom(this.activeFilter$);
     const type = cipherType ?? activeFilter.cipherType;
 
@@ -151,7 +152,12 @@ export class VaultCipherActionsService {
       return;
     }
 
-    const cipherFormConfig = await this.cipherFormConfigService.buildConfig("add", undefined, type);
+    const cipherFormConfig = await this.cipherFormConfigService.buildConfig(
+      "add",
+      undefined,
+      type,
+      cipherPreset,
+    );
 
     const collectionId: CollectionId | undefined = activeFilter.collectionId as CollectionId;
 

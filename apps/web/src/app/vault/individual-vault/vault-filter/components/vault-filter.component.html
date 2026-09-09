@@ -8,10 +8,10 @@
       <bit-icon name="bwi-spinner" class="bwi-spin" [ariaLabel]="'loading' | i18n" />
     </div>
   } @else {
-    <div class="tw-grid tw-w-full tw-gap-x-3 tw-gap-y-1.5" data-testid="filters-body">
+    <div class="tw-grid tw-w-full tw-gap-2 lg:tw-grid-cols-4" data-testid="filters-body">
       @if (filters?.organizationFilter?.data$ | async; as organizationRoot) {
         <div
-          class="tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-1 sm:tw-grid-cols-[4rem_minmax(0,1fr)] sm:tw-items-start"
+          class="tw-grid tw-min-w-0 tw-grid-cols-[auto_minmax(0,1fr)] tw-items-center tw-gap-2"
           role="group"
           aria-labelledby="vault-filter-group-label"
           data-testid="vault-filter-group"
@@ -23,20 +23,18 @@
             {{ "vault" | i18n }}
           </span>
           <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-1">
-            @for (node of filterNodes(organizationRoot, true); track node) {
-              <button
-                type="button"
-                bitButton
-                size="small"
-                [buttonType]="isNodeSelected(node) ? 'primary' : 'secondary'"
-                [startIcon]="node.node.icon ?? 'bwi-vault'"
-                [endIcon]="isNodeSelected(node) ? 'bwi-check' : undefined"
-                [attr.aria-pressed]="isNodeSelected(node)"
-                (click)="selectFilter(filters?.organizationFilter, node)"
-              >
-                {{ nodeLabel(node) | i18n }}
-              </button>
-            }
+            <select
+              class="jin-vault-filter-select tw-h-9 tw-w-32 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-2 tw-text-sm sm:tw-w-36"
+              [attr.aria-label]="'vault' | i18n"
+              [value]="selectedOptionValue(organizationRoot, 'organization')"
+              (change)="selectOption(filters?.organizationFilter, organizationRoot, $any($event.target).value)"
+            >
+              @for (node of filterNodes(organizationRoot, true); track node) {
+                <option [value]="nodeOptionValue(node, organizationRoot)">
+                {{ nodeLabel(node) }}
+                </option>
+              }
+            </select>
             @if (filters?.organizationFilter?.add?.route) {
               <a
                 bitButton
@@ -54,7 +52,7 @@
 
       @if (filters?.typeFilter?.data$ | async; as typeRoot) {
         <div
-          class="tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-1 sm:tw-grid-cols-[4rem_minmax(0,1fr)] sm:tw-items-start"
+          class="tw-grid tw-min-w-0 tw-grid-cols-[auto_minmax(0,1fr)] tw-items-center tw-gap-2"
           role="group"
           aria-labelledby="type-filter-group-label"
           data-testid="type-filter-group"
@@ -66,27 +64,25 @@
             {{ "types" | i18n }}
           </span>
           <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-1">
-            @for (node of filterNodes(typeRoot, true); track node) {
-              <button
-                type="button"
-                bitButton
-                size="small"
-                [buttonType]="isNodeSelected(node) ? 'primary' : 'secondary'"
-                [startIcon]="node.node.icon ?? 'bwi-filter'"
-                [endIcon]="isNodeSelected(node) ? 'bwi-check' : undefined"
-                [attr.aria-pressed]="isNodeSelected(node)"
-                (click)="selectFilter(filters?.typeFilter, node)"
-              >
-                {{ nodeLabel(node) | i18n }}
-              </button>
-            }
+            <select
+              class="jin-vault-filter-select tw-h-9 tw-w-32 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-2 tw-text-sm sm:tw-w-36"
+              [attr.aria-label]="'types' | i18n"
+              [value]="selectedOptionValue(typeRoot, 'type')"
+              (change)="selectOption(filters?.typeFilter, typeRoot, $any($event.target).value)"
+            >
+              @for (node of filterNodes(typeRoot, true); track node) {
+                <option [value]="nodeOptionValue(node, typeRoot)">
+                {{ nodeLabel(node) }}
+                </option>
+              }
+            </select>
           </div>
         </div>
       }
 
       @if (filters?.folderFilter?.data$ | async; as folderRoot) {
         <div
-          class="tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-1 sm:tw-grid-cols-[4rem_minmax(0,1fr)] sm:tw-items-start"
+          class="tw-grid tw-min-w-0 tw-grid-cols-[auto_minmax(0,1fr)] tw-items-center tw-gap-2"
           role="group"
           aria-labelledby="folder-filter-group-label"
           data-testid="folder-filter-group"
@@ -98,38 +94,24 @@
             {{ "folders" | i18n }}
           </span>
           <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-1">
-            <button
-              type="button"
-              bitButton
-              size="small"
-              [buttonType]="!activeFilter.selectedFolderNode ? 'primary' : 'secondary'"
-              startIcon="bwi-folder"
-              [endIcon]="!activeFilter.selectedFolderNode ? 'bwi-check' : undefined"
-              [attr.aria-pressed]="!activeFilter.selectedFolderNode"
-              (click)="clearFolderFilter()"
+            <select
+              class="jin-vault-filter-select tw-h-9 tw-w-32 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-2 tw-text-sm sm:tw-w-36"
+              [attr.aria-label]="'folders' | i18n"
+              [value]="selectedOptionValue(folderRoot, 'folder')"
+              (change)="selectOption(filters?.folderFilter, folderRoot, $any($event.target).value)"
             >
-              {{ nodeLabel(folderRoot) | i18n }}
-            </button>
-            @for (node of filterNodes(folderRoot); track node) {
-              <button
-                type="button"
-                bitButton
-                size="small"
-                [buttonType]="isNodeSelected(node) ? 'primary' : 'secondary'"
-                startIcon="bwi-folder"
-                [endIcon]="isNodeSelected(node) ? 'bwi-check' : undefined"
-                [attr.aria-pressed]="isNodeSelected(node)"
-                (click)="selectFilter(filters?.folderFilter, node)"
-              >
+              @for (node of filterNodes(folderRoot, true); track node) {
+                <option [value]="nodeOptionValue(node, folderRoot)">
                 {{ nodeLabel(node) }}
-              </button>
-            }
+                </option>
+              }
+            </select>
           </div>
         </div>
       }
 
       <div
-        class="tw-grid tw-min-w-0 tw-grid-cols-1 tw-gap-1 sm:tw-grid-cols-[4rem_minmax(0,1fr)] sm:tw-items-start"
+        class="tw-grid tw-min-w-0 tw-grid-cols-[auto_minmax(0,1fr)] tw-items-center tw-gap-2"
         role="group"
         aria-labelledby="status-filter-group-label"
         data-testid="status-filter-group"
@@ -141,39 +123,24 @@
           {{ "status" | i18n }}
         </span>
         <div class="tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-gap-1">
-          @if (filters?.archiveFilter?.data$ | async; as archiveRoot) {
-            @if (archiveRoot.children[0]; as archiveNode) {
-              <button
-                type="button"
-                bitButton
-                size="small"
-                [buttonType]="activeFilter.isArchived ? 'primary' : 'secondary'"
-                startIcon="bwi-archive"
-                [endIcon]="activeFilter.isArchived ? 'bwi-check' : undefined"
-                [attr.aria-pressed]="activeFilter.isArchived"
-                (click)="selectFilter(filters?.archiveFilter, archiveNode)"
-              >
-                {{ archiveNode.node.name | i18n }}
-              </button>
+          <select
+            class="jin-vault-filter-select tw-h-9 tw-w-32 tw-rounded tw-border tw-border-secondary-300 tw-bg-background tw-px-2 tw-text-sm sm:tw-w-36"
+            [attr.aria-label]="'status' | i18n"
+            [value]="statusOptionValue()"
+            (change)="selectStatus($any($event.target).value)"
+          >
+            <option value="all">{{ "all" | i18n }}</option>
+            @if (filters?.archiveFilter?.data$ | async; as archiveRoot) {
+              @if (archiveRoot.children[0]; as archiveNode) {
+                <option value="archive">{{ archiveNode.node.name }}</option>
+              }
             }
-          }
-
-          @if (filters?.trashFilter?.data$ | async; as trashRoot) {
-            @if (trashRoot.children[0]; as trashNode) {
-              <button
-                type="button"
-                bitButton
-                size="small"
-                [buttonType]="activeFilter.isDeleted ? 'primary' : 'secondary'"
-                startIcon="bwi-trash"
-                [endIcon]="activeFilter.isDeleted ? 'bwi-check' : undefined"
-                [attr.aria-pressed]="activeFilter.isDeleted"
-                (click)="selectFilter(filters?.trashFilter, trashNode)"
-              >
-                {{ trashNode.node.name | i18n }}
-              </button>
+            @if (filters?.trashFilter?.data$ | async; as trashRoot) {
+              @if (trashRoot.children[0]; as trashNode) {
+                <option value="trash">{{ trashNode.node.name }}</option>
+              }
             }
-          }
+          </select>
         </div>
       </div>
     </div>

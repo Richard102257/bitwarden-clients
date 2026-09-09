@@ -434,6 +434,7 @@ describe("vault filter service", () => {
         expect(filters.map((f) => f.id)).toEqual([
           "favorites",
           "login",
+          "appleid",
           "card",
           "bankAccount",
           "identity",
@@ -444,18 +445,18 @@ describe("vault filter service", () => {
         ]);
       });
 
-      it("includes bankAccount as the 4th filter", async () => {
+      it("includes bankAccount after Apple ID", async () => {
         const filters = await firstValueFrom(vaultFilterService.cipherTypeFilters$);
 
-        expect(filters[3].id).toBe("bankAccount");
-        expect(filters[3].type).toBe(CipherType.BankAccount);
+        expect(filters[4].id).toBe("bankAccount");
+        expect(filters[4].type).toBe(CipherType.BankAccount);
       });
 
-      it("includes driversLicense as the 6th filter", async () => {
+      it("includes driversLicense as the 7th filter", async () => {
         const filters = await firstValueFrom(vaultFilterService.cipherTypeFilters$);
 
-        expect(filters[5].id).toBe("driversLicense");
-        expect(filters[5].type).toBe(CipherType.DriversLicense);
+        expect(filters[6].id).toBe("driversLicense");
+        expect(filters[6].type).toBe(CipherType.DriversLicense);
       });
 
       it("uses bwi-lock for login", async () => {

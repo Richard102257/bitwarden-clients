@@ -11,6 +11,7 @@ import { CipherId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { CipherPreset } from "@bitwarden/common/vault/types/cipher-menu-items";
 import {
   CipherViewLike,
   CipherViewLikeUtils,
@@ -76,8 +77,13 @@ export class WebVaultItemActionsService {
    * No `initialValues` are seeded — deriving a default organization, shared folder, or folder from
    * the active filter arrives with the filter chip wiring.
    */
-  async add(cipherType?: CipherType): Promise<void> {
-    const formConfig = await this.cipherFormConfigService.buildConfig("add", undefined, cipherType);
+  async add(cipherType?: CipherType, cipherPreset?: CipherPreset): Promise<void> {
+    const formConfig = await this.cipherFormConfigService.buildConfig(
+      "add",
+      undefined,
+      cipherType,
+      cipherPreset,
+    );
     await this.openItemDialog("form", formConfig);
   }
 

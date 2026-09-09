@@ -5,14 +5,31 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
+import { isAccountAssetField } from "../cipher-form/components/account-assets/account-asset-fields";
 import { All, RoutedVaultFilterModel } from "./routed-vault-filter.model";
 
 export type FilterFunction = (cipher: CipherViewLike) => boolean;
+
+export function isAppleIdCipher(cipher: CipherViewLike): boolean {
+  return (
+    CipherViewLikeUtils.getType(cipher) === CipherType.Login &&
+    (cipher.fields ?? []).some(
+      (field) =>
+        field.name?.trim().toLowerCase() === "appleid" &&
+        isAccountAssetField(field.name, field.value),
+    )
+  );
+}
 
 export function createFilterFunction(filter: RoutedVaultFilterModel): FilterFunction {
   return (cipher) => {
     const type = CipherViewLikeUtils.getType(cipher);
     const isDeleted = CipherViewLikeUtils.isDeleted(cipher);
+    const isAppleId = isAppleIdCipher(cipher);
+
+    if (filter.type === "appleid" ? !isAppleId : isAppleId) {
+      return false;
+    }
 
     if (filter.type === "favorites" && !cipher.favorite) {
       return false;
@@ -26,7 +43,7 @@ export function createFilterFunction(filter: RoutedVaultFilterModel): FilterFunc
     if (filter.type === "identity" && type !== CipherType.Identity) {
       return false;
     }
-    if (filter.type === "login" && type !== CipherType.Login) {
+    if (filter.type === "login" && (type !== CipherType.Login || isAppleId)) {
       return false;
     }
     if (filter.type === "note" && type !== CipherType.SecureNote) {
